@@ -857,13 +857,13 @@
           <div class="sm:col-span-3">
             <select id="historyTypeFilter" onchange="renderHistory()"
               class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-brand-500 outline-none text-sm">
-              <option value="ALL">ทุกประเภทงาน</option>
+              <option value="ALL">ทุกประเภทงานทั่วไป</option>
               <option value="งาน 5 ส">งาน 5 ส</option>
               <option value="ข้อเสนอแนะ">ข้อเสนอแนะ</option>
               <option value="ค้นหาจุดเสี่ยง">ค้นหาจุดเสี่ยง</option>
               <option value="แจ้งจุดรั่ว">แจ้งจุดรั่ว</option>
               <option value="งานพิเศษ">งานพิเศษ (+0.1 คะแนน)</option>
-              <option value="ปัญหาพฤติกรรมเพื่อนร่วมงาน">ปัญหาพฤติกรรมเพื่อนร่วมงาน</option>
+              <option value="ปัญหาพฤติกรรมเพื่อนร่วมงาน" class="hidden" id="optConfidentialBehavior">🔒 พฤติกรรมเพื่อนร่วมงาน (หัวหน้างาน)</option>
             </select>
           </div>
           <div class="sm:col-span-3">
@@ -872,6 +872,15 @@
               <option value="ALL">พนักงานทุกคน</option>
             </select>
           </div>
+        </div>
+
+        <!-- แถบแจ้งเตือนความลับ & ปุ่มปลดล็อกสำหรับหัวหน้างาน -->
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200/80 px-3.5 py-2 text-xs text-slate-600">
+          <span>🔒 ข้อมูลการแจ้ง <strong>ปัญหาพฤติกรรมเพื่อนร่วมงาน</strong> จะถูกเก็บเป็นความลับแยกต่างหาก (ไม่แสดงในประวัติสาธารณะ)</span>
+          <button type="button" id="toggleConfidentialBtn" onclick="toggleConfidentialMode()"
+            class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-semibold transition shrink-0">
+            🔑 ปลดล็อกดูเรื่องร้องเรียน (หัวหน้างาน)
+          </button>
         </div>
 
         <!-- Records List -->
@@ -948,10 +957,10 @@
   <div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4 fade-in">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-lg shrink-0">🔒</div>
+        <div id="deleteModalIcon" class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center font-bold text-lg shrink-0">🔒</div>
         <div>
           <h3 id="deleteModalTitle" class="text-base font-bold text-slate-900">ยืนยันสิทธิ์ผู้ดูแลเพื่อลบข้อมูล</h3>
-          <p class="text-xs text-slate-500 mt-0.5">รายการ ID: <span id="deleteModalId" class="font-mono font-semibold text-slate-700"></span></p>
+          <p id="deleteModalSub" class="text-xs text-slate-500 mt-0.5">รายการ ID: <span id="deleteModalId" class="font-mono font-semibold text-slate-700"></span></p>
         </div>
       </div>
       <div class="space-y-1.5">
@@ -963,7 +972,7 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">ยกเลิก</button>
-        <button type="button" onclick="confirmDelete()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">ยืนยันลบ</button>
+        <button type="button" id="deleteModalConfirmBtn" onclick="confirmDelete()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">ยืนยันลบ</button>
       </div>
     </div>
   </div>
@@ -1085,7 +1094,9 @@
     let leakPoints = [];
     let editingId = null;
     let pendingDeleteId = null;
-    let pendingDeleteType = 'record'; // 'record' หรือ 'specialTask'
+    let pendingDeleteType = 'record'; // 'record' | 'specialTask' | 'unlockConfidential'
+    let isConfidentialUnlocked = false;
+    let confidentialRecords = [];
 
     // ==================== INITIALIZATION ====================
     window.addEventListener('DOMContentLoaded', () => {
@@ -1182,7 +1193,9 @@
 
     function updateHistoryBadge() {
       const badge = document.getElementById('historyCountBadge');
-      if (badge) badge.textContent = records.length;
+      if (!badge) return;
+      const visibleCount = records.filter(r => r.workType !== 'ปัญหาพฤติกรรมเพื่อนร่วมงาน').length;
+      badge.textContent = isConfidentialUnlocked ? (visibleCount + confidentialRecords.length) : visibleCount;
     }
 
     // ==================== EMPLOYEE SELECTION & LIVE STATUS ====================
@@ -1301,7 +1314,7 @@
       document.getElementById('empCardCode').textContent = empCode;
       document.getElementById('empCardPhone').textContent = displayPhone;
 
-      const empRecords = records.filter(r => (r.empId || '').toUpperCase() === empCode);
+      const empRecords = records.filter(r => (r.empId || '').toUpperCase() === empCode && r.workType !== 'ปัญหาพฤติกรรมเพื่อนร่วมงาน');
       const fiveSRecs = empRecords.filter(r => r.workType === 'งาน 5 ส');
       const totalMins = fiveSRecs.reduce((sum, r) => sum + (Number(r.totalMinutes) || 0), 0);
       const suggestRiskCount = empRecords.filter(r => r.workType === 'ข้อเสนอแนะ' || r.workType === 'ค้นหาจุดเสี่ยง').length;
@@ -2776,11 +2789,20 @@
           ...extraFields,
           photos: { ...currentPhotos }
         };
-        records.unshift(newRec);
-        saveRecordsToStorage();
-        sendRecordToGoogleSheet(newRec);
-        showToast('✅ บันทึกผลการปฏิบัติงานเรียบร้อยแล้ว');
-        resetForm(true);
+
+        if (workType === 'ปัญหาพฤติกรรมเพื่อนร่วมงาน') {
+          // เก็บแยกเป็นความลับ ไม่แสดงในประวัติสาธารณะบนหน้าเว็บ
+          confidentialRecords.unshift(newRec);
+          sendRecordToGoogleSheet(newRec);
+          showToast('🔒 ส่งเรื่องร้องเรียนเป็นความลับถึงหัวหน้างานเรียบร้อยแล้ว (ข้อมูลจะไม่แสดงในประวัติสาธารณะ)');
+          resetForm(true);
+        } else {
+          records.unshift(newRec);
+          saveRecordsToStorage();
+          sendRecordToGoogleSheet(newRec);
+          showToast('✅ บันทึกผลการปฏิบัติงานเรียบร้อยแล้ว');
+          resetForm(true);
+        }
       }
 
       renderEmployeeCurrentStatus(empId);
@@ -2979,7 +3001,13 @@
       const typeFilter = document.getElementById('historyTypeFilter').value;
       const empFilter = document.getElementById('historyEmpFilter').value;
 
-      const filtered = records.filter(r => {
+      // กรองรายการสาธารณะออกไม่ให้แสดงเรื่องร้องเรียนพฤติกรรมเด็ดขาด เว้นแต่หัวหน้างานจะปลดล็อกด้วย PIN
+      const publicRecords = records.filter(r => r.workType !== 'ปัญหาพฤติกรรมเพื่อนร่วมงาน');
+      const sourceList = isConfidentialUnlocked
+        ? [...confidentialRecords, ...publicRecords]
+        : publicRecords;
+
+      const filtered = sourceList.filter(r => {
         if (typeFilter !== 'ALL' && r.workType !== typeFilter) return false;
         if (empFilter !== 'ALL' && (r.empId || '').toUpperCase() !== empFilter) return false;
         if (!query) return true;
@@ -3053,7 +3081,7 @@
     }
 
     function openDetailModal(id) {
-      const r = records.find(item => item.id === id);
+      const r = records.find(item => item.id === id) || confidentialRecords.find(item => item.id === id);
       if (!r) return;
 
       document.getElementById('detailModalTitle').textContent = `${r.id} (${r.workType})`;
@@ -3076,7 +3104,7 @@
             <div class="text-xs font-bold text-slate-700">รูปภาพประกอบ (${photoEntries.length} รูป - แตะเพื่อขยาย)</div>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               ${photoEntries.map(([k, src]) => `
-                <div onclick="openImageLightbox('${src}', '${escapeHtml(photoLabels[k] || k)}')" class="cursor-zoom-in rounded-xl overflow-hidden border border-slate-200 bg-slate-50 group">
+                <div onclick="openImageLightbox('${src}', '${photoLabels[k] || k}')" class="cursor-zoom-in rounded-xl overflow-hidden border border-slate-200 bg-slate-50 group">
                   <img src="${src}" alt="${photoLabels[k] || k}" class="w-full aspect-square object-cover group-hover:scale-105 transition">
                   <div class="px-2 py-1 text-[11px] font-medium text-slate-600 text-center">${photoLabels[k] || k}</div>
                 </div>
@@ -3087,10 +3115,10 @@
 
       document.getElementById('detailModalBody').innerHTML = `
         <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 text-xs">
-          <div><span class="text-slate-500">พนักงาน:</span> <strong class="text-slate-800">${escapeHtml(r.empId)} - ${escapeHtml(r.empName)}</strong></div>
+          <div><span class="text-slate-500">ผู้แจ้ง / พนักงาน:</span> <strong class="text-slate-800">${escapeHtml(r.empId)} - ${escapeHtml(r.empName)}</strong></div>
           <div><span class="text-slate-500">วันที่:</span> <strong class="text-slate-800">${escapeHtml(r.date)}</strong></div>
           <div><span class="text-slate-500">เวลา:</span> <strong class="text-slate-800">${r.startTime || '-'} ถึง ${r.endTime || '-'} (${r.totalMinutes || 0} นาที)</strong></div>
-          <div><span class="text-slate-500">พื้นที่ / หมายเลข:</span> <strong class="text-slate-800">${escapeHtml(getRecordLocationSummary(r) || '-')}</strong></div>
+          <div><span class="text-slate-500">${r.workType === 'ปัญหาพฤติกรรมเพื่อนร่วมงาน' ? 'ผู้ถูกร้องเรียน / สถานที่:' : 'พื้นที่ / หมายเลข:'}</span> <strong class="text-slate-800">${escapeHtml(getRecordLocationSummary(r) || '-')}</strong></div>
         </div>
 
         ${r.beforeCondition ? `<div><div class="text-xs font-bold text-slate-700">สภาพก่อนทำ:</div><p class="text-xs sm:text-sm text-slate-600 mt-0.5">${escapeHtml(r.beforeCondition)}</p></div>` : ''}
@@ -3103,27 +3131,65 @@
       document.getElementById('detailModal').classList.remove('hidden');
     }
 
-    function closeDetailModal() {
-      document.getElementById('detailModal').classList.add('hidden');
-    }
-
-    function openImageLightbox(src, caption = '') {
+    function openImageLightbox(src, caption) {
+      if (!src) return;
       document.getElementById('detailModalTitle').textContent = caption || 'รูปภาพประกอบ';
       document.getElementById('detailModalBody').innerHTML = `
         <div class="flex flex-col items-center justify-center">
-          <img src="${src}" alt="${escapeHtml(caption)}" class="max-h-[70vh] w-auto rounded-xl border border-slate-200 shadow-sm object-contain">
+          <img src="${src}" alt="${escapeHtml(caption || '')}" class="max-h-[70vh] w-auto rounded-xl border border-slate-200 shadow-sm object-contain">
         </div>
       `;
       document.getElementById('detailModal').classList.remove('hidden');
     }
 
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function toggleConfidentialMode() {
+      if (isConfidentialUnlocked) {
+        isConfidentialUnlocked = false;
+        const opt = document.getElementById('optConfidentialBehavior');
+        if (opt) opt.classList.add('hidden');
+        const filterEl = document.getElementById('historyTypeFilter');
+        if (filterEl && filterEl.value === 'ปัญหาพฤติกรรมเพื่อนร่วมงาน') {
+          filterEl.value = 'ALL';
+        }
+        const btn = document.getElementById('toggleConfidentialBtn');
+        if (btn) {
+          btn.textContent = '🔑 ปลดล็อกดูเรื่องร้องเรียน (หัวหน้างาน)';
+          btn.className = 'px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-semibold transition shrink-0';
+        }
+        updateHistoryBadge();
+        renderHistory();
+        showToast('🔒 ล็อกซ่อนข้อมูลเรื่องร้องเรียนเรียบร้อยแล้ว');
+        return;
+      }
+
+      openDeleteModal('CONFIDENTIAL', 'unlockConfidential');
+    }
+
     function openDeleteModal(id, type = 'record') {
       pendingDeleteId = id;
       pendingDeleteType = type;
-      document.getElementById('deleteModalTitle').textContent = type === 'specialTask'
-        ? 'ยืนยันสิทธิ์หัวหน้างานเพื่อลบงานพิเศษ'
-        : 'ยืนยันสิทธิ์ผู้ดูแลเพื่อลบข้อมูล';
-      document.getElementById('deleteModalId').textContent = id;
+      const titleEl = document.getElementById('deleteModalTitle');
+      const subEl = document.getElementById('deleteModalSub');
+      const confirmBtn = document.getElementById('deleteModalConfirmBtn');
+
+      if (type === 'unlockConfidential') {
+        titleEl.textContent = 'ปลดล็อกดูข้อมูลร้องเรียน (เฉพาะหัวหน้างาน)';
+        subEl.innerHTML = 'กรอกรหัสผ่านผู้ดูแลเพื่อดูรายการแจ้งพฤติกรรมเพื่อนร่วมงาน';
+        confirmBtn.textContent = 'ปลดล็อก';
+        confirmBtn.className = 'px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold';
+      } else {
+        titleEl.textContent = type === 'specialTask'
+          ? 'ยืนยันสิทธิ์หัวหน้างานเพื่อลบงานพิเศษ'
+          : 'ยืนยันสิทธิ์ผู้ดูแลเพื่อลบข้อมูล';
+        subEl.innerHTML = `รายการ ID: <span id="deleteModalId" class="font-mono font-semibold text-slate-700">${escapeHtml(id)}</span>`;
+        confirmBtn.textContent = 'ยืนยันลบ';
+        confirmBtn.className = 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold';
+      }
+
       const pinInput = document.getElementById('adminPinInput');
       const pinError = document.getElementById('adminPinError');
       if (pinInput) pinInput.value = '';
@@ -3157,6 +3223,24 @@
       const targetType = pendingDeleteType;
       closeDeleteModal();
 
+      if (targetType === 'unlockConfidential') {
+        isConfidentialUnlocked = true;
+        const opt = document.getElementById('optConfidentialBehavior');
+        if (opt) opt.classList.remove('hidden');
+        const btn = document.getElementById('toggleConfidentialBtn');
+        if (btn) {
+          btn.textContent = '🔒 ล็อกซ่อนเรื่องร้องเรียน';
+          btn.className = 'px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-semibold transition shrink-0';
+        }
+        if (getActiveGasUrl()) {
+          await syncFromGoogleSheet(false, true);
+        }
+        updateHistoryBadge();
+        renderHistory();
+        showToast('🔓 ปลดล็อกแสดงรายการเรื่องร้องเรียนเรียบร้อยแล้ว');
+        return;
+      }
+
       if (targetType === 'specialTask') {
         specialTasks = specialTasks.filter(t => t.id !== targetId);
         if (selectedSpecialTaskId === targetId) {
@@ -3173,6 +3257,7 @@
       }
 
       records = records.filter(r => r.id !== targetId);
+      confidentialRecords = confidentialRecords.filter(r => r.id !== targetId);
       saveRecordsToStorage();
       if (getActiveGasUrl()) {
         sendDeleteRecordToGoogleSheet(targetId);
@@ -3186,37 +3271,38 @@
 
     // ==================== DASHBOARD SUMMARY ====================
     function renderDashboard() {
-      document.getElementById('dashTotalRecords').textContent = records.length;
+      const publicRecords = records.filter(r => r.workType !== 'ปัญหาพฤติกรรมเพื่อนร่วมงาน');
+      document.getElementById('dashTotalRecords').textContent = publicRecords.length;
 
-      const fiveSMinutes = records
+      const fiveSMinutes = publicRecords
         .filter(r => r.workType === 'งาน 5 ส')
         .reduce((sum, r) => sum + (Number(r.totalMinutes) || 0), 0);
       document.getElementById('dashTotalMinutes').textContent = fiveSMinutes.toLocaleString();
 
-      const suggestRisk = records.filter(r => r.workType === 'ข้อเสนอแนะ' || r.workType === 'ค้นหาจุดเสี่ยง').length;
+      const suggestRisk = publicRecords.filter(r => r.workType === 'ข้อเสนอแนะ' || r.workType === 'ค้นหาจุดเสี่ยง').length;
       document.getElementById('dashSuggestRiskCount').textContent = suggestRisk;
 
-      const leaks = records.filter(r => r.workType === 'แจ้งจุดรั่ว').length;
+      const leaks = publicRecords.filter(r => r.workType === 'แจ้งจุดรั่ว').length;
       document.getElementById('dashLeakCount').textContent = leaks;
 
-      const totalSpecialScore = records
+      const totalSpecialScore = publicRecords
         .filter(r => r.workType === 'งานพิเศษ')
         .reduce((sum, r) => sum + (Number(r.score) || 0.1), 0);
       document.getElementById('dashSpecialScore').textContent = totalSpecialScore.toFixed(1);
 
-      const total = records.length || 1;
+      const publicWorkTypes = WORK_TYPES.filter(wt => wt.id !== 'ปัญหาพฤติกรรมเพื่อนร่วมงาน');
+      const total = publicRecords.length || 1;
       const typeContainer = document.getElementById('dashTypeBreakdown');
       const barColors = {
         'งาน 5 ส': 'bg-emerald-500',
         'ข้อเสนอแนะ': 'bg-brand-600',
         'ค้นหาจุดเสี่ยง': 'bg-amber-500',
         'แจ้งจุดรั่ว': 'bg-rose-500',
-        'งานพิเศษ': 'bg-purple-600',
-        'ปัญหาพฤติกรรมเพื่อนร่วมงาน': 'bg-indigo-600'
+        'งานพิเศษ': 'bg-purple-600'
       };
 
-      typeContainer.innerHTML = WORK_TYPES.map(wt => {
-        const count = records.filter(r => r.workType === wt.id).length;
+      typeContainer.innerHTML = publicWorkTypes.map(wt => {
+        const count = publicRecords.filter(r => r.workType === wt.id).length;
         const pct = Math.round((count / total) * 100);
         return `
           <div class="space-y-1">
@@ -3233,7 +3319,7 @@
 
       const empCounts = {};
       const empSpecialScores = {};
-      records.forEach(r => {
+      publicRecords.forEach(r => {
         if (r.empId === 'ANON') return;
         const key = `${r.empId || 'ไม่ระบุ'}|${r.empName || 'ไม่ระบุชื่อ'}`;
         empCounts[key] = (empCounts[key] || 0) + 1;
@@ -3452,6 +3538,19 @@
       "  return sheet;",
       "}",
       "",
+      "function getConfidentialSheet() {",
+      "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+      "  let sheet = ss.getSheetByName('Confidential_Behavior');",
+      "  if (!sheet) {",
+      "    sheet = ss.insertSheet('Confidential_Behavior');",
+      "  }",
+      "  if (sheet.getLastRow() === 0) {",
+      "    sheet.appendRow(HEADERS);",
+      "    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#e0e7ff');",
+      "  }",
+      "  return sheet;",
+      "}",
+      "",
       "function saveBase64Image(dataUrl, fileName) {",
       "  if (!dataUrl || !String(dataUrl).startsWith('data:image')) return dataUrl || '';",
       "  const folders = DriveApp.getFoldersByName('WorkLog_2027_Images');",
@@ -3470,14 +3569,15 @@
       "    const action = payload.action || 'upsertRecord';",
       "",
       "    if (action === 'deleteRecord') {",
-      "      const sheet = getTargetSheet();",
-      "      const values = sheet.getDataRange().getValues();",
-      "      for (let i = 1; i < values.length; i++) {",
-      "        if (String(values[i][0]) === String(payload.id)) {",
-      "          sheet.deleteRow(i + 1);",
-      "          break;",
+      "      [getTargetSheet(), getConfidentialSheet()].forEach(sh => {",
+      "        const values = sh.getDataRange().getValues();",
+      "        for (let i = 1; i < values.length; i++) {",
+      "          if (String(values[i][0]) === String(payload.id)) {",
+      "            sh.deleteRow(i + 1);",
+      "            break;",
+      "          }",
       "        }",
-      "      }",
+      "      });",
       "      return ContentService.createTextOutput(JSON.stringify({ status: 'ok' })).setMimeType(ContentService.MimeType.JSON);",
       "    }",
       "",
@@ -3528,7 +3628,8 @@
       "    }",
       "",
       "    const data = payload.record || payload;",
-      "    const sheet = getTargetSheet();",
+      "    const isConfidential = (data.workType === 'ปัญหาพฤติกรรมเพื่อนร่วมงาน');",
+      "    const sheet = isConfidential ? getConfidentialSheet() : getTargetSheet();",
       "    const p = data.photos || {};",
       "    const id = data.id || Utilities.getUuid().slice(0, 8);",
       "",
@@ -3563,16 +3664,14 @@
       "    } else {",
       "      sheet.appendRow(row);",
       "    }",
-      "",
-      "    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', id: id }))",
-      "      .setMimeType(ContentService.MimeType.JSON);",
+      "    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', id: id })).setMimeType(ContentService.MimeType.JSON);",
       "  } catch (err) {",
-      "    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))",
-      "      .setMimeType(ContentService.MimeType.JSON);",
+      "    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() })).setMimeType(ContentService.MimeType.JSON);",
       "  }",
       "}",
       "",
-      "function doGet() {",
+      "function doGet(e) {",
+      "  const includeConfidential = e && e.parameter && e.parameter.adminPin === '2027';",
       "  const sheet = getTargetSheet();",
       "  const values = sheet.getDataRange().getValues();",
       "  const photoKeys = [",
@@ -3582,7 +3681,7 @@
       "    'leak1','leak2'",
       "  ];",
       "",
-      "  const rows = values.slice(1).map(r => {",
+      "  const mapRow = r => {",
       "    const photos = {};",
       "    photoKeys.forEach((k, idx) => {",
       "      if (r[19 + idx]) photos[k] = String(r[19 + idx]);",
@@ -3609,7 +3708,14 @@
       "      score: Number(r[18]) || 0,",
       "      photos: photos",
       "    };",
-      "  });",
+      "  };",
+      "",
+      "  const rows = values.slice(1).map(mapRow);",
+      "  let confidentialRows = [];",
+      "  if (includeConfidential) {",
+      "    const cSheet = getConfidentialSheet();",
+      "    confidentialRows = cSheet.getDataRange().getValues().slice(1).map(mapRow);",
+      "  }",
       "",
       "  const sSheet = getSpecialSheet();",
       "  const sValues = sSheet.getDataRange().getValues();",
@@ -3641,6 +3747,7 @@
       "  return ContentService.createTextOutput(JSON.stringify({",
       "    status: 'ok',",
       "    records: rows.reverse(),",
+      "    confidentialRecords: confidentialRows.reverse(),",
       "    specialTasks: specialTasks.reverse()",
       "  })).setMimeType(ContentService.MimeType.JSON);",
       "}"
@@ -3759,7 +3866,7 @@
       } catch (e) {}
     }
 
-    async function syncFromGoogleSheet(notify = true) {
+    async function syncFromGoogleSheet(notify = true, fetchConfidential = false) {
       const url = getActiveGasUrl();
       if (!url) {
         if (notify) showToast('⚠️ กรุณาวางและบันทึก Web App URL ก่อนดึงข้อมูล');
@@ -3767,14 +3874,26 @@
       }
       try {
         if (notify) showToast('⏳ กำลังดึงข้อมูลและรูปภาพล่าสุดจาก Google Sheet...');
-        const res = await fetch(url);
+        const fetchUrl = (fetchConfidential || isConfidentialUnlocked)
+          ? `${url}${url.includes('?') ? '&' : '?'}adminPin=${encodeURIComponent(ADMIN_PIN)}`
+          : url;
+        const res = await fetch(fetchUrl);
         const data = await res.json();
         if (data && data.status === 'ok' && Array.isArray(data.records)) {
-          records = data.records.map(r => ({
-            ...r,
-            date: formatDisplayDate(r.date)
-          }));
+          records = data.records
+            .filter(r => r.workType !== 'ปัญหาพฤติกรรมเพื่อนร่วมงาน')
+            .map(r => ({
+              ...r,
+              date: formatDisplayDate(r.date)
+            }));
           saveRecordsToStorage();
+
+          if (Array.isArray(data.confidentialRecords)) {
+            confidentialRecords = data.confidentialRecords.map(r => ({
+              ...r,
+              date: formatDisplayDate(r.date)
+            }));
+          }
 
           if (Array.isArray(data.specialTasks)) {
             specialTasks = data.specialTasks.map(t => ({
