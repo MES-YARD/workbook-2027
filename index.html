@@ -557,9 +557,14 @@
                   <span class="px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">🗺️ ขอบเขตงาน & รูปพื้นที่ตัวอย่าง</span>
                   <span id="areaGuideSelectedTag" class="text-xs font-extrabold text-emerald-950">กรุณาเลือกพื้นที่และหมายเลขจุด (เช่น M1, P1)</span>
                 </div>
-                <button type="button" onclick="openAllAssignmentsModal()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-800 font-bold text-[11px] transition shrink-0">
-                  📋 ดูคู่มือพื้นที่ทั้งหมดที่ตั้งค่าไว้
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="syncFromGoogleSheet(false)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-100 border border-sky-300 text-sky-800 font-bold text-[11px] transition">
+                    ↻ โหลดข้อมูลพื้นที่ล่าสุด
+                  </button>
+                  <button type="button" onclick="openAllAssignmentsModal()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-800 font-bold text-[11px] transition">
+                    📋 ดูคู่มือพื้นที่ทั้งหมด
+                  </button>
+                </div>
               </div>
               <div id="areaGuideContent" class="text-xs sm:text-sm text-slate-600 bg-white/85 rounded-xl p-3.5 border border-emerald-200/80">
                 คลิกเลือกพื้นที่ (เช่น <strong>Material $\rightarrow$ M1</strong> หรือ <strong>Product $\rightarrow$ P1</strong>) ระบบจะแสดงรายละเอียดขอบเขตงานและรูปภาพจุดที่ต้องรับผิดชอบ (6–8 รูป) ให้ดูชัดเจนก่อนเริ่มทำครับ
@@ -2150,10 +2155,70 @@
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       try {
-        areaGuideEditorPhotos[key] = await compressImageFile(file, 960, 0.75);
+        areaGuideEditorPhotos[key] = await compressImageFile(file, 720, 0.68);
         renderAreaGuideEditorPhotoSlots();
       } catch (e) {
         showToast('⚠️ ไม่สามารถโหลดรูปภาพได้');
+      }
+    }
+
+    function removeAreaGuidePhoto(key) {
+      delete areaGuideEditorPhotos[key];
+      renderAreaGuideEditorPhotoSlots();
+    }
+
+    async function saveAreaGuideConfig() {
+      const mainArea = (document.getElementById('assignMainAreaInput').value || '').trim();
+      const subArea = (document.getElementById('assignSubAreaInput').value || '').trim();
+      const scope = (document.getElementById('assignScopeInput').value || '').trim();
+
+      if (!mainArea || !subArea || !scope) {
+        showToast('⚠️ กรุณาระบุพื้นที่หลัก หมายเลขจุด และขอบเขตงานให้ครบถ้วน');
+        return;
+      }
+
+      if (!getActiveGasUrl()) {
+        showToast('⚠️ ยังไม่ได้เชื่อมต่อ Google Sheet: เครื่องอื่นจะมองไม่เห็นข้อมูล กรุณาใส่ Web App URL ก่อน');
+      }
+
+      const areaKey = makeAreaGuideKey(mainArea, subArea);
+      const todayThai = isoToThaiBuddhistDate(document.getElementById('workDate').value) || formatDisplayDate(new Date().toISOString().slice(0, 10));
+
+      const guideObj = {
+        areaKey,
+        mainArea,
+        subArea,
+        scope,
+        photos: { ...areaGuideEditorPhotos },
+        updatedBy: 'W15175 นายเอรวัต เมฆี',
+        updatedDate: todayThai
+      };
+
+      areaGuides[areaKey] = guideObj;
+      saveAreaGuidesToStorage();
+
+      const btn = document.getElementById('btnSaveAssignment');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ กำลังอัปโหลดขอบเขตและรูปพื้นที่ขึ้นชีท...';
+      }
+      await sendAreaGuideToGoogleSheet(guideObj);
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '💾 บันทึกขอบเขต & รูปพื้นที่ (แชร์ทุกเครื่อง)';
+      }
+
+      renderAssignQuickNumbers();
+      renderAssignSummaryTable();
+      handleMainAreaChange();
+      renderSelectedAreaGuide();
+      showToast(`✅ บันทึกขอบเขตงานและรูปพื้นที่ ${subArea} เรียบร้อยแล้ว`);
+
+      if (getActiveGasUrl()) {
+        setTimeout(() => {
+          syncFromGoogleSheet(true);
+          renderAssignSummaryTable();
+        }, 3500);
       }
     }
 
@@ -4969,6 +5034,8 @@ const SPECIAL_HEADERS = [
   'รูปจุดสกปรก 1', 'รูปจุดสกปรก 2', 'รูปจุดสกปรก 3', 'รูปจุดสกปรก 4',
   'รหัสผู้ทำเสร็จ', 'ชื่อผู้ทำเสร็จ', 'วันที่ทำเสร็จ',
   'รูปทำเสร็จ 1', 'รูปทำเสร็จ 2', 'รูปทำเสร็จ 3', 'รูปทำเสร็จ 4'
+];
+
 const AREA_GUIDE_HEADERS = [
   'AreaKey', 'พื้นที่หลัก', 'หมายเลข/จุด', 'ขอบเขตงาน', 'ผู้กำหนด', 'วันที่อัปเดต',
   'รูปจุดที่ 1', 'รูปจุดที่ 2', 'รูปจุดที่ 3', 'รูปจุดที่ 4',
@@ -5437,26 +5504,8 @@ function getAreaGuidesMap() {
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'saveAreaGuide', guide })
         });
-      } catch (e) {}
-    }
-
-    async function syncConfidentialFromGoogleSheet() {
-      const url = getActiveGasUrl();
-      if (!url) return;
-      try {
-        const sep = url.includes('?') ? '&' : '?';
-        const res = await fetch(`${url}${sep}mode=confidential&t=${Date.now()}`);
-        const data = await res.json();
-        if (data && data.status === 'ok' && Array.isArray(data.confidentialRecords)) {
-          confidentialRecords = data.confidentialRecords.map(r => ({
-            ...r,
-            date: formatDisplayDate(r.date)
-          }));
-          updateHistoryBadge();
-          renderHistory();
-        }
-      } catch (err) {
-        showToast('⚠️ ไม่สามารถดึงข้อมูลลับจากชีทได้ กรุณาอัปเดตโค้ด Apps Script เป็นเวอร์ชันล่าสุด');
+      } catch (e) {
+        showToast('⚠️ ส่งข้อมูลพื้นที่ขึ้นชีทไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
       }
     }
 
