@@ -5380,47 +5380,6 @@ function doGet(e) {
   });
 }
 
-  const sheet = getTargetSheet();
-  const values = sheet.getDataRange().getValues();
-  const rows = values.slice(1).filter(r => r[0] && String(r[4] || '') !== 'ปัญหาพฤติกรรมเพื่อนร่วมงาน').map(parseSheetRowToObj);
-
-  const spSheet = getSpecialSheet();
-  const spValues = spSheet.getDataRange().getValues();
-  const spTasks = spValues.slice(1).filter(r => r[0]).map(r => {
-    const scopePhotos = {};
-    ['scope1', 'scope2', 'scope3', 'scope4'].forEach((k, idx) => {
-      const u = normalizeDriveImageUrl(r[7 + idx]);
-      if (u) scopePhotos[k] = u;
-    });
-    const donePhotos = {};
-    ['done1', 'done2', 'done3', 'done4'].forEach((k, idx) => {
-      const u = normalizeDriveImageUrl(r[14 + idx]);
-      if (u) donePhotos[k] = u;
-    });
-    return {
-      id: String(r[0] || ''),
-      assigner: String(r[1] || ''),
-      location: String(r[2] || ''),
-      scope: String(r[3] || ''),
-      points: Number(r[4]) || 0.1,
-      createdDate: formatSheetDateText(r[5]),
-      status: String(r[6] || 'open'),
-      scopePhotos: scopePhotos,
-      completedByEmpId: String(r[11] || ''),
-      completedByEmpName: String(r[12] || ''),
-      completedDate: formatSheetDateText(r[13]),
-      donePhotos: donePhotos
-    };
-  });
-
-  return ContentService.createTextOutput(JSON.stringify({
-    status: 'ok',
-    records: rows.reverse(),
-    specialTasks: spTasks.reverse(),
-    areaGuides: getAreaGuidesMap()
-  })).setMimeType(ContentService.MimeType.JSON);
-}
-
 function getAreaGuidesMap() {
   const sheet = getAreaGuidesSheet();
   const values = sheet.getDataRange().getValues();
@@ -5588,42 +5547,51 @@ function getAreaGuidesMap() {
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ action: 'saveAreaGuide', guide: partialGuide })
           });
-          await new Promise(r => setTimeout(r, 450));
         }
       } catch (e) {
         showToast('⚠️ ส่งข้อมูลพื้นที่ขึ้นชีทไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
       }
     }
 
-    function fetchGasJsonp(fullUrl) {
-      return new Promise((resolve, reject) => {
-        const cbName = '__gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-        const script = document.createElement('script');
-        const sep = fullUrl.includes('?') ? '&' : '?';
-        const timer = setTimeout(() => {
-          cleanup();
-          reject(new Error('เชื่อมต่อ Google Sheet หมดเวลา (กรุณาตรวจสอบสิทธิ์ Web App เป็น Anyone)'));
-        }, 15000);
+    async function fetchGasData(fullUrl) {
+      const sep = fullUrl.includes('?') ? '&' : '?';
+      const targetUrl = `${fullUrl}${sep}t=${Date.now()}`;
+      try {
+        const res = await fetch(targetUrl, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const text = await res.text();
+        return JSON.parse(text);
+      } catch (fetchErr) {
+        return new Promise((resolve, reject) => {
+          const cbName = '__gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+          const script = document.createElement('script');
+          const timer = setTimeout(() => {
+            cleanup();
+            reject(new Error('เชื่อมต่อ Google Sheet หมดเวลา'));
+          }, 15000);
 
-        function cleanup() {
-          clearTimeout(timer);
-          delete window[cbName];
-          if (script.parentNode) script.parentNode.removeChild(script);
-        }
+          function cleanup() {
+            clearTimeout(timer);
+            delete window[cbName];
+            if (script.parentNode) script.parentNode.removeChild(script);
+          }
 
-        window[cbName] = (data) => {
-          cleanup();
-          resolve(data);
-        };
+          window[cbName] = (data) => {
+            cleanup();
+            resolve(data);
+          };
 
-        script.onerror = () => {
-          cleanup();
-          reject(new Error('ไม่สามารถดึงข้อมูลได้ (กรุณาตรวจสอบว่าตั้งสิทธิ์ Web App เป็น Anyone และกด Deploy เวอร์ชันใหม่แล้ว)'));
-        };
+          script.onerror = () => {
+            cleanup();
+            reject(new Error('ไม่สามารถดึงข้อมูลได้ กรุณาตรวจสอบสิทธิ์ Web App เป็น Anyone'));
+          };
 
-        script.src = `${fullUrl}${sep}callback=${cbName}&t=${Date.now()}`;
-        document.body.appendChild(script);
-      });
+          script.src = `${fullUrl}${sep}callback=${cbName}&t=${Date.now()}`;
+          document.body.appendChild(script);
+        });
+      }
     }
 
     async function refreshSpecialTasksNow(silent = false) {
@@ -5635,7 +5603,7 @@ function getAreaGuidesMap() {
       const btn = document.getElementById('btnRefreshSpecial');
       if (btn) btn.textContent = '⏳ กำลังโหลด...';
       try {
-        const data = await fetchGasJsonp(url);
+        const data = await fetchGasData(url);
         if (data && data.status === 'ok' && Array.isArray(data.specialTasks)) {
           specialTasks = data.specialTasks;
           saveSpecialTasksToStorage();
@@ -5654,7 +5622,7 @@ function getAreaGuidesMap() {
       if (!url) return;
       try {
         const sep = url.includes('?') ? '&' : '?';
-        const data = await fetchGasJsonp(`${url}${sep}mode=confidential`);
+        const data = await fetchGasData(`${url}${sep}mode=confidential`);
         if (data && data.status === 'ok' && Array.isArray(data.confidentialRecords)) {
           confidentialRecords = data.confidentialRecords.map(r => ({
             ...r,
@@ -5674,7 +5642,7 @@ function getAreaGuidesMap() {
       }
       try {
         if (!silent) showToast('⏳ กำลังดึงข้อมูลและงานพิเศษล่าสุดจาก Google Sheet...');
-        const data = await fetchGasJsonp(url);
+        const data = await fetchGasData(url);
         if (data && data.status === 'ok') {
           if (Array.isArray(data.records)) {
             records = data.records
