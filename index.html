@@ -1550,7 +1550,6 @@
             <li>กดปุ่ม <strong>📋 คัดลอกโค้ด Apps Script</strong> ด้านบน แล้วนำไปวางทับในหน้าต่าง <strong>ส่วนขยาย (Extensions) &gt; Apps Script</strong> ของ Google Sheet</li>
             <li>กด <strong>ทำให้ใช้งานได้ (Deploy) &gt; จัดการการทำให้ใช้งานได้ (Manage deployments) &gt; รูปดินสอ</strong> เลือกเวอร์ชันเป็น <strong>เวอร์ชันใหม่ (New version)</strong> (หรือกด New deployment ตั้งสิทธิ์เป็น <strong>Anyone / ทุกคน</strong>)</li>
             <li>นำ <strong>Web App URL</strong> มาใส่ในตัวแปร <code>DEFAULT_GAS_URL</code> ในไฟล์ HTML นี้เพื่อให้ทุกเครื่องเชื่อมต่อชีทเดียวกันอัตโนมัติ</li>
-            <li>ใน Apps Script ไปที่ <strong>Project Settings &gt; Script Properties</strong> เพิ่ม <code>ADMIN_PIN</code> เป็นรหัสผู้ดูแลที่คุณกำหนดเอง แล้ว Deploy เป็นเวอร์ชันใหม่</li>
           </ol>
           <textarea id="appsScriptCodeBox" readonly rows="8"
             class="w-full p-2.5 rounded-lg bg-slate-900 text-emerald-300 font-mono text-[11px] outline-none"></textarea>
@@ -1635,6 +1634,7 @@
     const SPECIAL_TASKS_KEY = 'emp_special_tasks_v1';
     const AREA_GUIDES_KEY = 'emp_area_guides_v1';
     const GAS_URL_KEY = 'emp_gas_webapp_url_v1';
+    const ADMIN_PIN = 'Hong@1982';
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyj5AkAPkHIBKXjvtbquJG5ueIUEdQQxPBM5rnDgrSrmk6UcKiGx-EaA0QUfmEtEjpJ/exec';
 
     let records = [];
@@ -4629,11 +4629,10 @@
       document.getElementById('deleteModal').classList.add('hidden');
     }
 
-    async function confirmDelete() {
+    function confirmDelete() {
       if (!pendingDeleteId) return;
       const enteredPin = (document.getElementById('adminPinInput').value || '').trim();
-      const pinIsValid = await verifyAdminPin(enteredPin);
-      if (!pinIsValid) {
+      if (enteredPin !== ADMIN_PIN) {
         document.getElementById('adminPinError').classList.remove('hidden');
         document.getElementById('adminPinInput').focus();
         return;
@@ -4652,7 +4651,7 @@
         }
         closeDeleteModal();
         if (getActiveGasUrl()) {
-          syncConfidentialFromGoogleSheet(enteredPin);
+          syncConfidentialFromGoogleSheet();
         } else {
           updateHistoryBadge();
           renderHistory();
@@ -4670,7 +4669,7 @@
           };
           records[idx] = approvedRec;
           saveRecordsToStorage();
-          sendRecordToGoogleSheet(approvedRec, enteredPin);
+          sendRecordToGoogleSheet(approvedRec);
         }
         closeDeleteModal();
         renderHistory();
@@ -4686,7 +4685,7 @@
           cancelSelectedSpecialTask();
         }
         saveSpecialTasksToStorage();
-        sendDeleteSpecialTaskToGoogleSheet(targetTaskId, enteredPin);
+        sendDeleteSpecialTaskToGoogleSheet(targetTaskId);
         closeDeleteModal();
         renderSpecialTasksList();
         showToast('🗑️ ลบรายการงานพิเศษเรียบร้อยแล้ว');
@@ -4696,7 +4695,7 @@
       const targetRecordId = pendingDeleteId;
       records = records.filter(r => r.id !== targetRecordId);
       saveRecordsToStorage();
-      sendDeleteRecordToGoogleSheet(targetRecordId, enteredPin);
+      sendDeleteRecordToGoogleSheet(targetRecordId);
       closeDeleteModal();
       renderHistory();
       renderDashboard();
@@ -4843,7 +4842,11 @@
       document.getElementById('exportPinError').classList.add('hidden');
 
       if (isBehavior) {
-        countEl.textContent = `${confidentialRecords.length} รายการที่โหลดไว้ (ข้อมูลลับ)`;
+        if (getActiveGasUrl() && confidentialRecords.length === 0) {
+          countEl.textContent = 'กำลังตรวจสอบในชีท...';
+          await syncConfidentialFromGoogleSheet();
+        }
+        countEl.textContent = `${confidentialRecords.length} รายการ (ข้อมูลลับ)`;
         setTimeout(() => document.getElementById('exportAdminPinInput')?.focus(), 80);
       } else {
         const list = getFilteredRecordsForExport(selectedType);
@@ -4869,13 +4872,14 @@
 
       if (isBehavior) {
         const enteredPin = (document.getElementById('exportAdminPinInput').value || '').trim();
-        const pinIsValid = await verifyAdminPin(enteredPin);
-        if (!pinIsValid) {
+        if (enteredPin !== ADMIN_PIN) {
           document.getElementById('exportPinError').classList.remove('hidden');
           document.getElementById('exportAdminPinInput').focus();
           return;
         }
-        await syncConfidentialFromGoogleSheet(enteredPin);
+        if (getActiveGasUrl() && confidentialRecords.length === 0) {
+          await syncConfidentialFromGoogleSheet();
+        }
       }
 
       const targetList = getFilteredRecordsForExport(selectedType);
@@ -5041,19 +5045,6 @@ const AREA_GUIDE_HEADERS = [
   'รูปจุดที่ 5', 'รูปจุดที่ 6', 'รูปจุดที่ 7', 'รูปจุดที่ 8'
 ];
 
-
-// ตั้งค่า Script Property ชื่อ ADMIN_PIN ใน Project Settings ก่อน Deploy
-// ห้ามเก็บ PIN ไว้ใน HTML หรือส่งต่อให้ผู้ใช้ทั่วไป
-function getAdminPin_() {
-  return PropertiesService.getScriptProperties().getProperty('ADMIN_PIN') || '';
-}
-
-function requireAdmin_(pin) {
-  const configuredPin = getAdminPin_();
-  if (!configuredPin) throw new Error('ยังไม่ได้ตั้งค่า ADMIN_PIN ใน Script Properties');
-  if (!pin || String(pin) !== configuredPin) throw new Error('ไม่มีสิทธิ์ดำเนินการนี้');
-}
-
 function getTargetSheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheets()[0];
@@ -5110,18 +5101,12 @@ function normalizeDriveImageUrl(val) {
 function saveBase64Image(dataUrl, fileName) {
   if (!dataUrl) return '';
   const str = String(dataUrl).trim();
-  if (!str.startsWith('data:image/')) return normalizeDriveImageUrl(str);
-  const parts = str.split(',');
-  if (parts.length !== 2) throw new Error('รูปภาพมีรูปแบบไม่ถูกต้อง');
-  const mimeMatch = parts[0].match(/^data:(image\/(?:jpeg|png|webp|gif));base64$/i);
-  if (!mimeMatch) throw new Error('รองรับเฉพาะไฟล์รูปภาพ JPEG, PNG, WEBP หรือ GIF');
-  if (parts[1].length > 8 * 1024 * 1024) throw new Error('รูปภาพมีขนาดใหญ่เกินไป (สูงสุดประมาณ 6 MB ต่อรูป)');
-  const mime = mimeMatch[1].toLowerCase();
-  const bytes = Utilities.base64Decode(parts[1]);
+  if (!str.startsWith('data:image')) return normalizeDriveImageUrl(str);
   const folders = DriveApp.getFoldersByName('WorkLog_2027_Images');
   const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder('WorkLog_2027_Images');
-  const extension = mime.split('/')[1].replace('jpeg', 'jpg');
-  const blob = Utilities.newBlob(bytes, mime, fileName + '.' + extension);
+  const parts = str.split(',');
+  const mime = parts[0].match(/:(.*?);/)[1];
+  const blob = Utilities.newBlob(Utilities.base64Decode(parts[1]), mime, fileName + '.jpg');
   const file = folder.createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return 'https://lh3.googleusercontent.com/d/' + file.getId() + '=s1200';
@@ -5218,7 +5203,6 @@ function doPost(e) {
     }
 
     if (action === 'deleteSpecialTask') {
-      requireAdmin_(payload.adminPin);
       const sheet = getSpecialSheet();
       const targetId = String(payload.id || '');
       const values = sheet.getDataRange().getValues();
@@ -5233,7 +5217,6 @@ function doPost(e) {
     }
 
     if (action === 'deleteRecord') {
-      requireAdmin_(payload.adminPin);
       const sheet = getTargetSheet();
       const targetId = String(payload.id || '');
       const values = sheet.getDataRange().getValues();
@@ -5248,7 +5231,6 @@ function doPost(e) {
     }
 
     const data = payload.record ? payload.record : payload;
-    if (String(data.approvalStatus || '') === 'approved') requireAdmin_(payload.adminPin);
     const isConfidential = (data.workType === 'ปัญหาพฤติกรรมเพื่อนร่วมงาน');
     const sheet = isConfidential ? getConfidentialSheet() : getTargetSheet();
     const p = data.photos || {};
@@ -5336,8 +5318,7 @@ function parseSheetRowToObj(r) {
 
 function doGet(e) {
   const mode = (e && e.parameter && e.parameter.mode) || 'all';
-  const requestedCallback = e && e.parameter && e.parameter.callback;
-  const callback = requestedCallback && /^[A-Za-z_$][0-9A-Za-z_$]*$/.test(requestedCallback) ? requestedCallback : '';
+  const callback = e && e.parameter && e.parameter.callback;
   const wrapOutput = (obj) => {
     const json = JSON.stringify(obj);
     if (callback) {
@@ -5348,14 +5329,7 @@ function doGet(e) {
       .setMimeType(ContentService.MimeType.JSON);
   };
 
-  if (mode === 'verifyAdmin') {
-    const configuredPin = getAdminPin_();
-    const valid = Boolean(configuredPin && e.parameter.pin && String(e.parameter.pin) === configuredPin);
-    return wrapOutput({ status: 'ok', valid: valid });
-  }
-
   if (mode === 'confidential') {
-    requireAdmin_(e && e.parameter && e.parameter.pin);
     const confSheet = getConfidentialSheet();
     const confValues = confSheet.getDataRange().getValues();
     const confRows = confValues.slice(1).filter(r => r[0]).map(parseSheetRowToObj);
@@ -5491,7 +5465,7 @@ function getAreaGuidesMap() {
       showToast('📋 คัดลอกโค้ด Apps Script เรียบร้อยแล้ว');
     }
 
-    async function sendRecordToGoogleSheet(record, adminPin = '') {
+    async function sendRecordToGoogleSheet(record) {
       const url = getActiveGasUrl();
       if (!url) return;
       try {
@@ -5499,12 +5473,12 @@ function getAreaGuidesMap() {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveRecord', record, adminPin })
+          body: JSON.stringify({ action: 'saveRecord', record })
         });
       } catch (e) {}
     }
 
-    async function sendDeleteRecordToGoogleSheet(recordId, adminPin = '') {
+    async function sendDeleteRecordToGoogleSheet(recordId) {
       const url = getActiveGasUrl();
       if (!url) return;
       try {
@@ -5512,7 +5486,7 @@ function getAreaGuidesMap() {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'deleteRecord', id: recordId, adminPin })
+          body: JSON.stringify({ action: 'deleteRecord', id: recordId })
         });
       } catch (e) {}
     }
@@ -5530,7 +5504,7 @@ function getAreaGuidesMap() {
       } catch (e) {}
     }
 
-    async function sendDeleteSpecialTaskToGoogleSheet(taskId, adminPin = '') {
+    async function sendDeleteSpecialTaskToGoogleSheet(taskId) {
       const url = getActiveGasUrl();
       if (!url) return;
       try {
@@ -5538,7 +5512,7 @@ function getAreaGuidesMap() {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'deleteSpecialTask', id: taskId, adminPin })
+          body: JSON.stringify({ action: 'deleteSpecialTask', id: taskId })
         });
       } catch (e) {}
     }
@@ -5643,25 +5617,12 @@ function getAreaGuidesMap() {
       }
     }
 
-    async function verifyAdminPin(pin) {
+    async function syncConfidentialFromGoogleSheet() {
       const url = getActiveGasUrl();
-      if (!url || !pin) return false;
+      if (!url) return;
       try {
         const sep = url.includes('?') ? '&' : '?';
-        const result = await fetchGasData(`${url}${sep}mode=verifyAdmin&pin=${encodeURIComponent(pin)}`);
-        return Boolean(result && result.status === 'ok' && result.valid === true);
-      } catch (err) {
-        showToast('⚠️ ตรวจสอบสิทธิ์ผู้ดูแลไม่ได้ กรุณาตรวจสอบการเชื่อมต่อ Google Sheet');
-        return false;
-      }
-    }
-
-    async function syncConfidentialFromGoogleSheet(adminPin) {
-      const url = getActiveGasUrl();
-      if (!url || !adminPin) return false;
-      try {
-        const sep = url.includes('?') ? '&' : '?';
-        const data = await fetchGasData(`${url}${sep}mode=confidential&pin=${encodeURIComponent(adminPin)}`);
+        const data = await fetchGasData(`${url}${sep}mode=confidential`);
         if (data && data.status === 'ok' && Array.isArray(data.confidentialRecords)) {
           confidentialRecords = data.confidentialRecords.map(r => ({
             ...r,
@@ -5669,12 +5630,8 @@ function getAreaGuidesMap() {
           }));
           updateHistoryBadge();
           renderHistory();
-          return true;
         }
-        return false;
-      } catch (err) {
-        return false;
-      }
+      } catch (err) {}
     }
 
     async function syncFromGoogleSheet(silent = false) {
@@ -5706,10 +5663,29 @@ function getAreaGuidesMap() {
             saveSpecialTasksToStorage();
           }
           if (data.areaGuides && typeof data.areaGuides === 'object') {
-            areaGuides = data.areaGuides;
+            const normalizedGuides = {};
+            Object.entries(data.areaGuides).forEach(([k, g]) => {
+              const upperKey = String(k || '').trim().toUpperCase();
+              if (!upperKey) return;
+              const orderedPhotos = {};
+              ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'].forEach(pk => {
+                if (g && g.photos && g.photos[pk]) {
+                  orderedPhotos[pk] = g.photos[pk];
+                }
+              });
+              normalizedGuides[upperKey] = {
+                ...g,
+                areaKey: upperKey,
+                photos: orderedPhotos
+              };
+            });
+            areaGuides = normalizedGuides;
             saveAreaGuidesToStorage();
             handleMainAreaChange();
             renderSelectedAreaGuide();
+            if (isAssignUnlocked && !document.getElementById('assignModal').classList.contains('hidden')) {
+              renderAssignSummaryTable();
+            }
           }
           renderHistory();
           renderDashboard();
@@ -5744,4 +5720,3 @@ function getAreaGuidesMap() {
   </script>
 </body>
 </html>
-
