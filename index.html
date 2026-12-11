@@ -2202,7 +2202,9 @@
         btn.disabled = true;
         btn.textContent = '⏳ กำลังอัปโหลดขอบเขตและรูปพื้นที่ขึ้นชีท...';
       }
-      await sendAreaGuideToGoogleSheet(guideObj);
+      await sendAreaGuideToGoogleSheet(guideObj, (step, total) => {
+        if (btn) btn.textContent = `⏳ กำลังอัปโหลดรูปพื้นที่ชุดที่ ${step}/${total}...`;
+      });
       if (btn) {
         btn.disabled = false;
         btn.textContent = '💾 บันทึกขอบเขต & รูปพื้นที่ (แชร์ทุกเครื่อง)';
@@ -2218,57 +2220,8 @@
         setTimeout(() => {
           syncFromGoogleSheet(true);
           renderAssignSummaryTable();
-        }, 3500);
+        }, 3000);
       }
-    }
-
-    function removeAreaGuidePhoto(key) {
-      delete areaGuideEditorPhotos[key];
-      renderAreaGuideEditorPhotoSlots();
-    }
-
-    async function saveAreaGuideConfig() {
-      const mainArea = (document.getElementById('assignMainAreaInput').value || '').trim();
-      const subArea = (document.getElementById('assignSubAreaInput').value || '').trim();
-      const scope = (document.getElementById('assignScopeInput').value || '').trim();
-
-      if (!mainArea || !subArea || !scope) {
-        showToast('⚠️ กรุณาระบุพื้นที่หลัก หมายเลขจุด และขอบเขตงานให้ครบถ้วน');
-        return;
-      }
-
-      const areaKey = makeAreaGuideKey(mainArea, subArea);
-      const todayThai = isoToThaiBuddhistDate(document.getElementById('workDate').value) || formatDisplayDate(new Date().toISOString().slice(0, 10));
-
-      const guideObj = {
-        areaKey,
-        mainArea,
-        subArea,
-        scope,
-        photos: { ...areaGuideEditorPhotos },
-        updatedBy: 'W15175 นายเอรวัต เมฆี',
-        updatedDate: todayThai
-      };
-
-      areaGuides[areaKey] = guideObj;
-      saveAreaGuidesToStorage();
-
-      const btn = document.getElementById('btnSaveAssignment');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = '⏳ กำลังบันทึกและอัปโหลดรูปขึ้นชีท...';
-      }
-      await sendAreaGuideToGoogleSheet(guideObj);
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = '💾 บันทึกขอบเขต & รูปพื้นที่ (แชร์ทุกเครื่อง)';
-      }
-
-      renderAssignQuickNumbers();
-      renderAssignSummaryTable();
-      handleMainAreaChange();
-      renderSelectedAreaGuide();
-      showToast(`✅ บันทึกขอบเขตงานและรูปพื้นที่ ${subArea} เรียบร้อยแล้ว`);
     }
 
     function renderAssignSummaryTable() {
@@ -5131,15 +5084,6 @@ function doPost(e) {
       const g = payload.guide || {};
       const areaKey = String(g.areaKey || '').trim().toUpperCase();
       const ph = g.photos || {};
-      const photoUrls = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'].map(k =>
-        saveBase64Image(ph[k], 'Area_' + areaKey.replace(/[^A-Z0-9]/g, '_') + '_' + k)
-      );
-      const updatedDateText = g.updatedDate ? ("'" + String(g.updatedDate).replace(/^'/, '')) : '';
-      const row = [
-        areaKey, g.mainArea || '', g.subArea || '', g.scope || '',
-        g.updatedBy || 'W15175 นายเอรวัต เมฆี', updatedDateText,
-        ...photoUrls
-      ];
       const values = sheet.getDataRange().getValues();
       let existingRowIndex = -1;
       for (let i = 1; i < values.length; i++) {
@@ -5148,6 +5092,19 @@ function doPost(e) {
           break;
         }
       }
+      const oldRow = existingRowIndex > 0 ? values[existingRowIndex - 1] : [];
+      const photoUrls = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'].map((k, idx) => {
+        if (Object.prototype.hasOwnProperty.call(ph, k)) {
+          return saveBase64Image(ph[k], 'Area_' + areaKey.replace(/[^A-Z0-9]/g, '_') + '_' + k);
+        }
+        return oldRow[6 + idx] || '';
+      });
+      const updatedDateText = g.updatedDate ? ("'" + String(g.updatedDate).replace(/^'/, '')) : (oldRow[5] || '');
+      const row = [
+        areaKey, g.mainArea || oldRow[1] || '', g.subArea || oldRow[2] || '', g.scope || oldRow[3] || '',
+        g.updatedBy || 'W15175 นายเอรวัต เมฆี', updatedDateText,
+        ...photoUrls
+      ];
       if (existingRowIndex > 0) {
         sheet.getRange(existingRowIndex, 1, 1, row.length).setValues([row]);
       } else {
@@ -5388,7 +5345,12 @@ function getAreaGuidesMap() {
 }`;
 
     function getActiveGasUrl() {
-      return localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL || '';
+      const raw = (localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL || '').trim();
+      if (!raw || raw.includes('[') || raw.includes('...')) {
+        localStorage.removeItem(GAS_URL_KEY);
+        return DEFAULT_GAS_URL.trim();
+      }
+      return raw;
     }
 
     function initSheetModalState() {
@@ -5494,16 +5456,35 @@ function getAreaGuidesMap() {
       } catch (e) {}
     }
 
-    async function sendAreaGuideToGoogleSheet(guide) {
+    async function sendAreaGuideToGoogleSheet(guide, onProgress) {
       const url = getActiveGasUrl();
       if (!url) return;
+      const ph = guide.photos || {};
+      const chunks = [
+        { p1: ph.p1 || '', p2: ph.p2 || '' },
+        { p3: ph.p3 || '', p4: ph.p4 || '' },
+        { p5: ph.p5 || '', p6: ph.p6 || '' },
+        { p7: ph.p7 || '', p8: ph.p8 || '' }
+      ];
       try {
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'saveAreaGuide', guide })
-        });
+        for (let i = 0; i < chunks.length; i++) {
+          if (onProgress) onProgress(i + 1, chunks.length);
+          const partialGuide = {
+            areaKey: guide.areaKey,
+            mainArea: guide.mainArea,
+            subArea: guide.subArea,
+            scope: guide.scope,
+            updatedBy: guide.updatedBy,
+            updatedDate: guide.updatedDate,
+            photos: chunks[i]
+          };
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'saveAreaGuide', guide: partialGuide })
+          });
+        }
       } catch (e) {
         showToast('⚠️ ส่งข้อมูลพื้นที่ขึ้นชีทไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต');
       }
