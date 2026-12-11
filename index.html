@@ -154,7 +154,7 @@
 
     <!-- ==================== VIEW 1: FORM ENTRY ==================== -->
     <section id="view-form" class="fade-in">
-      <!-- Yard Mascot & Operations Illustration Banner (แยกโซนเป็นระเบียบและขนาดกะทัดรัด) -->
+      <!-- Yard Mascot & Operations Illustration Banner -->
       <div class="mb-5 rounded-3xl bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-700 p-3.5 sm:p-4 text-white shadow-lg shadow-blue-600/20 border border-blue-400/30 overflow-hidden relative">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center relative z-10">
           <!-- ข้อความทักทาย -->
@@ -170,37 +170,27 @@
             </p>
           </div>
 
-          <!-- ภาพการ์ตูน SVG แยก 3 โซนเป็นระเบียบ: [1. โซนเครน] | [2. โซนพนักงานชุดฟ้าหมวกขาวกางเกงขาว & แกะหีบห่อ] | [3. โซนโฟล์คลิฟท์] -->
+          <!-- ภาพการ์ตูน SVG แยก 3 โซน -->
           <div class="lg:col-span-7">
             <div class="rounded-2xl bg-gradient-to-b from-sky-100 via-blue-50 to-slate-200 border-2 border-white/40 shadow-inner p-1.5 overflow-hidden">
               <svg viewBox="0 0 660 132" class="w-full h-auto block" role="img" aria-label="ภาพการ์ตูนแยกโซนเครน พนักงานชุดสีฟ้าหมวกขาวกางเกงขาวแกะหีบห่อ และโฟล์คลิฟท์">
-                <!-- พื้นหลังท้องฟ้า/โรงงาน -->
                 <rect x="0" y="0" width="660" height="132" rx="10" fill="#e0f2fe"/>
-
-                <!-- เส้นแบ่งโซนแนวตั้งแบบจางๆ ให้เป็นระเบียบ -->
                 <line x1="205" y1="8" x2="205" y2="108" stroke="#93c5fd" stroke-width="1.2" stroke-dasharray="4 4"/>
                 <line x1="455" y1="8" x2="455" y2="108" stroke="#93c5fd" stroke-width="1.2" stroke-dasharray="4 4"/>
-
-                <!-- พื้นลานปฏิบัติงานและเส้นเหลือง-ดำ -->
                 <rect x="0" y="108" width="660" height="24" fill="#cbd5e1"/>
                 <rect x="0" y="108" width="660" height="4" fill="#facc15"/>
                 <line x1="0" y1="110" x2="660" y2="110" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="10 8"/>
 
-                <!-- ==================== โซน 1 (ซ้าย): เครนเหนือศีรษะยกคอยล์ (x: 0 - 205) ==================== -->
+                <!-- โซน 1 (ซ้าย): เครน -->
                 <g>
-                  <!-- โครงคานเครนเฉพาะโซนซ้าย -->
                   <rect x="18" y="12" width="8" height="96" fill="#94a3b8"/>
                   <rect x="180" y="12" width="8" height="96" fill="#94a3b8"/>
                   <rect x="12" y="10" width="182" height="9" rx="2.5" fill="#eab308" stroke="#ca8a04" stroke-width="1.2"/>
-
-                  <!-- ชุดรอกและคอยล์ (ขยับขึ้นลงเบาๆ อยู่ในกรอบโซนซ้าย) -->
                   <g class="animate-crane">
                     <rect x="78" y="6" width="50" height="16" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="1.2"/>
                     <line x1="99" y1="22" x2="99" y2="38" stroke="#475569" stroke-width="2"/>
                     <line x1="107" y1="22" x2="107" y2="38" stroke="#475569" stroke-width="2"/>
-                    <!-- ตะขอ C-Hook -->
                     <path d="M103 38 L103 45 C115 45 118 54 118 62 C118 70 112 75 101 75 L90 75" fill="none" stroke="#ea580c" stroke-width="4" stroke-linecap="round"/>
-                    <!-- ม้วนคอยล์เหล็ก -->
                     <g transform="translate(84, 52)">
                       <ellipse cx="18" cy="18" rx="18" ry="16" fill="#64748b" stroke="#334155" stroke-width="1.2"/>
                       <ellipse cx="21" cy="18" rx="14.5" ry="13.5" fill="#94a3b8"/>
@@ -211,24 +201,18 @@
                   <text x="103" y="124" text-anchor="middle" fill="#334155" font-size="9" font-weight="bold">OVERHEAD CRANE</text>
                 </g>
 
-                <!-- ==================== โซน 2 (กลาง): พนักงานชุดฟ้าหมวกขาวกางเกงขาว & แกะหีบห่อ (x: 205 - 455) ==================== -->
+                <!-- โซน 2 (กลาง): พนักงาน & แกะหีบห่อ -->
                 <g>
-                  <!-- พนักงานคนที่ 1: ถือคลิปบอร์ดตรวจ 5 ส -->
                   <g transform="translate(222, 34)" class="animate-float">
                     <ellipse cx="22" cy="74" rx="15" ry="3" fill="#94a3b8" opacity="0.6"/>
-                    <!-- รองเท้า -->
                     <rect x="13" y="67" width="8" height="6" rx="2.5" fill="#1e293b"/>
                     <rect x="23" y="67" width="8" height="6" rx="2.5" fill="#1e293b"/>
-                    <!-- กางเกงขาว -->
                     <rect x="14" y="46" width="7" height="22" rx="2.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
                     <rect x="23" y="46" width="7" height="22" rx="2.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
-                    <!-- เสื้อสีฟ้า -->
                     <path d="M11 26 C11 23 16 21 22 21 C28 21 33 23 33 26 L35 45 L9 45 Z" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
                     <rect x="10" y="36" width="24" height="2.5" fill="#bae6fd"/>
-                    <!-- คลิปบอร์ด -->
                     <path d="M11 28 L5 37 L13 41" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
                     <rect x="10" y="34" width="11" height="13" rx="1.5" fill="#f8fafc" stroke="#64748b" stroke-width="1"/>
-                    <!-- ใบหน้าและหมวกขาว -->
                     <circle cx="22" cy="14" r="7.5" fill="#fed7aa"/>
                     <circle cx="20" cy="13.5" r="1" fill="#1e293b"/>
                     <circle cx="24.5" cy="13.5" r="1" fill="#1e293b"/>
@@ -237,50 +221,38 @@
                     <rect x="11" y="10" width="22" height="2.5" rx="1.2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
                   </g>
 
-                  <!-- พนักงานคนที่ 2: ชุดฟ้าหมวกขาวกางเกงขาว กำลังแกะหีบห่อคอยล์ -->
                   <g transform="translate(292, 34)">
                     <ellipse cx="20" cy="74" rx="14" ry="3" fill="#94a3b8" opacity="0.6"/>
                     <rect x="11" y="67" width="8" height="6" rx="2.5" fill="#1e293b"/>
                     <rect x="21" y="67" width="8" height="6" rx="2.5" fill="#1e293b"/>
-                    <!-- กางเกงขาว -->
                     <rect x="12" y="46" width="7" height="22" rx="2.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
                     <rect x="21" y="46" width="7" height="22" rx="2.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
-                    <!-- เสื้อสีฟ้า -->
                     <path d="M9 26 C9 23 14 21 20 21 C26 21 31 23 31 26 L32 45 L8 45 Z" fill="#0284c7" stroke="#0369a1" stroke-width="1"/>
                     <rect x="9" y="36" width="22" height="2.5" fill="#bae6fd"/>
-                    <!-- แขนยื่นจับคีมตัดสายรัด -->
                     <path d="M29 29 L42 37" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round"/>
                     <circle cx="43" cy="38" r="3" fill="#facc15" stroke="#ca8a04" stroke-width="0.9"/>
                     <path d="M45 37 L53 34 M45 39 L53 41" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
-                    <!-- ใบหน้าและหมวกขาว -->
                     <circle cx="20.5" cy="14" r="7.5" fill="#fed7aa"/>
                     <circle cx="23.5" cy="13.5" r="1" fill="#1e293b"/>
                     <path d="M12 11 C12 4.5 29 4.5 29 11 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
                     <rect x="11" y="10" width="21" height="2.5" rx="1.2" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
-
-                    <!-- ม้วนคอยล์มีหีบห่อที่กำลังแกะ -->
                     <rect x="48" y="67" width="52" height="7" rx="1.5" fill="#78350f"/>
                     <ellipse cx="74" cy="49" rx="24" ry="20" fill="#475569" stroke="#1e293b" stroke-width="1.2"/>
                     <ellipse cx="78" cy="49" rx="20" ry="17" fill="#94a3b8"/>
                     <ellipse cx="78" cy="49" rx="8" ry="7" fill="#1e293b"/>
-                    <!-- กระดาษหีบห่อสีน้ำตาลที่เปิดออก -->
                     <path d="M57 35 C51 43 51 57 59 65 L50 69 C43 60 44 43 51 32 Z" fill="#d97706" opacity="0.88"/>
                   </g>
                   <text x="330" y="124" text-anchor="middle" fill="#0369a1" font-size="9" font-weight="bold">5S &amp; แกะหีบห่อคอยล์</text>
                 </g>
 
-                <!-- ==================== โซน 3 (ขวา): รถโฟล์คลิฟท์ (x: 455 - 660 ตรงคำว่า FORKLIFT ZONE) ==================== -->
+                <!-- โซน 3 (ขวา): โฟล์คลิฟท์ -->
                 <g class="animate-forklift">
                   <ellipse cx="64" cy="76" rx="54" ry="3.8" fill="#64748b" opacity="0.45"/>
-                  <!-- เสายกด้านหน้า -->
                   <rect x="28" y="10" width="5.5" height="62" rx="1.5" fill="#334155"/>
                   <rect x="34.5" y="16" width="3.5" height="56" rx="1" fill="#475569"/>
-                  <!-- งาโฟล์คลิฟท์ + พาเลทกล่อง -->
                   <path d="M28 55 L28 69 L2 69" fill="none" stroke="#1e293b" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
                   <rect x="5" y="62.5" width="21" height="3.5" fill="#b45309"/>
                   <rect x="8" y="48.5" width="16" height="14" rx="2" fill="#38bdf8" stroke="#0284c7" stroke-width="1"/>
-
-                  <!-- คนขับโฟล์คลิฟท์ (เสื้อฟ้า หมวกขาว) -->
                   <g transform="translate(55, 21)">
                     <rect x="4" y="18" width="14" height="17" rx="3" fill="#0284c7"/>
                     <circle cx="11" cy="10.5" r="5.5" fill="#fed7aa"/>
@@ -288,18 +260,12 @@
                     <path d="M4 8.5 C4 3.5 18 3.5 18 8.5 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
                     <rect x="2.5" y="7.5" width="17" height="2" rx="1" fill="#ffffff" stroke="#94a3b8" stroke-width="0.8"/>
                   </g>
-
-                  <!-- โครงหลังคา + ไฟสัญญาณ -->
                   <path d="M39 41 L46 15 L86 15 L93 41" fill="none" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
                   <rect x="63" y="9" width="6.5" height="5.5" rx="2" fill="#f97316"/>
-
-                  <!-- ตัวรถโฟล์คลิฟท์ -->
                   <path d="M37 41 L101 41 C107 41 111 46 111 51 L111 65 L37 65 Z" fill="#f59e0b" stroke="#d97706" stroke-width="1.2"/>
                   <rect x="90" y="44" width="18" height="16" rx="2.5" fill="#334155"/>
                   <rect x="48" y="47" width="35" height="9.5" rx="2" fill="#fef3c7"/>
                   <text x="65.5" y="54.5" text-anchor="middle" fill="#92400e" font-size="7" font-weight="bold">FORKLIFT</text>
-
-                  <!-- ล้อ -->
                   <circle cx="48" cy="66" r="10" fill="#1e293b"/>
                   <circle cx="48" cy="66" r="4" fill="#94a3b8"/>
                   <circle cx="98" cy="67" r="8.8" fill="#1e293b"/>
@@ -329,27 +295,17 @@
       <form id="workLogForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
 
         <!-- CARD 1: ข้อมูลผู้ปฏิบัติงานและวันเวลา -->
-        <div class="glass-card rounded-2xl border border-blue-100/90 overflow-hidden">
-          <div class="h-1 bg-gradient-to-r from-blue-500 to-indigo-500"></div>
+        <div class="glass-card rounded-2xl border-2 border-blue-200/80 shadow-md shadow-blue-900/5 overflow-hidden">
+          <div class="h-2 bg-gradient-to-r from-blue-600 via-sky-500 to-indigo-600"></div>
           <div class="p-4 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-blue-50 via-sky-50/70 to-indigo-50/60 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-3.5 border-b border-blue-100">
             <div class="flex items-center gap-2.5">
               <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-md shadow-blue-600/25">1</span>
-              <h2 class="text-base font-bold text-slate-800">ข้อมูลผู้ปฏิบัติงานและวันเวลา</h2>
+              <h2 class="text-base font-extrabold text-blue-950">ข้อมูลผู้ปฏิบัติงานและวันเวลา</h2>
             </div>
-            <span class="text-xs font-mono px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80 shadow-2xs">
+            <span class="text-xs font-mono px-3 py-1 rounded-xl bg-white text-indigo-700 border border-indigo-200 shadow-2xs">
               ID: <strong id="previewRecordId" class="text-indigo-800"></strong>
             </span>
-          </div>
-
-          <!-- ตัวเลือกปกปิดชื่อผู้แจ้ง (แสดงเฉพาะเมื่อเลือก ปัญหาพฤติกรรมเพื่อนร่วมงาน) -->
-          <div id="anonymousOptionBox" class="hidden rounded-xl bg-indigo-50/80 border border-indigo-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <label class="inline-flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-semibold text-indigo-950">
-              <input type="checkbox" id="anonymousReportCheck" onchange="toggleAnonymousReport(this.checked)"
-                class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
-              <span>🔒 ปกปิดชื่อผู้แจ้ง (Anonymous Report — ไม่ระบุชื่อผู้ส่งเรื่อง)</span>
-            </label>
-            <span class="text-[11px] text-indigo-700">ข้อมูลร้องเรียนจะเก็บเป็นความลับสำหรับหัวหน้างานเท่านั้น</span>
           </div>
 
           <!-- เลือกรายชื่อพนักงาน (32 คน แยกทีม) -->
@@ -381,7 +337,7 @@
             </div>
           </div>
 
-          <!-- กล่องแสดงข้อมูลปัจจุบันและประวัติของพนักงาน (พื้นหลังโทนสีเข้มแยกชัดเจนจากช่องกรอกข้อมูล) -->
+          <!-- กล่องแสดงข้อมูลปัจจุบันและประวัติของพนักงาน -->
           <div id="employeeCurrentPanel" class="hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white border-2 border-indigo-400/40 p-4 sm:p-5 space-y-3.5 shadow-xl shadow-slate-900/20 fade-in">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
               <div class="flex items-center gap-3">
@@ -407,7 +363,6 @@
               </button>
             </div>
 
-            <!-- สถิติปัจจุบันของพนักงานบนพื้นสีเข้ม -->
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
               <div class="bg-white/10 backdrop-blur-xs rounded-xl p-2.5 border border-white/15">
                 <div class="text-[11px] text-sky-200 font-medium">ผลงานสะสมทั้งหมด</div>
@@ -435,7 +390,6 @@
               </div>
             </div>
 
-            <!-- รายการบันทึกล่าสุด 3 รายการ -->
             <div id="empRecentWrapper" class="space-y-1.5">
               <div class="text-[11px] font-semibold text-slate-300">รายการบันทึกล่าสุดของพนักงาน:</div>
               <div id="empRecentList" class="space-y-1.5"></div>
@@ -487,12 +441,15 @@
         </div>
 
         <!-- CARD 2: ประเภทงาน -->
-        <div class="glass-card rounded-2xl border border-purple-100/90 overflow-hidden">
-          <div class="h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+        <div class="glass-card rounded-2xl border-2 border-purple-200/80 shadow-md shadow-purple-900/5 overflow-hidden">
+          <div class="h-2 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500"></div>
           <div class="p-4 sm:p-6 space-y-4">
-          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
-            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-bold text-sm flex items-center justify-center shadow-md shadow-purple-600/25">2</span>
-            <h2 class="text-base font-bold text-slate-800">เลือกประเภทงาน</h2>
+          <div class="flex items-center justify-between gap-2 bg-gradient-to-r from-purple-50 via-indigo-50/70 to-pink-50/60 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-3.5 border-b border-purple-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-bold text-sm flex items-center justify-center shadow-md shadow-purple-600/25">2</span>
+              <h2 class="text-base font-extrabold text-purple-950">เลือกประเภทงาน</h2>
+            </div>
+            <span class="text-[11px] font-semibold text-purple-700 bg-white/90 px-2.5 py-0.5 rounded-full border border-purple-200">เลือกหมวดงานที่ต้องการบันทึก</span>
           </div>
 
           <input type="hidden" id="workType" value="พื้นที่รับผิดชอบประจำเดือน">
@@ -503,13 +460,13 @@
         </div>
 
         <!-- CARD 3: ตำแหน่งพื้นที่ปฏิบัติงาน / 5S Daily / ข้อเสนอแนะ / จุดรั่ว / งานพิเศษ / พฤติกรรมเพื่อนร่วมงาน -->
-        <div id="card3Section" class="glass-card rounded-2xl border border-emerald-100/90 overflow-hidden">
-          <div id="card3TopBar" class="h-1 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
+        <div id="card3Section" class="glass-card rounded-2xl border-2 border-emerald-200/80 shadow-md shadow-emerald-900/5 overflow-hidden">
+          <div id="card3TopBar" class="h-2 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500"></div>
           <div class="p-4 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div id="card3HeaderBg" class="flex items-center justify-between gap-2 bg-gradient-to-r from-emerald-50 via-teal-50/70 to-cyan-50/60 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-3.5 border-b border-emerald-100">
             <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-bold text-sm flex items-center justify-center shadow-md shadow-emerald-600/25">3</span>
-              <h2 id="card3Title" class="text-base font-bold text-slate-800">ตำแหน่งพื้นที่ปฏิบัติงาน</h2>
+              <span id="card3StepBadge" class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-bold text-sm flex items-center justify-center shadow-md shadow-emerald-600/25">3</span>
+              <h2 id="card3Title" class="text-base font-extrabold text-slate-900">ตำแหน่งพื้นที่ปฏิบัติงาน</h2>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" id="openAssignManagerBtn" onclick="openAssignModal()"
@@ -523,7 +480,7 @@
             </div>
           </div>
 
-          <!-- 3A. ส่วนตำแหน่งมาตรฐาน (สำหรับ พื้นที่รับผิดชอบประจำเดือน - เลือกจุดเองได้อิสระ พร้อมแสดงขอบเขตและรูปพื้นที่ 6-8 รูป) -->
+          <!-- 3A. ส่วนตำแหน่งมาตรฐาน (พื้นที่รับผิดชอบประจำเดือน) -->
           <div id="standardLocationSection" class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -542,7 +499,6 @@
                 <label id="subAreaLabel" for="subArea" class="block text-xs font-semibold text-slate-700 mb-1.5">2. เลือกหมายเลข / จุดที่รับผิดชอบ <span class="text-rose-500">*</span></label>
                 <input type="text" id="subArea" oninput="highlightSelectedSubNumber(); renderSelectedAreaGuide();" placeholder="คลิกเลือกหมายเลขด้านล่าง หรือพิมพ์จุดรับผิดชอบ..."
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-sm font-bold text-slate-800">
-                <!-- ตัวเลือกหมายเลข M1-M20 / P1-P12 -->
                 <div id="dynamicNumberGrid" class="hidden mt-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                   <div id="dynamicNumberHint" class="text-[11px] font-medium text-slate-500 mb-2"></div>
                   <div id="dynamicNumberButtons" class="flex flex-wrap gap-1.5"></div>
@@ -572,7 +528,7 @@
             </div>
           </div>
 
-          <!-- 3B. ส่วน 5S Daily (พื้นที่ทำความสะอาดประจำวัน จันทร์-อาทิตย์ และผู้ร่วมกิจกรรม) -->
+          <!-- 3B. ส่วน 5S Daily -->
           <div id="fiveSDailySection" class="hidden space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -733,7 +689,7 @@
             </button>
           </div>
 
-          <!-- 3E. ส่วนงานพิเศษ (ผู้กำหนดงาน & ตัวเลือกงานพิเศษรับ +0.1 คะแนน) -->
+          <!-- 3E. ส่วนงานพิเศษ -->
           <div id="specialWorkSection" class="hidden space-y-4">
             <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-purple-100/70 border border-purple-200">
               <button type="button" id="btnSpecialModeEmployee" onclick="switchSpecialWorkMode('employee')"
@@ -864,7 +820,7 @@
             </div>
           </div>
 
-          <!-- Block / Span / Row / Skid (ซ่อนในโหมดพื้นที่รับผิดชอบประจำเดือน) -->
+          <!-- Block / Span / Row / Skid (ซ่อนทั้งหมด) -->
           <div id="blockSpanRowSection" class="hidden space-y-3 pt-1">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
               <div>
@@ -902,7 +858,7 @@
               บันทึกข้อเท็จจริงอย่างตรงไปตรงมาตามหลัก <strong>5W1H + ผลกระทบและหลักฐาน</strong> เพื่อให้นำไปสู่การแก้ไขอย่างเป็นธรรม (ข้อมูลจะถูกเก็บเป็นความลับสำหรับหัวหน้างาน)
             </div>
 
-            <!-- 1. ข้อมูลพื้นฐานของเหตุการณ์ (Who, Where, When/Frequency) -->
+            <!-- 1. ข้อมูลพื้นฐานของเหตุการณ์ (Who, พยานหลายคน) -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               <div>
                 <label for="behTargetSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -915,11 +871,22 @@
               </div>
 
               <div>
-                <label for="behWitnessInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                  พยานที่อยู่ในเหตุการณ์ (ถ้ามี)
+                <label for="behWitnessSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                  พยานที่อยู่ในเหตุการณ์ (เลือกพนักงานได้หลายคน)
                 </label>
-                <input type="text" id="behWitnessInput" placeholder="ระบุชื่อพยานที่เห็นเหตุการณ์ หรือพิมพ์ - ถ้าไม่มี"
-                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                <div class="flex gap-1.5">
+                  <select id="behWitnessSelect" onchange="addBehaviorWitness(this.value)"
+                    class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-medium text-slate-800">
+                    <option value="">-- เลือกรายชื่อพยาน (เลือกได้หลายคน) --</option>
+                  </select>
+                  <button type="button" onclick="clearBehaviorWitnesses()"
+                    class="px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-semibold shrink-0 transition">
+                    ล้าง
+                  </button>
+                </div>
+                <div id="behWitnessSelectedList" class="mt-2 flex flex-wrap gap-1.5 min-h-[34px] p-2 rounded-xl bg-slate-50 border border-dashed border-indigo-200">
+                  <span class="text-[11px] text-slate-400">ยังไม่ได้ระบุพยาน (สามารถเลือกได้หลายคนจากรายการด้านบน)</span>
+                </div>
               </div>
             </div>
 
@@ -931,7 +898,7 @@
                 <div class="flex flex-wrap gap-1.5 mb-2">
                   <button type="button" onclick="setInputValue('behLocationInput', 'หน้างาน / ลานปฏิบัติงาน')" class="px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-indigo-50 text-slate-700 border border-slate-200 transition">หน้างาน</button>
                   <button type="button" onclick="setInputValue('behLocationInput', 'ห้องประชุม / จุดรวมพล')" class="px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-indigo-50 text-slate-700 border border-slate-200 transition">ห้องประชุม</button>
-                  <button type="button" onclick="setInputValue('behLocationInput', 'กลุ่มไลน์ของบริษัท')" class="px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-indigo-50 text-slate-700 border border-slate-200 transition">กลุ่มไลน์บริษัท</button>
+                  <button type="button" onclick="setInputValue('behLocationInput', 'โซเชียลมีเดีย')" class="px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-indigo-50 text-slate-700 border border-slate-200 transition">โซเชียลมีเดีย</button>
                   <button type="button" onclick="setInputValue('behLocationInput', 'พื้นที่พักผ่อน / โรงอาหาร')" class="px-2.5 py-1 rounded-lg text-xs bg-slate-100 hover:bg-indigo-50 text-slate-700 border border-slate-200 transition">พื้นที่พักผ่อน</button>
                 </div>
                 <input type="text" id="behLocationInput" placeholder="ระบุสถานที่เกิดเหตุให้ชัดเจน..."
@@ -1010,20 +977,30 @@
               <input type="text" id="behCctvNoteInput" placeholder="เช่น กล้องวงจรปิดเสา B3 ช่วงเวลา 14:15 - 14:25 น. หรือแนบภาพแชทด้านล่าง"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
             </div>
+
+            <!-- 9. ตัวเลือกปกปิดชื่อผู้แจ้ง (ย้ายมาไว้ด้านล่างข้อ 3 เพื่อให้เห็นชัดเจนก่อนกดส่ง) -->
+            <div id="anonymousOptionBox" class="rounded-2xl bg-gradient-to-r from-indigo-100/90 via-purple-50 to-indigo-100/90 border-2 border-indigo-300 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+              <label class="inline-flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-bold text-indigo-950">
+                <input type="checkbox" id="anonymousReportCheck" onchange="toggleAnonymousReport(this.checked)"
+                  class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                <span>🔒 ปกปิดชื่อผู้แจ้ง (Anonymous Report — ไม่ระบุชื่อผู้ส่งเรื่อง)</span>
+              </label>
+              <span class="text-[11px] font-medium text-indigo-800 bg-white/80 px-2.5 py-0.5 rounded-lg border border-indigo-200">ข้อมูลร้องเรียนจะเก็บเป็นความลับสำหรับหัวหน้างานเท่านั้น</span>
+            </div>
           </div>
           </div>
         </div>
 
         <!-- CARD 4: รายละเอียดการปฏิบัติงาน / สภาพก่อน-หลังทำ / ปัญหาและไอเดีย -->
-        <div id="card4Section" class="glass-card rounded-2xl border border-amber-100/90 overflow-hidden">
-          <div class="h-1 bg-gradient-to-r from-amber-500 to-orange-500"></div>
+        <div id="card4Section" class="glass-card rounded-2xl border-2 border-amber-200/80 shadow-md shadow-amber-900/5 overflow-hidden">
+          <div class="h-2 bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-500"></div>
           <div class="p-4 sm:p-6 space-y-4">
-          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3">
+          <div class="flex items-center gap-2.5 bg-gradient-to-r from-amber-50 via-orange-50/70 to-yellow-50/60 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-3.5 border-b border-amber-100">
             <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white font-bold text-sm flex items-center justify-center shadow-md shadow-amber-500/25">4</span>
-            <h2 id="card4Title" class="text-base font-bold text-slate-800">รายละเอียดการปฏิบัติงาน</h2>
+            <h2 id="card4Title" class="text-base font-extrabold text-amber-950">รายละเอียดการปฏิบัติงาน</h2>
           </div>
 
-          <!-- 4A. สภาพก่อนทำ / วิธีทำ / สภาพหลังทำ (สำหรับ พื้นที่รับผิดชอบประจำเดือน) -->
+          <!-- 4A. สภาพก่อนทำ / วิธีทำ / สภาพหลังทำ -->
           <div id="fiveSDetailsSection" class="space-y-4">
             <div>
               <label for="beforeCondition" class="block text-xs font-semibold text-slate-700 mb-1.5">สภาพก่อนทำ</label>
@@ -1047,7 +1024,7 @@
             </div>
           </div>
 
-          <!-- 4B. ปัญหาและไอเดียที่อยากให้ปรับ (สำหรับ ข้อเสนอแนะ) -->
+          <!-- 4B. ปัญหาและไอเดียที่อยากให้ปรับ -->
           <div id="suggestionDetailsSection" class="hidden space-y-4">
             <div>
               <label for="suggestionProblem" class="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -1076,18 +1053,17 @@
         </div>
 
         <!-- CARD 5: รูปภาพประกอบ -->
-        <div id="card5Section" class="glass-card rounded-2xl border border-sky-100/90 overflow-hidden">
-          <div class="h-1 bg-gradient-to-r from-sky-500 to-blue-600"></div>
+        <div id="card5Section" class="glass-card rounded-2xl border-2 border-sky-200/80 shadow-md shadow-sky-900/5 overflow-hidden">
+          <div class="h-2 bg-gradient-to-r from-sky-500 via-blue-600 to-cyan-500"></div>
           <div class="p-4 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex items-center justify-between bg-gradient-to-r from-sky-50 via-blue-50/70 to-cyan-50/60 -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-3.5 border-b border-sky-100">
             <div class="flex items-center gap-2.5">
               <span id="card5StepBadge" class="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white font-bold text-sm flex items-center justify-center shadow-md shadow-sky-600/25">5</span>
-              <h2 id="card5Title" class="text-base font-bold text-slate-800">รูปภาพประกอบ</h2>
+              <h2 id="card5Title" class="text-base font-extrabold text-sky-950">รูปภาพประกอบ</h2>
             </div>
-            <span class="text-[11px] text-slate-400">ถ่ายจากกล้องหรือเลือกรูปจากเครื่อง</span>
+            <span class="text-[11px] font-medium text-sky-700 bg-white/90 px-2.5 py-0.5 rounded-full border border-sky-200">ถ่ายจากกล้องหรือเลือกรูปจากเครื่อง</span>
           </div>
 
-          <!-- กลุ่มรูปภาพ งาน 5 ส (ก่อนทำ 6 รูป + หลังทำ 6 รูป / 5S Daily 3+3 รูป) -->
           <div id="photoGroup-5s" class="space-y-5">
             <div>
               <div id="beforePhotoGroupTitle" class="text-xs font-semibold text-slate-700 mb-2 flex items-center gap-1.5">
@@ -1106,7 +1082,6 @@
             </div>
           </div>
 
-          <!-- กลุ่มรูปภาพ ข้อเสนอแนะ / ค้นหาจุดเสี่ยง / พฤติกรรมเพื่อนร่วมงาน (สูงสุด 4 ภาพ) -->
           <div id="photoGroup-improve" class="hidden space-y-2">
             <div id="photoGroupImproveTitle" class="text-xs font-semibold text-slate-700">5. รูปถ่ายหน้างาน (สูงสุด 4 ภาพ)</div>
             <div id="improvePhotoSlots" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
@@ -1136,7 +1111,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-base font-bold text-slate-900">ประวัติการบันทึกผลการปฏิบัติงาน</h2>
-            <p class="text-xs text-slate-500">ค้นหา แก้ไข อนุมัติรายการเก็บเข้าคลังผลงาน หรือส่งออกไฟล์ CSV (หัวหน้างานใช้รหัส 2027)</p>
+            <p class="text-xs text-slate-500">ค้นหา แก้ไข อนุมัติรายการเก็บเข้าคลังผลงาน หรือส่งออกไฟล์ CSV</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="toggleConfidentialMode()" id="btnConfidentialToggle"
@@ -1160,7 +1135,6 @@
           </div>
         </div>
 
-        <!-- Search & Filter Controls -->
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
           <div class="sm:col-span-6 relative">
             <input type="text" id="historySearch" oninput="renderHistory()" placeholder="ค้นหา ID, รหัสพนักงาน, ชื่อ, พื้นที่, รายละเอียด..."
@@ -1189,14 +1163,12 @@
           </div>
         </div>
 
-        <!-- Records List -->
         <div id="historyList" class="space-y-3"></div>
       </div>
     </section>
 
     <!-- ==================== VIEW 3: SUMMARY DASHBOARD ==================== -->
     <section id="view-dashboard" class="hidden fade-in space-y-5">
-      <!-- KPI Cards -->
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
         <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-2xl p-4 shadow-md shadow-indigo-600/20">
           <div class="text-xs font-medium text-blue-100">รายการบันทึกทั้งหมด</div>
@@ -1249,12 +1221,10 @@
   <footer class="max-w-5xl w-full mx-auto px-4 sm:px-6 pb-8 pt-2">
     <div class="glass-card rounded-2xl border border-indigo-100/90 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3.5">
-        <!-- การ์ตูนกลุ่มทีมงานชุดสีฟ้า หมวกขาว กางเกงขาว ยืนถ่ายรูปรวมกัน 4 คน -->
         <svg viewBox="0 0 116 58" class="w-24 sm:w-28 h-auto shrink-0" role="img" aria-label="การ์ตูนทีมงานชุดสีฟ้าหมวกขาวกางเกงขาวยืนถ่ายรูปรวมกัน">
           <rect x="1" y="2" width="114" height="54" rx="14" fill="#e0f2fe" stroke="#bae6fd" stroke-width="1.5"/>
           <ellipse cx="58" cy="50" rx="46" ry="3.2" fill="#93c5fd" opacity="0.55"/>
 
-          <!-- คนที่ 1 (ซ้ายสุด) -->
           <g transform="translate(12, 10)">
             <rect x="6" y="27" width="4.5" height="11" rx="1.5" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
             <rect x="12.5" y="27" width="4.5" height="11" rx="1.5" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
@@ -1268,13 +1238,11 @@
             <rect x="4" y="6.8" width="15" height="1.8" rx="0.9" fill="#ffffff" stroke="#94a3b8" stroke-width="0.7"/>
           </g>
 
-          <!-- คนที่ 2 (กลางซ้าย - โอบไหล่เพื่อน) -->
           <g transform="translate(34, 8)">
             <rect x="6" y="29" width="4.8" height="11" rx="1.5" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
             <rect x="13" y="29" width="4.8" height="11" rx="1.5" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
             <rect x="3.5" y="17" width="16.5" height="13" rx="3.5" fill="#0369a1"/>
             <rect x="3.5" y="23.5" width="16.5" height="1.8" fill="#bae6fd"/>
-            <!-- แขนโอบไหล่ -->
             <path d="M19 19 L25 21" stroke="#0369a1" stroke-width="3.2" stroke-linecap="round"/>
             <circle cx="11.8" cy="10.5" r="5.3" fill="#fed7aa"/>
             <circle cx="10.2" cy="10" r="0.8" fill="#1e293b"/>
@@ -1284,7 +1252,6 @@
             <rect x="4" y="7.2" width="15.5" height="1.8" rx="0.9" fill="#ffffff" stroke="#94a3b8" stroke-width="0.7"/>
           </g>
 
-          <!-- คนที่ 3 (กลางขวา - ชูนิ้วโป้ง) -->
           <g transform="translate(57, 8)">
             <rect x="6" y="29" width="4.8" height="11" rx="1.5" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
             <rect x="13" y="29" width="4.8" height="11" rx="1.5" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
@@ -1298,7 +1265,6 @@
             <rect x="4" y="7.2" width="15.5" height="1.8" rx="0.9" fill="#ffffff" stroke="#94a3b8" stroke-width="0.7"/>
           </g>
 
-          <!-- คนที่ 4 (ขวาสุด) -->
           <g transform="translate(80, 10)">
             <rect x="6" y="27" width="4.5" height="11" rx="1.5" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
             <rect x="12.5" y="27" width="4.5" height="11" rx="1.5" fill="#ffffff" stroke="#94a3b8" stroke-width="0.9"/>
@@ -1312,7 +1278,6 @@
             <rect x="4" y="6.8" width="15" height="1.8" rx="0.9" fill="#ffffff" stroke="#94a3b8" stroke-width="0.7"/>
           </g>
 
-          <!-- แสงแฟลชถ่ายรูปมุมขวาบน -->
           <g transform="translate(101, 8)">
             <circle cx="4" cy="4" r="3" fill="#facc15" opacity="0.85"/>
             <path d="M4 0 L4 8 M0 4 L8 4" stroke="#fef08a" stroke-width="1.2" stroke-linecap="round"/>
@@ -1670,7 +1635,6 @@
     const AREA_GUIDES_KEY = 'emp_area_guides_v1';
     const GAS_URL_KEY = 'emp_gas_webapp_url_v1';
     const ADMIN_PIN = 'Hong@1982';
-    // หากต้องการฝังลิงก์ชีทใหม่ถาวรเพื่อให้พนักงานทุกคนเปิดไฟล์แล้วเชื่อมต่อทันที ให้วาง Web App URL ในเครื่องหมายคำพูดด้านล่าง
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyj5AkAPkHIBKXjvtbquJG5ueIUEdQQxPBM5rnDgrSrmk6UcKiGx-EaA0QUfmEtEjpJ/exec';
 
     let records = [];
@@ -1690,6 +1654,7 @@
     let isConfidentialUnlocked = false;
     let confidentialRecords = [];
     let dailySelectedMembers = [];
+    let behSelectedWitnesses = [];
 
     // ==================== INITIALIZATION ====================
     window.addEventListener('DOMContentLoaded', () => {
@@ -1807,6 +1772,7 @@
       const empSelect = document.getElementById('empSelect');
       const historyEmpFilter = document.getElementById('historyEmpFilter');
       const behTargetSelect = document.getElementById('behTargetSelect');
+      const behWitnessSelect = document.getElementById('behWitnessSelect');
       const dailyEmpPicker = document.getElementById('dailyEmpPicker');
       if (!empSelect || !historyEmpFilter) return;
 
@@ -1814,6 +1780,9 @@
       historyEmpFilter.innerHTML = '<option value="ALL">พนักงานทุกคน</option>';
       if (behTargetSelect) {
         behTargetSelect.innerHTML = '<option value="">-- เลือกรายชื่อพนักงานที่ถูกร้องเรียน --</option>';
+      }
+      if (behWitnessSelect) {
+        behWitnessSelect.innerHTML = '<option value="">-- เลือกรายชื่อพยาน (เลือกได้หลายคน) --</option>';
       }
       if (dailyEmpPicker) {
         dailyEmpPicker.innerHTML = '<option value="">-- เลือกรายชื่อพนักงานที่ร่วมทำกิจกรรม 5 ส --</option>';
@@ -1826,6 +1795,8 @@
         group.label = teamName;
         const targetGroup = behTargetSelect ? document.createElement('optgroup') : null;
         if (targetGroup) targetGroup.label = teamName;
+        const witnessGroup = behWitnessSelect ? document.createElement('optgroup') : null;
+        if (witnessGroup) witnessGroup.label = teamName;
         const dailyGroup = dailyEmpPicker ? document.createElement('optgroup') : null;
         if (dailyGroup) dailyGroup.label = teamName;
 
@@ -1842,6 +1813,13 @@
             targetGroup.appendChild(tOpt);
           }
 
+          if (witnessGroup) {
+            const wOpt = document.createElement('option');
+            wOpt.value = emp.code;
+            wOpt.textContent = `${emp.code} - ${emp.name}`;
+            witnessGroup.appendChild(wOpt);
+          }
+
           if (dailyGroup) {
             const dOpt = document.createElement('option');
             dOpt.value = emp.code;
@@ -1851,6 +1829,7 @@
         });
         empSelect.appendChild(group);
         if (behTargetSelect && targetGroup) behTargetSelect.appendChild(targetGroup);
+        if (behWitnessSelect && witnessGroup) behWitnessSelect.appendChild(witnessGroup);
         if (dailyEmpPicker && dailyGroup) dailyEmpPicker.appendChild(dailyGroup);
       });
 
@@ -1860,6 +1839,49 @@
         opt.textContent = `${emp.code} - ${emp.name}`;
         historyEmpFilter.appendChild(opt);
       });
+    }
+
+    function addBehaviorWitness(code) {
+      const selectEl = document.getElementById('behWitnessSelect');
+      if (!code) return;
+      const cleanCode = code.trim().toUpperCase();
+      if (behSelectedWitnesses.some(w => w.code === cleanCode)) {
+        showToast('⚠️ เลือกรายชื่อพยานคนนี้ไปแล้ว');
+        if (selectEl) selectEl.value = '';
+        return;
+      }
+      const emp = EMPLOYEES.find(e => e.code === cleanCode);
+      if (emp) {
+        behSelectedWitnesses.push({ code: emp.code, name: emp.name });
+        renderBehaviorWitnesses();
+      }
+      if (selectEl) selectEl.value = '';
+    }
+
+    function removeBehaviorWitness(code) {
+      behSelectedWitnesses = behSelectedWitnesses.filter(w => w.code !== code);
+      renderBehaviorWitnesses();
+    }
+
+    function clearBehaviorWitnesses() {
+      behSelectedWitnesses = [];
+      renderBehaviorWitnesses();
+    }
+
+    function renderBehaviorWitnesses() {
+      const listEl = document.getElementById('behWitnessSelectedList');
+      if (!listEl) return;
+      if (behSelectedWitnesses.length === 0) {
+        listEl.innerHTML = '<span class="text-[11px] text-slate-400">ยังไม่ได้ระบุพยาน (สามารถเลือกได้หลายคนจากรายการด้านบน)</span>';
+        return;
+      }
+      listEl.innerHTML = behSelectedWitnesses.map((w, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-indigo-300 text-indigo-950 text-xs font-semibold shadow-2xs">
+          <span class="w-4 h-4 rounded-full bg-indigo-600 text-white text-[10px] font-bold flex items-center justify-center">${idx + 1}</span>
+          <span>${escapeHtml(w.code)} - ${escapeHtml(w.name)}</span>
+          <button type="button" onclick="removeBehaviorWitness('${w.code}')" class="ml-0.5 text-slate-400 hover:text-rose-600 font-bold">✕</button>
+        </span>
+      `).join('');
     }
 
     function toggleAnonymousReport(isAnon) {
@@ -1937,7 +1959,7 @@
       }
     }
 
-    // ==================== AREA GUIDE & PHOTOS PER ZONE (M1-M20 / P1-P12 / ETC.) ====================
+    // ==================== AREA GUIDE & PHOTOS PER ZONE ====================
     function makeAreaGuideKey(mainArea, subArea) {
       const m = (mainArea || '').trim().toUpperCase();
       const s = (subArea || '').trim().toUpperCase();
@@ -2458,7 +2480,34 @@
       const activeTheme = WORK_TYPE_THEME[type] || WORK_TYPE_THEME['พื้นที่รับผิดชอบประจำเดือน'];
       const topBar = document.getElementById('card3TopBar');
       if (topBar) {
-        topBar.className = `h-1.5 bg-gradient-to-r ${activeTheme.topBar} transition-all duration-300`;
+        topBar.className = `h-2 bg-gradient-to-r ${activeTheme.topBar} transition-all duration-300`;
+      }
+
+      const card3HeaderBg = document.getElementById('card3HeaderBg');
+      const card3StepBadge = document.getElementById('card3StepBadge');
+      const headerBgMap = {
+        'พื้นที่รับผิดชอบประจำเดือน': 'from-emerald-50 via-teal-50/70 to-cyan-50/60 border-emerald-100',
+        '5S Daily': 'from-teal-50 via-cyan-50/70 to-emerald-50/60 border-teal-100',
+        'ข้อเสนอแนะ': 'from-blue-50 via-indigo-50/70 to-sky-50/60 border-blue-100',
+        'ค้นหาจุดเสี่ยง': 'from-amber-50 via-orange-50/70 to-yellow-50/60 border-amber-100',
+        'แจ้งจุดรั่ว': 'from-rose-50 via-pink-50/70 to-red-50/60 border-rose-100',
+        'งานพิเศษ': 'from-purple-50 via-fuchsia-50/70 to-indigo-50/60 border-purple-100',
+        'ปัญหาพฤติกรรมเพื่อนร่วมงาน': 'from-indigo-50 via-purple-50/70 to-slate-100 border-indigo-200'
+      };
+      const badgeBgMap = {
+        'พื้นที่รับผิดชอบประจำเดือน': 'from-emerald-500 to-teal-600 shadow-emerald-600/25',
+        '5S Daily': 'from-teal-500 to-cyan-600 shadow-teal-600/25',
+        'ข้อเสนอแนะ': 'from-blue-600 to-indigo-600 shadow-blue-600/25',
+        'ค้นหาจุดเสี่ยง': 'from-amber-500 to-orange-600 shadow-amber-500/25',
+        'แจ้งจุดรั่ว': 'from-rose-500 to-pink-600 shadow-rose-600/25',
+        'งานพิเศษ': 'from-purple-600 to-fuchsia-600 shadow-purple-600/25',
+        'ปัญหาพฤติกรรมเพื่อนร่วมงาน': 'from-indigo-600 to-slate-700 shadow-indigo-600/25'
+      };
+      if (card3HeaderBg) {
+        card3HeaderBg.className = `flex items-center justify-between gap-2 bg-gradient-to-r ${headerBgMap[type] || headerBgMap['พื้นที่รับผิดชอบประจำเดือน']} -mx-4 sm:-mx-6 -mt-4 sm:-mt-6 px-4 sm:px-6 py-3.5 border-b transition-all duration-300`;
+      }
+      if (card3StepBadge) {
+        card3StepBadge.className = `w-8 h-8 rounded-xl bg-gradient-to-br ${badgeBgMap[type] || badgeBgMap['พื้นที่รับผิดชอบประจำเดือน']} text-white font-bold text-sm flex items-center justify-center shadow-md transition-all duration-300`;
       }
 
       const is5S = (type === 'พื้นที่รับผิดชอบประจำเดือน');
@@ -2469,8 +2518,6 @@
       const isSpecial = (type === 'งานพิเศษ');
       const isBehavior = (type === 'ปัญหาพฤติกรรมเพื่อนร่วมงาน');
 
-      const anonBox = document.getElementById('anonymousOptionBox');
-      if (anonBox) anonBox.classList.toggle('hidden', !isBehavior);
       if (!isBehavior && document.getElementById('anonymousReportCheck')?.checked) {
         document.getElementById('anonymousReportCheck').checked = false;
         toggleAnonymousReport(false);
@@ -2486,6 +2533,7 @@
         'ปัญหาพฤติกรรมเพื่อนร่วมงาน': 'รายละเอียดเหตุการณ์พฤติกรรมเพื่อนร่วมงาน (5W1H + ผลกระทบ)'
       };
       document.getElementById('card3Title').textContent = titles[type] || 'ตำแหน่งพื้นที่ปฏิบัติงาน';
+      document.getElementById('openAssignManagerBtn').classList.toggle('hidden', !is5S);
       document.getElementById('addLeakPointTopBtn').classList.toggle('hidden', !isLeak || !!editingId);
 
       document.getElementById('card3Section').classList.toggle('hidden', isRisk);
@@ -2503,6 +2551,9 @@
       if (isDaily) {
         renderDailySelectedMembers();
       }
+      if (isBehavior) {
+        renderBehaviorWitnesses();
+      }
 
       if (isLeak && leakPoints.length === 0) {
         addLeakPoint();
@@ -2511,7 +2562,7 @@
       }
 
       document.getElementById('subAreaLabel').textContent = is5S ? 'หมายเลข' : 'พื้นที่ย่อย';
-      document.getElementById('blockSpanRowSection').classList.toggle('hidden', is5S);
+      document.getElementById('blockSpanRowSection').classList.add('hidden');
       handleMainAreaChange();
 
       document.getElementById('card4Section').classList.toggle('hidden', !(is5S || isSuggest));
@@ -2619,7 +2670,6 @@
       const quota = DAILY_5S_AREA_QUOTAS[areaName] || 1;
       const recorder = getPrimaryRecorderMember();
 
-      // แจ้งเตือนทันทีหากเลือกรายชื่อตรงกับผู้บันทึกหลักในข้อ 1
       if (recorder && recorder.code === cleanCode) {
         showToast('⚠️ รายชื่อนี้ตรงกับ "ผู้บันทึกหลัก" ด้านบนแล้ว (ระบบนับรวมผลงานให้อัตโนมัติ ไม่ต้องเพิ่มซ้ำครับ)');
         if (picker) picker.value = '';
@@ -2724,7 +2774,7 @@
       }
     }
 
-    // ==================== SPECIAL WORK (ASSIGNER & EMPLOYEE +0.1 SCORE) ====================
+    // ==================== SPECIAL WORK ====================
     function loadSpecialTasksFromStorage() {
       try {
         const raw = localStorage.getItem(SPECIAL_TASKS_KEY);
@@ -3705,7 +3755,7 @@
         showToast('⚠️ กรุณาระบุรหัสพนักงานและชื่อ-นามสกุล');
         return;
       }
-      // กรณีประเภทงาน: 5S Daily (บันทึกประวัติผลงานแยกให้ผู้บันทึกหลักและพนักงานทุกคนที่มีชื่อ)
+
       if (workType === '5S Daily') {
         const dailyArea = document.getElementById('dailyAreaInput').value;
         const dailyDay = document.getElementById('dailyDayInput').value;
@@ -3797,10 +3847,11 @@
         return;
       }
 
-      // กรณีประเภทงาน: ปัญหาพฤติกรรมเพื่อนร่วมงาน (5W1H + ผลกระทบ + หลักฐาน — เก็บเป็นความลับ)
       if (workType === 'ปัญหาพฤติกรรมเพื่อนร่วมงาน') {
         const target = document.getElementById('behTargetSelect').value.trim();
-        const witness = document.getElementById('behWitnessInput').value.trim() || '-';
+        const witness = behSelectedWitnesses.length > 0
+          ? behSelectedWitnesses.map(w => `${w.code} - ${w.name}`).join(', ')
+          : '-';
         const location = document.getElementById('behLocationInput').value.trim();
         const frequency = document.getElementById('behFrequencySelect').value;
         const fact = document.getElementById('behFactInput').value.trim();
@@ -3858,7 +3909,6 @@
         return;
       }
 
-      // กรณีประเภทงาน: งานพิเศษ (พนักงานส่งรูปหลังทำเสร็จเพื่อรับ +0.1 คะแนน)
       if (workType === 'งานพิเศษ') {
         if (!selectedSpecialTaskId) {
           showToast('⚠️ กรุณาเลือกรายการงานพิเศษที่ต้องการส่งงานก่อน');
@@ -3938,7 +3988,6 @@
         return;
       }
 
-      // กรณีประเภทงาน: แจ้งจุดรั่ว (รองรับหลายจุดพร้อมกัน)
       if (workType === 'แจ้งจุดรั่ว') {
         const validPoints = leakPoints.filter(p => p.location && p.location.trim() !== '');
         if (validPoints.length === 0) {
@@ -4053,7 +4102,6 @@
         return;
       }
 
-      // เตรียมข้อมูลสำหรับ พื้นที่รับผิดชอบประจำเดือน, ข้อเสนอแนะ, ค้นหาจุดเสี่ยง
       let mainArea = '';
       let subArea = '';
       let block = '';
@@ -4269,6 +4317,8 @@
       currentPhotos = {};
       leakPoints = [];
       dailySelectedMembers = [];
+      behSelectedWitnesses = [];
+      renderBehaviorWitnesses();
 
       if (keepEmployee && savedEmpId !== 'ANON') {
         document.getElementById('empId').value = savedEmpId;
@@ -5041,7 +5091,7 @@ function getAreaGuidesSheet() {
 function normalizeDriveImageUrl(val) {
   if (!val) return '';
   const str = String(val).trim();
-  const idMatch = str.match(/[-\w]{25,}/);
+  const idMatch = str.match(/[-\\w]{25,}/);
   if (str.includes('drive.google.com') && idMatch) {
     return 'https://lh3.googleusercontent.com/d/' + idMatch[0] + '=s1200';
   }
@@ -5500,7 +5550,7 @@ function getAreaGuidesMap() {
       if (btn) btn.textContent = '⏳ กำลังโหลด...';
       try {
         const sep = url.includes('?') ? '&' : '?';
-        const res = await fetch(`${url}${sep}t=${Date.now()}`);
+        const res = await fetch(`${url}${sep}t=${Date.now()}`, { redirect: 'follow' });
         const data = await res.json();
         if (data && data.status === 'ok' && Array.isArray(data.specialTasks)) {
           specialTasks = data.specialTasks;
@@ -5515,6 +5565,24 @@ function getAreaGuidesMap() {
       }
     }
 
+    async function syncConfidentialFromGoogleSheet() {
+      const url = getActiveGasUrl();
+      if (!url) return;
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(`${url}${sep}mode=confidential&t=${Date.now()}`, { redirect: 'follow' });
+        const data = await res.json();
+        if (data && data.status === 'ok' && Array.isArray(data.confidentialRecords)) {
+          confidentialRecords = data.confidentialRecords.map(r => ({
+            ...r,
+            date: formatDisplayDate(r.date)
+          }));
+          updateHistoryBadge();
+          renderHistory();
+        }
+      } catch (err) {}
+    }
+
     async function syncFromGoogleSheet(silent = false) {
       const url = getActiveGasUrl();
       if (!url) {
@@ -5524,8 +5592,14 @@ function getAreaGuidesMap() {
       try {
         if (!silent) showToast('⏳ กำลังดึงข้อมูลและงานพิเศษล่าสุดจาก Google Sheet...');
         const sep = url.includes('?') ? '&' : '?';
-        const res = await fetch(`${url}${sep}t=${Date.now()}`);
-        const data = await res.json();
+        const res = await fetch(`${url}${sep}t=${Date.now()}`, { redirect: 'follow' });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (parseErr) {
+          throw new Error('สิทธิ์ Web App ยังไม่ได้ตั้งเป็น Anyone หรือต้องกด Deploy เวอร์ชันใหม่');
+        }
         if (data && data.status === 'ok') {
           if (Array.isArray(data.records)) {
             records = data.records
@@ -5563,7 +5637,7 @@ function getAreaGuidesMap() {
           showToast('⚠️ ไม่พบข้อมูลในชีทหรือรูปแบบไม่ถูกต้อง');
         }
       } catch (err) {
-        if (!silent) showToast('⚠️ ไม่สามารถดึงข้อมูลได้ กรุณาตรวจสอบสิทธิ์ Web App เป็น Anyone');
+        if (!silent) showToast(`⚠️ ${err.message || 'ไม่สามารถดึงข้อมูลได้ กรุณาตรวจสอบสิทธิ์ Web App เป็น Anyone'}`);
       }
     }
 
