@@ -5560,17 +5560,36 @@ const GAS_URL_VER_KEY = 'emp_gas_url_default_ver';
       const url = getActiveGasUrl();
       if (!url) return;
       const ph = guide.photos || {};
-      const chunks = [
-        { p1: ph.p1 || '', p2: ph.p2 || '' },
-        { p3: ph.p3 || '', p4: ph.p4 || '' },
-        { p5: ph.p5 || '', p6: ph.p6 || '' },
-        { p7: ph.p7 || '', p8: ph.p8 || '' }
-      ];
+      const allKeys = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'];
+
+      const basePayloadPhotos = {};
+      const newUploadKeys = [];
+      allKeys.forEach(k => {
+        const val = ph[k] || '';
+        if (val.startsWith('data:image')) {
+          newUploadKeys.push(k);
+        } else {
+          basePayloadPhotos[k] = val;
+        }
+      });
+
+      const batches = [];
+      if (newUploadKeys.length === 0) {
+        batches.push(basePayloadPhotos);
+      } else {
+        for (let i = 0; i < newUploadKeys.length; i += 2) {
+          const batchPhotos = i === 0 ? { ...basePayloadPhotos } : {};
+          const k1 = newUploadKeys[i];
+          const k2 = newUploadKeys[i + 1];
+          if (k1) batchPhotos[k1] = ph[k1];
+          if (k2) batchPhotos[k2] = ph[k2];
+          batches.push(batchPhotos);
+        }
+      }
+
       try {
-        for (let i = 0; i < chunks.length; i++) {
-          const hasAnyPhotoInChunk = Object.values(chunks[i]).some(Boolean);
-          if (i > 0 && !hasAnyPhotoInChunk) continue;
-          if (onProgress) onProgress(i + 1, chunks.length);
+        for (let i = 0; i < batches.length; i++) {
+          if (onProgress) onProgress(i + 1, batches.length);
           const partialGuide = {
             areaKey: guide.areaKey,
             mainArea: guide.mainArea,
@@ -5578,7 +5597,7 @@ const GAS_URL_VER_KEY = 'emp_gas_url_default_ver';
             scope: guide.scope,
             updatedBy: guide.updatedBy,
             updatedDate: guide.updatedDate,
-            photos: chunks[i]
+            photos: batches[i]
           };
           await fetch(url, {
             method: 'POST',
