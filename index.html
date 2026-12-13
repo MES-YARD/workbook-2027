@@ -5405,11 +5405,22 @@ function getAreaGuidesMap() {
   return map;
 }`;
 
+const GAS_URL_VER_KEY = 'emp_gas_url_default_ver';
+    let isSyncingSheet = false;
+    let lastSyncTimestamp = 0;
+
     function getActiveGasUrl() {
-      const raw = (localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL || '').trim();
+      const defaultUrl = (DEFAULT_GAS_URL || '').trim();
+      const savedVer = localStorage.getItem(GAS_URL_VER_KEY);
+      if (defaultUrl && savedVer !== defaultUrl) {
+        localStorage.setItem(GAS_URL_KEY, defaultUrl);
+        localStorage.setItem(GAS_URL_VER_KEY, defaultUrl);
+        return defaultUrl;
+      }
+      const raw = (localStorage.getItem(GAS_URL_KEY) || defaultUrl).trim();
       if (!raw || raw.includes('[') || raw.includes('...')) {
         localStorage.removeItem(GAS_URL_KEY);
-        return DEFAULT_GAS_URL.trim();
+        return defaultUrl;
       }
       return raw;
     }
@@ -5421,19 +5432,45 @@ function getAreaGuidesMap() {
       updateSheetConnectionIndicator(Boolean(savedUrl));
     }
 
-    function updateSheetConnectionIndicator(connected) {
+    function updateSheetConnectionIndicator(state, detailText = '') {
       const dot = document.getElementById('sheetStatusDot');
       const text = document.getElementById('sheetStatusText');
-      if (connected) {
-        dot.classList.remove('bg-amber-400');
-        dot.classList.add('bg-emerald-500');
-        text.textContent = 'เชื่อมต่อชีทแล้ว';
+      if (!dot || !text) return;
+
+      dot.className = 'w-2.5 h-2.5 rounded-full ring-2';
+      if (state === 'syncing') {
+        dot.classList.add('bg-sky-500', 'ring-sky-200', 'animate-pulse');
+        text.textContent = 'กำลังอัปเดตข้อมูล...';
+      } else if (state === 'error') {
+        dot.classList.add('bg-rose-500', 'ring-rose-200');
+        text.textContent = detailText || 'ซิงก์ไม่สำเร็จ';
+      } else if (state === true || state === 'connected') {
+        dot.classList.add('bg-emerald-500', 'ring-emerald-200');
+        text.textContent = detailText || 'เชื่อมต่อชีทแล้ว';
       } else {
-        dot.classList.remove('bg-emerald-500');
-        dot.classList.add('bg-amber-400');
+        dot.classList.add('bg-amber-400', 'ring-amber-200');
         text.textContent = 'เชื่อมต่อ Google Sheet';
       }
     }
+
+    function triggerAutoSync(force = false) {
+      if (!getActiveGasUrl()) return;
+      const now = Date.now();
+      if (!force && (isSyncingSheet || now - lastSyncTimestamp < 5000)) return;
+      syncFromGoogleSheet(true);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') triggerAutoSync(false);
+    });
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) triggerAutoSync(true);
+    });
+    document.getElementById('tab-history')?.addEventListener('click', () => triggerAutoSync(false));
+    document.getElementById('tab-dashboard')?.addEventListener('click', () => triggerAutoSync(false));
+    setInterval(() => {
+      if (document.visibilityState === 'visible') triggerAutoSync(false);
+    }, 60000);
 
     function openSheetModal() {
       initSheetModalState();
@@ -5453,7 +5490,7 @@ function getAreaGuidesMap() {
         return;
       }
       localStorage.setItem(GAS_URL_KEY, url);
-      updateSheetConnectionIndicator(true);
+      updateSheetConnectionIndicator('connected');
       showToast('✅ บันทึกลิงก์เชื่อมต่อ Google Sheet เรียบร้อยแล้ว');
       syncFromGoogleSheet(false);
     }
@@ -5475,6 +5512,7 @@ function getAreaGuidesMap() {
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'saveRecord', record })
         });
+        setTimeout(() => triggerAutoSync(true), 4500);
       } catch (e) {}
     }
 
@@ -5488,6 +5526,7 @@ function getAreaGuidesMap() {
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'deleteRecord', id: recordId })
         });
+        setTimeout(() => triggerAutoSync(true), 2500);
       } catch (e) {}
     }
 
@@ -5555,13 +5594,18 @@ function getAreaGuidesMap() {
 
     async function fetchGasData(fullUrl) {
       const sep = fullUrl.includes('?') ? '&' : '?';
-      const targetUrl = `${fullUrl}${sep}t=${Date.now()}`;
+      const targetUrl = `${fullUrl}${sep}t=${Date.now()}&r=${Math.random().toString(36).slice(2, 7)}`;
       try {
         const res = await fetch(targetUrl, {
           method: 'GET',
+          cache: 'no-store',
           redirect: 'follow'
         });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const text = await res.text();
+        if (text.trim().startsWith('<')) {
+          throw new Error('สิทธิ์ Apps Script ยังไม่ได้ตั้งเป็น "ทุกคน" (Anyone)');
+        }
         return JSON.parse(text);
       } catch (fetchErr) {
         return new Promise((resolve, reject) => {
@@ -5585,7 +5629,7 @@ function getAreaGuidesMap() {
 
           script.onerror = () => {
             cleanup();
-            reject(new Error('ไม่สามารถดึงข้อมูลได้ กรุณาตรวจสอบสิทธิ์ Web App เป็น Anyone'));
+            reject(new Error('ดึงข้อมูลไม่สำเร็จ กรุณาเช็กสิทธิ์ Apps Script เป็น "ทุกคน"'));
           };
 
           script.src = `${fullUrl}${sep}callback=${cbName}&t=${Date.now()}`;
@@ -5637,11 +5681,16 @@ function getAreaGuidesMap() {
     async function syncFromGoogleSheet(silent = false) {
       const url = getActiveGasUrl();
       if (!url) {
+        updateSheetConnectionIndicator(false);
         if (!silent) showToast('⚠️ กรุณาวางและบันทึก Web App URL ก่อนดึงข้อมูล');
         return;
       }
+      if (isSyncingSheet) return;
+      isSyncingSheet = true;
+      updateSheetConnectionIndicator('syncing');
+
       try {
-        if (!silent) showToast('⏳ กำลังดึงข้อมูลและงานพิเศษล่าสุดจาก Google Sheet...');
+        if (!silent) showToast('⏳ กำลังดึงข้อมูลล่าสุดจาก Google Sheet...');
         const data = await fetchGasData(url);
         if (data && data.status === 'ok') {
           if (Array.isArray(data.records)) {
@@ -5669,15 +5718,9 @@ function getAreaGuidesMap() {
               if (!upperKey) return;
               const orderedPhotos = {};
               ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'].forEach(pk => {
-                if (g && g.photos && g.photos[pk]) {
-                  orderedPhotos[pk] = g.photos[pk];
-                }
+                if (g && g.photos && g.photos[pk]) orderedPhotos[pk] = g.photos[pk];
               });
-              normalizedGuides[upperKey] = {
-                ...g,
-                areaKey: upperKey,
-                photos: orderedPhotos
-              };
+              normalizedGuides[upperKey] = { ...g, areaKey: upperKey, photos: orderedPhotos };
             });
             areaGuides = normalizedGuides;
             saveAreaGuidesToStorage();
@@ -5687,22 +5730,26 @@ function getAreaGuidesMap() {
               renderAssignSummaryTable();
             }
           }
+          lastSyncTimestamp = Date.now();
+          const hhmm = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+          updateSheetConnectionIndicator('connected', `อัปเดตแล้ว ${hhmm}`);
           renderHistory();
           renderDashboard();
           renderSpecialTasksList();
           const currentEmp = document.getElementById('empId').value.trim().toUpperCase();
-          if (currentEmp) {
-            renderEmployeeCurrentStatus(currentEmp);
-          }
-          if (!silent) showToast(`✅ อัปเดตข้อมูลและคู่มือพื้นที่จากชีทสำเร็จ (${records.length} รายการ)`);
-        } else if (!silent) {
-          showToast('⚠️ ไม่พบข้อมูลในชีทหรือรูปแบบไม่ถูกต้อง');
+          if (currentEmp) renderEmployeeCurrentStatus(currentEmp);
+          if (!silent) showToast(`✅ อัปเดตข้อมูลล่าสุดจากชีทแล้ว (${records.length} รายการ)`);
+        } else {
+          updateSheetConnectionIndicator('error', 'รูปแบบข้อมูลไม่ถูกต้อง');
+          if (!silent) showToast('⚠️ ไม่พบข้อมูลในชีทหรือรูปแบบไม่ถูกต้อง');
         }
       } catch (err) {
-        if (!silent) showToast(`⚠️ ${err.message || 'ไม่สามารถดึงข้อมูลได้ กรุณาตรวจสอบสิทธิ์ Web App เป็น Anyone'}`);
+        updateSheetConnectionIndicator('error', 'ซิงก์ไม่สำเร็จ');
+        showToast(`⚠️ ${err.message || 'ไม่สามารถดึงข้อมูลล่าสุดจากชีทได้'}`);
+      } finally {
+        isSyncingSheet = false;
       }
     }
-
     // ==================== TOAST HELPER ====================
     function showToast(message) {
       const container = document.getElementById('toastContainer');
