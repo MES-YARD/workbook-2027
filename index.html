@@ -5839,6 +5839,23 @@ function formatSheetDateText(val) {
 function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents);
+
+    // ตรวจจับข้อความจาก LINE Webhook เพื่อบันทึก Group ID อัตโนมัติ
+    if (payload.events && Array.isArray(payload.events)) {
+      payload.events.forEach(ev => {
+        if (ev.source && ev.source.groupId && ev.message && ev.message.type === 'text') {
+          const txt = String(ev.message.text || '').trim().toLowerCase();
+          if (txt === '#group' || txt === '#groupid') {
+            const gid = String(ev.source.groupId);
+            saveSystemConfig({ lineGroupId: gid, lineEnabled: true });
+            pushLineGroupMessage('✅ เชื่อมต่อกลุ่มสำเร็จ! รหัสกลุ่มของคุณคือ: ' + gid);
+          }
+        }
+      });
+      return ContentService.createTextOutput(JSON.stringify({ status: 'ok' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     const action = payload.action || 'saveRecord';
 
     if (action === 'saveNotifyConfig') {
