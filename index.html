@@ -113,7 +113,7 @@
           </div>
           <div>
             <h1 class="text-base sm:text-lg font-extrabold bg-gradient-to-r from-slate-900 via-indigo-900 to-blue-800 bg-clip-text text-transparent leading-tight">ระบบบันทึกผลการปฏิบัติงานประจำปี 2027</h1>
-            <p class="text-xs text-slate-500 font-medium">พื้นที่รับผิดชอบประจำเดือน • 5S Daily • ข้อเสนอแนะ • จุดเสี่ยง • แจ้งจุดรั่ว • งานพิเศษ (+0.1)</p>
+            <p class="text-xs text-slate-500 font-medium">พื้นที่รับผิดชอบประจำเดือน • 5S Daily • ประชุมต่อกะ • ข้อเสนอแนะ • จุดเสี่ยง • แจ้งจุดรั่ว • งานพิเศษ (+0.1)</p>
           </div>
         </div>
 
@@ -166,7 +166,7 @@
               ร่วมด้วยช่วยกันสร้างพื้นที่ทำงาน<br class="hidden sm:inline"> สะอาด ปลอดภัย ได้มาตรฐาน 2027
             </h2>
             <p class="text-[11px] sm:text-xs text-blue-100 leading-relaxed">
-              บันทึกกิจกรรม 5 ส ประจำวัน งานแกะหีบห่อ ตรวจสอบเครน-โฟล์คลิฟท์ และแจ้งจุดเสี่ยงได้สะดวกในที่เดียว
+              บันทึกกิจกรรม 5 ส ประจำวัน ประชุมต่อกะรับงาน แกะหีบห่อ ตรวจสอบเครน-โฟล์คลิฟท์ และแจ้งจุดเสี่ยงได้สะดวกในที่เดียว
             </p>
           </div>
 
@@ -363,21 +363,25 @@
               </button>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2">
               <div class="bg-white/10 backdrop-blur-xs rounded-xl p-2.5 border border-white/15">
                 <div class="text-[11px] text-sky-200 font-medium">ผลงานสะสมทั้งหมด</div>
                 <div class="text-base font-extrabold text-white mt-0.5"><span id="empStatTotal">0</span> <span class="text-xs font-normal text-slate-300">รายการ</span></div>
               </div>
               <div class="bg-emerald-500/15 backdrop-blur-xs rounded-xl p-2.5 border border-emerald-400/30">
-                <div class="text-[11px] font-semibold text-emerald-300">✨ พื้นที่รับผิดชอบประจำเดือน</div>
+                <div class="text-[11px] font-semibold text-emerald-300">✨ พื้นที่ประจำเดือน</div>
                 <div class="text-base font-extrabold text-white mt-0.5"><span id="empStat5S">0</span> <span class="text-xs font-normal text-emerald-200">(<span id="empStatMins">0</span> น.)</span></div>
               </div>
               <div class="bg-teal-500/15 backdrop-blur-xs rounded-xl p-2.5 border border-teal-400/30">
                 <div class="text-[11px] font-semibold text-teal-300">🗓️ 5S Daily</div>
                 <div class="text-base font-extrabold text-white mt-0.5"><span id="empStatDaily5S">0</span> <span class="text-xs font-normal text-teal-200">ครั้ง</span></div>
               </div>
+              <div class="bg-cyan-500/15 backdrop-blur-xs rounded-xl p-2.5 border border-cyan-400/30">
+                <div class="text-[11px] font-semibold text-cyan-300">🗣️ ประชุมต่อกะ</div>
+                <div class="text-base font-extrabold text-white mt-0.5"><span id="empStatMeeting">0</span> <span class="text-xs font-normal text-cyan-200">ครั้ง</span></div>
+              </div>
               <div class="bg-amber-500/15 backdrop-blur-xs rounded-xl p-2.5 border border-amber-400/30">
-                <div class="text-[11px] font-semibold text-amber-300">ข้อเสนอแนะ / จุดเสี่ยง</div>
+                <div class="text-[11px] font-semibold text-amber-300">ข้อเสนอแนะ/เสี่ยง</div>
                 <div class="text-base font-extrabold text-white mt-0.5"><span id="empStatSuggest">0</span> <span class="text-xs font-normal text-amber-200">เรื่อง</span></div>
               </div>
               <div class="bg-rose-500/15 backdrop-blur-xs rounded-xl p-2.5 border border-rose-400/30">
@@ -400,7 +404,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-1">
             <div>
               <label for="workDate" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                วันที่ปฏิบัติงาน / เกิดเหตุ <span class="text-rose-500">*</span>
+                วันที่ปฏิบัติงาน / ประชุม <span class="text-rose-500">*</span>
               </label>
               <input type="date" id="workDate" required onchange="updateThaiDatePreview()"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm">
@@ -408,7 +412,7 @@
             </div>
 
             <div>
-              <label for="startTime" class="block text-xs font-semibold text-slate-700 mb-1.5">เวลาเริ่ม / เวลาเกิดเหตุ</label>
+              <label for="startTime" class="block text-xs font-semibold text-slate-700 mb-1.5">เวลาเริ่ม / เวลาประชุม</label>
               <div class="flex gap-1.5">
                 <input type="time" id="startTime" onchange="calculateTotalMinutes()"
                   class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
@@ -453,13 +457,13 @@
           </div>
 
           <input type="hidden" id="workType" value="พื้นที่รับผิดชอบประจำเดือน">
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5" id="workTypeCards">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="workTypeCards">
             <!-- Work Type Cards populated by JS -->
           </div>
           </div>
         </div>
 
-        <!-- CARD 3: ตำแหน่งพื้นที่ปฏิบัติงาน / 5S Daily / ข้อเสนอแนะ / จุดรั่ว / งานพิเศษ / พฤติกรรมเพื่อนร่วมงาน -->
+        <!-- CARD 3: ตำแหน่งพื้นที่ปฏิบัติงาน / 5S Daily / ประชุมต่อกะ / ข้อเสนอแนะ / จุดรั่ว / งานพิเศษ / พฤติกรรมเพื่อนร่วมงาน -->
         <div id="card3Section" class="glass-card rounded-2xl border-2 border-emerald-200/80 shadow-md shadow-emerald-900/5 overflow-hidden">
           <div id="card3TopBar" class="h-2 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500"></div>
           <div class="p-4 sm:p-6 space-y-4">
@@ -605,6 +609,74 @@
               <label for="dailyNoteInput" class="block text-xs font-semibold text-slate-700 mb-1.5">รายละเอียด / หมายเหตุเพิ่มเติม (ไม่บังคับ)</label>
               <input type="text" id="dailyNoteInput" placeholder="เช่น กวาดเศษเหล็ก เก็บขยะ และจัดเรียงอุปกรณ์ตามจุดที่กำหนด..."
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-teal-500 outline-none text-sm">
+            </div>
+          </div>
+
+          <!-- 3G. ส่วนประชุมต่อกะ / รับงาน (Material / Product • ลงชื่อผู้ประชุมสูงสุด 32 คน รวมผู้บันทึก • ใช้ประเมินประจำปี) -->
+          <div id="shiftMeetingSection" class="hidden space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">1. เลือกพื้นที่จุดประชุมต่อกะ / รับงาน <span class="text-rose-500">*</span></label>
+              <input type="hidden" id="meetingAreaInput" value="Material">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="meetingAreaButtons">
+                <button type="button" onclick="selectMeetingArea('Material')" data-area="Material"
+                  class="meeting-area-btn px-4 py-3 rounded-2xl border-2 border-cyan-600 bg-gradient-to-br from-cyan-50 to-sky-50 text-cyan-950 text-xs sm:text-sm font-extrabold text-left shadow-2xs transition">
+                  <div class="flex items-center justify-between">
+                    <span>🏗️ จุดประชุมโซน Material</span>
+                    <span class="px-2 py-0.5 rounded-full bg-cyan-600 text-white text-[10px]">สูงสุด 32 คน</span>
+                  </div>
+                  <div class="text-[11px] font-medium text-cyan-800 mt-0.5">ประชุมรับงาน / ส่งต่อกะพื้นที่ลานวัตถุดิบ (Material Yard)</div>
+                </button>
+                <button type="button" onclick="selectMeetingArea('Product')" data-area="Product"
+                  class="meeting-area-btn px-4 py-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-white text-slate-700 text-xs sm:text-sm font-extrabold text-left transition">
+                  <div class="flex items-center justify-between">
+                    <span>📦 จุดประชุมโซน Product</span>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px]">สูงสุด 32 คน</span>
+                  </div>
+                  <div class="text-[11px] font-normal text-slate-500 mt-0.5">ประชุมรับงาน / ส่งต่อกะพื้นที่ลานสินค้าสำเร็จรูป (Product Yard)</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- เลือกรายชื่อพนักงานที่เข้าร่วมประชุม (สูงสุด 32 คน รวมผู้บันทึก) -->
+            <div class="rounded-2xl border-2 border-cyan-200 bg-gradient-to-b from-cyan-50/70 to-white p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs sm:text-sm font-bold text-cyan-950">
+                    2. รายชื่อพนักงานที่เข้าร่วมประชุมต่อกะ (สูงสุด 32 คน รวมผู้บันทึก) <span class="text-rose-500">*</span>
+                  </div>
+                  <p class="text-[11px] text-cyan-800/80">ระบบนับสถิติการประชุมให้ <strong>ผู้บันทึกในข้อ 1 อัตโนมัติ (คนที่ 1)</strong> และสามารถเลือกพนักงานที่เข้าร่วมประชุมเพิ่มได้สูงสุด 32 คน เพื่อนำไปใช้ประเมินผลประจำปี</p>
+                </div>
+                <span id="meetingMemberCountBadge" class="px-3 py-1 rounded-full bg-cyan-600 text-white text-xs font-bold shadow-2xs">0 / 32 คน</span>
+              </div>
+
+              <!-- ปุ่มเพิ่มยกทีมอย่างรวดเร็ว -->
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-semibold text-slate-600">เพิ่มยกทีมเร็ว:</span>
+                <button type="button" onclick="addMeetingTeam('ทีม A')" class="px-2.5 py-1 rounded-lg bg-cyan-100 hover:bg-cyan-200 text-cyan-900 text-xs font-bold transition">+ เพิ่มยกทีม A</button>
+                <button type="button" onclick="addMeetingTeam('ทีม B')" class="px-2.5 py-1 rounded-lg bg-cyan-100 hover:bg-cyan-200 text-cyan-900 text-xs font-bold transition">+ เพิ่มยกทีม B</button>
+                <button type="button" onclick="addMeetingTeam('ทีม C')" class="px-2.5 py-1 rounded-lg bg-cyan-100 hover:bg-cyan-200 text-cyan-900 text-xs font-bold transition">+ เพิ่มยกทีม C</button>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2">
+                <select id="meetingEmpPicker" onchange="addMeetingMemberFromSelect(this.value)"
+                  class="flex-1 px-3.5 py-2.5 rounded-xl border border-cyan-300 bg-white focus:ring-2 focus:ring-cyan-500 outline-none text-xs sm:text-sm font-medium text-slate-800">
+                  <option value="">-- เลือกรายชื่อพนักงานที่เข้าร่วมประชุมเพิ่ม --</option>
+                </select>
+                <button type="button" onclick="clearMeetingMembers()"
+                  class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold shrink-0 transition">
+                  ล้างรายชื่อเพิ่มเติม
+                </button>
+              </div>
+
+              <div id="meetingSelectedMembersList" class="flex flex-wrap gap-1.5 min-h-[42px] max-h-48 overflow-y-auto p-2.5 rounded-xl bg-slate-50/80 border border-dashed border-cyan-200">
+                <span class="text-xs text-slate-400">กรุณาเลือกรหัส/ชื่อผู้บันทึกในข้อ 1 ด้านบน...</span>
+              </div>
+            </div>
+
+            <div>
+              <label for="meetingTopicInput" class="block text-xs font-semibold text-slate-700 mb-1.5">3. หัวข้อที่ประชุมรับงาน / ข้อเน้นย้ำความปลอดภัย (ไม่บังคับ)</label>
+              <input type="text" id="meetingTopicInput" placeholder="เช่น ประชุมส่งต่อกะเช้า-บ่าย เน้นย้ำเรื่องการยกคอยล์และการสวมใส่อุปกรณ์ PPE..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-cyan-500 outline-none text-sm">
             </div>
           </div>
 
@@ -978,7 +1050,7 @@
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
             </div>
 
-            <!-- 9. ตัวเลือกปกปิดชื่อผู้แจ้ง (ย้ายมาไว้ด้านล่างข้อ 3 เพื่อให้เห็นชัดเจนก่อนกดส่ง) -->
+            <!-- 9. ตัวเลือกปกปิดชื่อผู้แจ้ง -->
             <div id="anonymousOptionBox" class="rounded-2xl bg-gradient-to-r from-indigo-100/90 via-purple-50 to-indigo-100/90 border-2 border-indigo-300 px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
               <label class="inline-flex items-center gap-2.5 cursor-pointer text-xs sm:text-sm font-bold text-indigo-950">
                 <input type="checkbox" id="anonymousReportCheck" onchange="toggleAnonymousReport(this.checked)"
@@ -1147,6 +1219,7 @@
               <option value="ALL">ทุกประเภทงานทั่วไป (รออนุมัติ)</option>
               <option value="พื้นที่รับผิดชอบประจำเดือน">พื้นที่รับผิดชอบประจำเดือน</option>
               <option value="5S Daily">5S Daily</option>
+              <option value="ประชุมต่อกะ / รับงาน">🗣️ ประชุมต่อกะ / รับงาน</option>
               <option value="ข้อเสนอแนะ">ข้อเสนอแนะ</option>
               <option value="ค้นหาจุดเสี่ยง">ค้นหาจุดเสี่ยง</option>
               <option value="แจ้งจุดรั่ว">แจ้งจุดรั่ว</option>
@@ -1169,14 +1242,31 @@
 
     <!-- ==================== VIEW 3: SUMMARY DASHBOARD ==================== -->
     <section id="view-dashboard" class="hidden fade-in space-y-5">
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+      <!-- แถบตั้งค่าหัวหน้างาน: อีเมลบริษัท • แจ้งเตือน LINE • เปลี่ยนรหัสผ่าน -->
+      <div class="glass-card rounded-2xl border-2 border-indigo-200/80 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-700 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+            ⚙️
+          </div>
+          <div>
+            <h3 class="text-xs sm:text-sm font-extrabold text-slate-900">ระบบแจ้งเตือนและตั้งค่าหัวหน้างาน (Supervisor Control)</h3>
+            <p class="text-[11px] text-slate-500">ตั้งค่าส่งสรุปประจำเดือนเข้าอีเมลบริษัท, แจ้งเตือนเข้ากลุ่ม LINE เมื่อกดอนุมัติ, และเปลี่ยนรหัสผ่านหัวหน้างาน</p>
+          </div>
+        </div>
+        <button type="button" onclick="openNotifySettingsModal()"
+          class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs font-bold shadow-sm transition">
+          🔐 ตั้งค่าอีเมล • LINE • เปลี่ยนรหัสผ่าน
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
         <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-2xl p-4 shadow-md shadow-indigo-600/20">
           <div class="text-xs font-medium text-blue-100">รายการบันทึกทั้งหมด</div>
           <div id="dashTotalRecords" class="text-2xl sm:text-3xl font-extrabold mt-1">0</div>
           <div class="text-[11px] text-blue-200 mt-1">📊 รายการในระบบ</div>
         </div>
         <div class="bg-gradient-to-br from-emerald-500 to-green-600 text-white rounded-2xl p-4 shadow-md shadow-emerald-600/20">
-          <div class="text-xs font-medium text-emerald-100">✨ พื้นที่รับผิดชอบประจำเดือน</div>
+          <div class="text-xs font-medium text-emerald-100">✨ พื้นที่ประจำเดือน</div>
           <div id="dash5SCount" class="text-2xl sm:text-3xl font-extrabold mt-1">0</div>
           <div class="text-[11px] text-emerald-100 mt-1">⏱ <span id="dashTotalMinutes">0</span> นาทีสะสม</div>
         </div>
@@ -1184,6 +1274,11 @@
           <div class="text-xs font-medium text-teal-100">🗓️ กิจกรรม 5S Daily</div>
           <div id="dashDaily5SCount" class="text-2xl sm:text-3xl font-extrabold mt-1">0</div>
           <div class="text-[11px] text-teal-100 mt-1">ครั้ง (แยกตามรายคน)</div>
+        </div>
+        <div class="bg-gradient-to-br from-cyan-600 to-sky-700 text-white rounded-2xl p-4 shadow-md shadow-cyan-600/20">
+          <div class="text-xs font-medium text-cyan-100">🗣️ ประชุมต่อกะ</div>
+          <div id="dashMeetingCount" class="text-2xl sm:text-3xl font-extrabold mt-1">0</div>
+          <div class="text-[11px] text-cyan-100 mt-1">ครั้ง (ประเมินประจำปี)</div>
         </div>
         <div class="bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow-md shadow-amber-500/20">
           <div class="text-xs font-medium text-amber-100">ข้อเสนอแนะ & จุดเสี่ยง</div>
@@ -1336,14 +1431,13 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
-        <!-- ขั้นตอนยืนยันรหัสหัวหน้างาน -->
         <div id="assignPinGate" class="rounded-2xl bg-slate-50 border border-slate-200 p-5 max-w-md mx-auto text-center space-y-3">
           <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 font-bold text-xl flex items-center justify-center mx-auto">🔐</div>
           <div>
             <h4 class="text-sm font-bold text-slate-900">ยืนยันสิทธิ์หัวหน้างาน (W15175 นายเอรวัต เมฆี)</h4>
             <p class="text-xs text-slate-500 mt-0.5">กรอกรหัสผ่านหัวหน้างานเพื่อเพิ่มหรือแก้ไขขอบเขตงานและรูปภาพแต่ละจุด</p>
           </div>
-          <input type="password" id="assignAdminPinInput" maxlength="20" placeholder="กรอกรหัสผ่านหัวหน้างาน..."
+          <input type="password" id="assignAdminPinInput" maxlength="25" placeholder="กรอกรหัสผ่านหัวหน้างาน..."
             onkeydown="if(event.key==='Enter'){ event.preventDefault(); unlockAssignManager(); }"
             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-mono tracking-wider text-center">
           <p id="assignPinError" class="hidden text-xs font-semibold text-rose-600">⚠️ รหัสผ่านไม่ถูกต้อง เฉพาะหัวหน้างาน W15175 เท่านั้น</p>
@@ -1353,12 +1447,11 @@
           </button>
         </div>
 
-        <!-- ฟอร์มตั้งค่าขอบเขตและรูปภาพ 8 รูปต่อจุด -->
         <div id="assignManagerBody" class="hidden space-y-4">
           <div class="rounded-2xl bg-indigo-50/70 border border-indigo-200 p-4 space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-bold text-indigo-950">เลือกจุดพื้นที่ที่ต้องการกำหนดขอบเขตและรูปภาพ (เช่น M1, P1, Entry scrap)</span>
-              <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">✓ ปลดล็อกสิทธิ์ W15175 แล้ว</span>
+              <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">✓ ปลดล็อกสิทธิ์แล้ว</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1407,7 +1500,6 @@
             </div>
           </div>
 
-          <!-- ตารางสรุปพื้นที่ที่ตั้งค่าไว้แล้ว -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <h4 class="text-xs font-bold text-slate-800">📋 รายการจุดพื้นที่ที่ตั้งค่าขอบเขตและรูปภาพไว้แล้ว (<span id="assignedCountLabel">0</span> จุด)</h4>
@@ -1420,7 +1512,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: VIEW ALL AREA GUIDES (READ-ONLY FOR ALL) ==================== -->
+  <!-- ==================== MODAL: VIEW ALL AREA GUIDES ==================== -->
   <div id="allAssignmentsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-xl overflow-hidden fade-in">
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
@@ -1450,7 +1542,7 @@
 
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
         <label for="adminPinInput" class="block text-xs font-semibold text-slate-700">กรอกรหัสผ่านผู้ดูแล (Admin Password) <span class="text-rose-500">*</span></label>
-        <input type="password" id="adminPinInput" maxlength="20" placeholder="ใส่รหัสผ่านผู้ดูแล..."
+        <input type="password" id="adminPinInput" maxlength="25" placeholder="ใส่รหัสผ่านผู้ดูแล..."
           onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmDelete(); }"
           class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-brand-500 outline-none text-sm font-mono tracking-wider text-center">
         <p id="adminPinError" class="hidden text-[11px] font-semibold text-rose-600 text-center">⚠️ รหัสผ่านไม่ถูกต้อง เฉพาะหัวหน้างานเท่านั้น</p>
@@ -1485,6 +1577,7 @@
             <option value="ALL">📊 ทุกประเภทงานทั่วไป (ไม่รวมพฤติกรรมเพื่อนร่วมงาน)</option>
             <option value="พื้นที่รับผิดชอบประจำเดือน">✨ พื้นที่รับผิดชอบประจำเดือน</option>
             <option value="5S Daily">🗓️ 5S Daily</option>
+            <option value="ประชุมต่อกะ / รับงาน">🗣️ ประชุมต่อกะ / รับงาน (สำหรับประเมินประจำปี)</option>
             <option value="ข้อเสนอแนะ">💡 ข้อเสนอแนะ</option>
             <option value="ค้นหาจุดเสี่ยง">⚠️ ค้นหาจุดเสี่ยง</option>
             <option value="แจ้งจุดรั่ว">💧 แจ้งจุดรั่ว</option>
@@ -1496,7 +1589,7 @@
 
         <div id="exportPinSection" class="hidden rounded-xl bg-indigo-50 border border-indigo-200 p-3 space-y-1.5 fade-in">
           <label for="exportAdminPinInput" class="block font-bold text-indigo-950">🔑 กรอกรหัสผ่านหัวหน้างานเพื่อดึงข้อมูลลับ <span class="text-rose-500">*</span></label>
-          <input type="password" id="exportAdminPinInput" maxlength="20" placeholder="กรอกรหัสผ่านหัวหน้างาน..."
+          <input type="password" id="exportAdminPinInput" maxlength="25" placeholder="กรอกรหัสผ่านหัวหน้างาน..."
             onkeydown="if(event.key==='Enter'){ event.preventDefault(); executeExportCSV(); }"
             class="w-full px-3.5 py-2 rounded-xl border border-indigo-300 bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-mono tracking-wider text-center">
           <p id="exportPinError" class="hidden text-[11px] font-semibold text-rose-600 text-center">⚠️ รหัสผ่านไม่ถูกต้อง เฉพาะหัวหน้างานเท่านั้น</p>
@@ -1511,6 +1604,121 @@
       <div class="flex justify-end gap-2 pt-1">
         <button type="button" onclick="closeExportCsvModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">ยกเลิก</button>
         <button type="button" onclick="executeExportCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs">📥 ดาวน์โหลดไฟล์ CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NOTIFY & SUPERVISOR SETTINGS (EMAIL / LINE / PIN) ==================== -->
+  <div id="notifySettingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-gradient-to-r from-indigo-950 via-blue-950 to-slate-900 text-white">
+        <div>
+          <span class="text-[11px] font-semibold text-sky-300">🔐 SUPERVISOR SETTINGS • อีเมลบริษัท • แจ้งเตือน LINE • รหัสผ่าน</span>
+          <h3 class="text-sm sm:text-base font-bold">ตั้งค่ารายงานประจำเดือน แจ้งเตือนกลุ่ม LINE และรหัสผ่านหัวหน้างาน</h3>
+        </div>
+        <button type="button" onclick="closeNotifySettingsModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-rose-600 text-white flex items-center justify-center font-bold transition">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div id="notifyPinGate" class="rounded-2xl bg-slate-50 border border-slate-200 p-5 max-w-md mx-auto text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 font-bold text-xl flex items-center justify-center mx-auto">🔐</div>
+          <div>
+            <h4 class="text-sm font-bold text-slate-900">ยืนยันสิทธิ์หัวหน้างาน</h4>
+            <p class="text-xs text-slate-500 mt-0.5">กรอกรหัสผ่านหัวหน้างานเพื่อเข้าตั้งค่าอีเมลบริษัท กลุ่ม LINE หรือเปลี่ยนรหัสผ่าน</p>
+          </div>
+          <input type="password" id="notifyAdminPinInput" maxlength="25" placeholder="กรอกรหัสผ่านหัวหน้างาน..."
+            onkeydown="if(event.key==='Enter'){ event.preventDefault(); unlockNotifySettings(); }"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm font-mono tracking-wider text-center">
+          <p id="notifyPinError" class="hidden text-xs font-semibold text-rose-600">⚠️ รหัสผ่านไม่ถูกต้อง เฉพาะหัวหน้างานเท่านั้น</p>
+          <button type="button" onclick="unlockNotifySettings()"
+            class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+            ปลดล็อกเข้าตั้งค่าระบบ
+          </button>
+        </div>
+
+        <div id="notifySettingsBody" class="hidden space-y-4">
+          <!-- ส่วนที่ 1: ตั้งค่าอีเมลบริษัท -->
+          <div class="rounded-2xl border-2 border-blue-200 bg-blue-50/40 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-100 pb-2">
+              <div class="font-extrabold text-blue-950 text-sm">📧 1. ส่งสรุปข้อมูลประจำเดือนเข้าอีเมลบริษัท (ผ่าน Gmail)</div>
+              <span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold">แนบไฟล์ Excel/CSV อัตโนมัติ</span>
+            </div>
+            <div>
+              <label for="companyEmailInput" class="block text-xs font-semibold text-slate-700 mb-1">อีเมลปลายทางบริษัท (ใส่ได้หลายอีเมล คั่นด้วยเครื่องหมายจุลภาค , )</label>
+              <input type="text" id="companyEmailInput" placeholder="เช่น manager@company.co.th, safety@company.co.th"
+                class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 outline-none text-xs sm:text-sm">
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span class="text-[11px] text-slate-500">* ตั้ง Trigger ใน Apps Script ฟังก์ชัน <code class="bg-white px-1 py-0.5 rounded border">sendMonthlySummaryEmailAuto</code> ให้ส่งอัตโนมัติทุกวันที่ 1 ของเดือนได้</span>
+              <button type="button" id="btnSendMonthlyEmailNow" onclick="triggerMonthlyEmailNow()"
+                class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-2xs transition">
+                📤 ส่งสรุปประจำเดือนเข้าอีเมลทันที
+              </button>
+            </div>
+          </div>
+
+          <!-- ส่วนที่ 2: ตั้งค่าแจ้งเตือนเข้ากลุ่ม LINE -->
+          <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-100 pb-2">
+              <div class="font-extrabold text-emerald-950 text-sm">💬 2. แจ้งเตือนเข้ากลุ่ม LINE ทันทีเมื่อหัวหน้ากด "อนุมัติ"</div>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-emerald-900 bg-white px-2.5 py-1 rounded-lg border border-emerald-200">
+                <input type="checkbox" id="lineNotifyEnabledCheck" class="w-4 h-4 rounded text-emerald-600">
+                <span>เปิดใช้งานแจ้งเตือน LINE</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="lineChannelTokenInput" class="block text-xs font-semibold text-slate-700 mb-1">LINE Channel Access Token (Messaging API)</label>
+                <input type="password" id="lineChannelTokenInput" placeholder="วาง Channel Access Token (เว้นว่างถ้าใช้ค่าเดิม)..."
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-xs font-mono">
+              </div>
+              <div>
+                <label for="lineGroupIdInput" class="block text-xs font-semibold text-slate-700 mb-1">LINE Group ID (รหัสกลุ่มไลน์ขึ้นต้นด้วย C...)</label>
+                <input type="text" id="lineGroupIdInput" placeholder="เช่น C1234567890abcdef..."
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-xs font-mono">
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button type="button" id="btnTestLineAlert" onclick="triggerTestLineAlert()"
+                class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold transition">
+                🔔 ทดสอบส่งข้อความเข้ากลุ่ม LINE
+              </button>
+              <button type="button" id="btnSaveNotifyConfig" onclick="saveNotifySettingsToSheet()"
+                class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                💾 บันทึกการตั้งค่าอีเมล &amp; LINE ลงชีท
+              </button>
+            </div>
+          </div>
+
+          <!-- ส่วนที่ 3: เปลี่ยนรหัสผ่านหัวหน้างานด้วยตัวเอง -->
+          <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/40 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-100 pb-2">
+              <div class="font-extrabold text-amber-950 text-sm">🔑 3. เปลี่ยนรหัสผ่านหัวหน้างาน (Supervisor Password)</div>
+              <span class="px-2 py-0.5 rounded bg-amber-600 text-white text-[10px] font-bold">แชร์รหัสใหม่ทุกเครื่องอัตโนมัติ</span>
+            </div>
+            <p class="text-[11px] text-slate-600">
+              หากเคยให้รหัสผ่านแก่พนักงานเพื่อช่วยตั้งค่าหรืออนุมัติงานชั่วคราว คุณสามารถเปลี่ยนรหัสผ่านใหม่ได้ทันที รหัสใหม่จะซิงก์ไปทุกเครื่องอัตโนมัติ
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="newAdminPinInput" class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านใหม่ <span class="text-rose-500">*</span></label>
+                <input type="text" id="newAdminPinInput" maxlength="25" placeholder="ตั้งรหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)..."
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none text-xs sm:text-sm font-mono">
+              </div>
+              <div>
+                <label for="confirmNewAdminPinInput" class="block text-xs font-semibold text-slate-700 mb-1">ยืนยันรหัสผ่านใหม่อีกครั้ง <span class="text-rose-500">*</span></label>
+                <input type="text" id="confirmNewAdminPinInput" maxlength="25" placeholder="พิมพ์รหัสผ่านใหม่อีกครั้ง..."
+                  class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-amber-500 outline-none text-xs sm:text-sm font-mono">
+              </div>
+            </div>
+            <div class="flex justify-end pt-1">
+              <button type="button" id="btnChangeAdminPin" onclick="changeSupervisorPin()"
+                class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition">
+                🔐 เปลี่ยนรหัสผ่านหัวหน้างานทันที
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1545,11 +1753,10 @@
         </div>
 
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs text-slate-700">
-          <div class="font-bold text-slate-900">วิธีตั้งค่าให้หัวหน้ากะและลูกน้องทุกเครื่องเห็นงานพิเศษและรูปภาพตรงกัน:</div>
+          <div class="font-bold text-slate-900">วิธีอัปเดตโค้ดหลังบ้านใน Google Sheet:</div>
           <ol class="list-decimal list-inside space-y-1 text-slate-600">
             <li>กดปุ่ม <strong>📋 คัดลอกโค้ด Apps Script</strong> ด้านบน แล้วนำไปวางทับในหน้าต่าง <strong>ส่วนขยาย (Extensions) &gt; Apps Script</strong> ของ Google Sheet</li>
-            <li>กด <strong>ทำให้ใช้งานได้ (Deploy) &gt; จัดการการทำให้ใช้งานได้ (Manage deployments) &gt; รูปดินสอ</strong> เลือกเวอร์ชันเป็น <strong>เวอร์ชันใหม่ (New version)</strong> (หรือกด New deployment ตั้งสิทธิ์เป็น <strong>Anyone / ทุกคน</strong>)</li>
-            <li>นำ <strong>Web App URL</strong> มาใส่ในตัวแปร <code>DEFAULT_GAS_URL</code> ในไฟล์ HTML นี้เพื่อให้ทุกเครื่องเชื่อมต่อชีทเดียวกันอัตโนมัติ</li>
+            <li>กด <strong>ทำให้ใช้งานได้ (Deploy) &gt; จัดการการทำให้ใช้งานได้ (Manage deployments) &gt; รูปดินสอ</strong> เลือกเวอร์ชันเป็น <strong>เวอร์ชันใหม่ (New version)</strong> แล้วกด Deploy</li>
           </ol>
           <textarea id="appsScriptCodeBox" readonly rows="8"
             class="w-full p-2.5 rounded-lg bg-slate-900 text-emerald-300 font-mono text-[11px] outline-none"></textarea>
@@ -1606,6 +1813,7 @@
     const WORK_TYPES = [
       { id: 'พื้นที่รับผิดชอบประจำเดือน', label: 'พื้นที่รับผิดชอบประจำเดือน', desc: '5 ส โซนรับผิดชอบเฉพาะบุคคล', color: 'emerald', icon: '✨' },
       { id: '5S Daily', label: '5S Daily', desc: '5 ส ประจำวัน (จันทร์-อาทิตย์)', color: 'teal', icon: '🗓️' },
+      { id: 'ประชุมต่อกะ / รับงาน', label: 'ประชุมต่อกะ / รับงาน', desc: 'Material / Product (สูงสุด 32 คน)', color: 'cyan', icon: '🗣️' },
       { id: 'ข้อเสนอแนะ', label: 'ข้อเสนอแนะ', desc: 'จุดที่อยากให้แก้ไข/พัฒนา', color: 'brand', icon: '💡' },
       { id: 'ค้นหาจุดเสี่ยง', label: 'ค้นหาจุดเสี่ยง', desc: 'จุดอันตราย / Near-Miss', color: 'amber', icon: '⚠️' },
       { id: 'แจ้งจุดรั่ว', label: 'แจ้งจุดรั่ว', desc: 'บันทึกจุดรั่ว (ได้หลายจุด)', color: 'rose', icon: '💧' },
@@ -1623,6 +1831,7 @@
     const WORK_TYPE_MASCOTS = {
       'พื้นที่รับผิดชอบประจำเดือน': `<svg viewBox="0 0 40 40" class="w-8 h-8"><rect x="14" y="26" width="5" height="10" rx="1.5" fill="#fff" stroke="#94a3b8"/><rect x="21" y="26" width="5" height="10" rx="1.5" fill="#fff" stroke="#94a3b8"/><rect x="12" y="16" width="16" height="11" rx="3" fill="#0284c7"/><circle cx="20" cy="11" r="5" fill="#fed7aa"/><path d="M14 9 C14 4 26 4 26 9 Z" fill="#fff" stroke="#cbd5e1"/><rect x="12" y="8.5" width="16" height="2" rx="1" fill="#fff" stroke="#94a3b8" stroke-width="0.7"/></svg>`,
       '5S Daily': `<svg viewBox="0 0 40 40" class="w-8 h-8"><rect x="7" y="10" width="26" height="23" rx="4" fill="#fff" stroke="#0d9488" stroke-width="2"/><rect x="7" y="10" width="26" height="7" rx="3" fill="#0d9488"/><path d="M14 25 L18 29 L27 20" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      'ประชุมต่อกะ / รับงาน': `<svg viewBox="0 0 40 40" class="w-8 h-8"><circle cx="13" cy="13" r="4" fill="#fed7aa"/><rect x="8" y="18" width="10" height="10" rx="2.5" fill="#0891b2"/><circle cx="27" cy="13" r="4" fill="#fed7aa"/><rect x="22" y="18" width="10" height="10" rx="2.5" fill="#0284c7"/><path d="M16 7 L24 7 L24 12 L20 12 L18 14 L18 12 L16 12 Z" fill="#fef08a" stroke="#eab308" stroke-width="1"/></svg>`,
       'ข้อเสนอแนะ': `<svg viewBox="0 0 40 40" class="w-8 h-8"><ellipse cx="20" cy="24" rx="11" ry="10" fill="#64748b"/><ellipse cx="22" cy="24" rx="8" ry="7.5" fill="#94a3b8"/><ellipse cx="22" cy="24" rx="3.5" ry="3.5" fill="#1e293b"/><path d="M11 16 L7 11 M15 13 L13 7" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/></svg>`,
       'ค้นหาจุดเสี่ยง': `<svg viewBox="0 0 40 40" class="w-8 h-8"><rect x="4" y="6" width="32" height="4" rx="1.5" fill="#eab308"/><line x1="20" y1="10" x2="20" y2="18" stroke="#475569" stroke-width="2"/><path d="M20 18 C25 18 26 23 24 26 C22 28 18 28 17 25" fill="none" stroke="#ea580c" stroke-width="3" stroke-linecap="round"/><polygon points="20,28 28,38 12,38" fill="#f59e0b"/></svg>`,
       'แจ้งจุดรั่ว': `<svg viewBox="0 0 40 40" class="w-8 h-8"><path d="M20 7 C20 7 30 19 30 26 C30 31.5 25.5 36 20 36 C14.5 36 10 31.5 10 26 C10 19 20 7 20 7 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/><path d="M15 26 A5 5 0 0 0 20 31" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`,
@@ -1633,9 +1842,20 @@
     const STORAGE_KEY = 'emp_work_records_v3';
     const SPECIAL_TASKS_KEY = 'emp_special_tasks_v1';
     const AREA_GUIDES_KEY = 'emp_area_guides_v1';
+    const NOTIFY_CONFIG_KEY = 'emp_notify_config_v1';
+    const ADMIN_PIN_STORAGE_KEY = 'emp_supervisor_pin_v1';
     const GAS_URL_KEY = 'emp_gas_webapp_url_v1';
-    const ADMIN_PIN = 'Hong@1982';
+    const DEFAULT_ADMIN_PIN = 'Hong@1982';
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyj5AkAPkHIBKXjVtbquJG5ueIUEdQQxPBM5rnDgrSrmk6UcKiGx-EaA0QUfmEtEjpJ/exec';
+
+    let currentAdminPin = localStorage.getItem(ADMIN_PIN_STORAGE_KEY) || DEFAULT_ADMIN_PIN;
+    let notifyConfig = {
+      companyEmail: '',
+      lineEnabled: false,
+      lineGroupId: '',
+      hasLineToken: false
+    };
+    let isNotifyUnlocked = false;
 
     let records = [];
     let specialTasks = [];
@@ -1654,13 +1874,19 @@
     let isConfidentialUnlocked = false;
     let confidentialRecords = [];
     let dailySelectedMembers = [];
+    let meetingSelectedMembers = [];
     let behSelectedWitnesses = [];
+
+    function getSupervisorPin() {
+      return (currentAdminPin || DEFAULT_ADMIN_PIN).trim();
+    }
 
     // ==================== INITIALIZATION ====================
     window.addEventListener('DOMContentLoaded', () => {
       loadRecordsFromStorage();
       loadSpecialTasksFromStorage();
       loadAreaGuidesFromStorage();
+      loadNotifyConfigFromStorage();
       initEmployeeDropdowns();
       initWorkTypeCards();
       initQuickChips();
@@ -1695,55 +1921,7 @@
             date: formatDisplayDate(r.date)
           }));
         } else {
-          records = [
-            {
-              id: '260903-74cce7a2',
-              empId: 'W15180',
-              empName: 'นายไพทูลย์ สาผุยคำ',
-              date: '3/9/2569',
-              workType: 'พื้นที่รับผิดชอบประจำเดือน',
-              startTime: '13:50:00',
-              endTime: '14:34:00',
-              totalMinutes: 44,
-              mainArea: 'Material',
-              subArea: 'M1',
-              block: '',
-              span: '',
-              row: '',
-              skid: '',
-              score: 0,
-              approvalStatus: 'pending',
-              other: 'พื้นที่จอดโฟล์คลิฟท์มีน้ำมันหกและข้างฝาผนัง',
-              beforeCondition: 'คราบฝุ่น , คราบน้ำมัน',
-              method: 'กวาดทำความสะอาด , กวาดและถู',
-              afterCondition: 'พื้นสะอาด ปราศจากฝุ่นผงและเศษขยะ , ขจัดคราบน้ำมัน/รอยเปื้อน พื้นแห้งไม่ลื่น',
-              photos: {}
-            },
-            {
-              id: '260901-3625d701',
-              empId: 'W15182',
-              empName: 'นายชิราวุธ ผุดผ่อง',
-              date: '1/9/2569',
-              workType: 'ข้อเสนอแนะ',
-              startTime: '',
-              endTime: '',
-              totalMinutes: 0,
-              mainArea: 'วิธีการทำงาน',
-              subArea: 'โซนจัดเก็บ 30511',
-              block: '',
-              span: '',
-              row: '',
-              skid: '',
-              score: 0,
-              approvalStatus: 'pending',
-              other: '[หมวดหมู่: วิธีการทำงาน] [จุดที่พบ: โซนจัดเก็บ 30511] ปัญหา: ติดรั่วไม่สามารถใช้งานได้ | ไอเดีย: อยากให้ถอด 30511 ออกและขยับแถว 30510 30509 ออกมา',
-              beforeCondition: '',
-              method: '',
-              afterCondition: '',
-              photos: {}
-            }
-          ];
-          saveRecordsToStorage();
+          records = [];
         }
       } catch (e) {
         records = [];
@@ -1774,19 +1952,15 @@
       const behTargetSelect = document.getElementById('behTargetSelect');
       const behWitnessSelect = document.getElementById('behWitnessSelect');
       const dailyEmpPicker = document.getElementById('dailyEmpPicker');
+      const meetingEmpPicker = document.getElementById('meetingEmpPicker');
       if (!empSelect || !historyEmpFilter) return;
 
       empSelect.innerHTML = '<option value="">-- เลือกพนักงาน (ทีม A / B / C) --</option>';
       historyEmpFilter.innerHTML = '<option value="ALL">พนักงานทุกคน</option>';
-      if (behTargetSelect) {
-        behTargetSelect.innerHTML = '<option value="">-- เลือกรายชื่อพนักงานที่ถูกร้องเรียน --</option>';
-      }
-      if (behWitnessSelect) {
-        behWitnessSelect.innerHTML = '<option value="">-- เลือกรายชื่อพยาน (เลือกได้หลายคน) --</option>';
-      }
-      if (dailyEmpPicker) {
-        dailyEmpPicker.innerHTML = '<option value="">-- เลือกรายชื่อพนักงานที่ร่วมทำกิจกรรม 5 ส --</option>';
-      }
+      if (behTargetSelect) behTargetSelect.innerHTML = '<option value="">-- เลือกรายชื่อพนักงานที่ถูกร้องเรียน --</option>';
+      if (behWitnessSelect) behWitnessSelect.innerHTML = '<option value="">-- เลือกรายชื่อพยาน (เลือกได้หลายคน) --</option>';
+      if (dailyEmpPicker) dailyEmpPicker.innerHTML = '<option value="">-- เลือกรายชื่อพนักงานที่ร่วมทำกิจกรรม 5 ส --</option>';
+      if (meetingEmpPicker) meetingEmpPicker.innerHTML = '<option value="">-- เลือกรายชื่อพนักงานที่เข้าร่วมประชุมเพิ่ม --</option>';
 
       const teams = ['ทีม A', 'ทีม B', 'ทีม C', 'หัวหน้างาน / ส่วนกลาง'];
 
@@ -1799,6 +1973,8 @@
         if (witnessGroup) witnessGroup.label = teamName;
         const dailyGroup = dailyEmpPicker ? document.createElement('optgroup') : null;
         if (dailyGroup) dailyGroup.label = teamName;
+        const meetingGroup = meetingEmpPicker ? document.createElement('optgroup') : null;
+        if (meetingGroup) meetingGroup.label = teamName;
 
         EMPLOYEES.filter(e => e.team === teamName).forEach(emp => {
           const opt = document.createElement('option');
@@ -1812,25 +1988,30 @@
             tOpt.textContent = `${emp.code} - ${emp.name}`;
             targetGroup.appendChild(tOpt);
           }
-
           if (witnessGroup) {
             const wOpt = document.createElement('option');
             wOpt.value = emp.code;
             wOpt.textContent = `${emp.code} - ${emp.name}`;
             witnessGroup.appendChild(wOpt);
           }
-
           if (dailyGroup) {
             const dOpt = document.createElement('option');
             dOpt.value = emp.code;
             dOpt.textContent = `${emp.code} - ${emp.name}`;
             dailyGroup.appendChild(dOpt);
           }
+          if (meetingGroup) {
+            const mOpt = document.createElement('option');
+            mOpt.value = emp.code;
+            mOpt.textContent = `${emp.code} - ${emp.name}`;
+            meetingGroup.appendChild(mOpt);
+          }
         });
         empSelect.appendChild(group);
         if (behTargetSelect && targetGroup) behTargetSelect.appendChild(targetGroup);
         if (behWitnessSelect && witnessGroup) behWitnessSelect.appendChild(witnessGroup);
         if (dailyEmpPicker && dailyGroup) dailyEmpPicker.appendChild(dailyGroup);
+        if (meetingEmpPicker && meetingGroup) meetingEmpPicker.appendChild(meetingGroup);
       });
 
       EMPLOYEES.forEach(emp => {
@@ -1914,6 +2095,10 @@
           renderDailySelectedMembers();
           updateSubmitButtonLabel();
         }
+        if (document.getElementById('workType')?.value === 'ประชุมต่อกะ / รับงาน') {
+          renderMeetingSelectedMembers();
+          updateSubmitButtonLabel();
+        }
         return;
       }
       const emp = EMPLOYEES.find(e => e.code === code);
@@ -1924,9 +2109,16 @@
           dailySelectedMembers = dailySelectedMembers.filter(m => m.code !== emp.code);
           showToast('ℹ️ ระบบนับรวมชื่อผู้บันทึกใน 5S Daily ให้อัตโนมัติแล้ว');
         }
+        if (meetingSelectedMembers.some(m => m.code === emp.code)) {
+          meetingSelectedMembers = meetingSelectedMembers.filter(m => m.code !== emp.code);
+        }
         renderEmployeeCurrentStatus(emp.code);
         if (document.getElementById('workType')?.value === '5S Daily') {
           renderDailySelectedMembers();
+          updateSubmitButtonLabel();
+        }
+        if (document.getElementById('workType')?.value === 'ประชุมต่อกะ / รับงาน') {
+          renderMeetingSelectedMembers();
           updateSubmitButtonLabel();
         }
       }
@@ -1942,7 +2134,9 @@
         document.getElementById('empName').value = emp.name;
         if (dailySelectedMembers.some(m => m.code === emp.code)) {
           dailySelectedMembers = dailySelectedMembers.filter(m => m.code !== emp.code);
-          showToast('ℹ️ ระบบนับรวมชื่อผู้บันทึกใน 5S Daily ให้อัตโนมัติแล้ว');
+        }
+        if (meetingSelectedMembers.some(m => m.code === emp.code)) {
+          meetingSelectedMembers = meetingSelectedMembers.filter(m => m.code !== emp.code);
         }
         renderEmployeeCurrentStatus(emp.code);
       } else {
@@ -1957,6 +2151,138 @@
         renderDailySelectedMembers();
         updateSubmitButtonLabel();
       }
+      if (document.getElementById('workType')?.value === 'ประชุมต่อกะ / รับงาน') {
+        renderMeetingSelectedMembers();
+        updateSubmitButtonLabel();
+      }
+    }
+
+    // ==================== SHIFT MEETING (ประชุมต่อกะ / รับงาน) ====================
+    function getAllMeetingParticipants() {
+      const list = [];
+      const recorder = getPrimaryRecorderMember();
+      if (recorder) {
+        list.push(recorder);
+      }
+      meetingSelectedMembers.forEach(m => {
+        if (!list.some(item => item.code === m.code)) {
+          list.push({ code: m.code, name: m.name, isRecorder: false });
+        }
+      });
+      return list;
+    }
+
+    function selectMeetingArea(areaName) {
+      const input = document.getElementById('meetingAreaInput');
+      if (input) input.value = areaName;
+      document.querySelectorAll('.meeting-area-btn').forEach(btn => {
+        const active = btn.dataset.area === areaName;
+        btn.className = active
+          ? 'meeting-area-btn px-4 py-3 rounded-2xl border-2 border-cyan-600 bg-gradient-to-br from-cyan-50 to-sky-50 text-cyan-950 text-xs sm:text-sm font-extrabold text-left shadow-2xs transition'
+          : 'meeting-area-btn px-4 py-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-white text-slate-700 text-xs sm:text-sm font-extrabold text-left transition';
+        const pill = btn.querySelector('span:last-child');
+        if (pill) {
+          pill.className = active
+            ? 'px-2 py-0.5 rounded-full bg-cyan-600 text-white text-[10px]'
+            : 'px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px]';
+        }
+      });
+    }
+
+    function addMeetingMemberFromSelect(code) {
+      const picker = document.getElementById('meetingEmpPicker');
+      if (!code) return;
+      const cleanCode = code.trim().toUpperCase();
+      const recorder = getPrimaryRecorderMember();
+
+      if (recorder && recorder.code === cleanCode) {
+        showToast('⚠️ รายชื่อนี้ตรงกับ "ผู้บันทึกหลัก" ด้านบนแล้ว (ระบบนับรวมให้อัตโนมัติครับ)');
+        if (picker) picker.value = '';
+        return;
+      }
+      if (meetingSelectedMembers.some(m => m.code === cleanCode)) {
+        showToast('⚠️ เลือกรายชื่อพนักงานคนนี้ไปแล้ว');
+        if (picker) picker.value = '';
+        return;
+      }
+      if (getAllMeetingParticipants().length >= 32) {
+        showToast('⚠️ สามารถระบุผู้เข้าร่วมประชุมได้สูงสุด 32 คน');
+        if (picker) picker.value = '';
+        return;
+      }
+      const emp = EMPLOYEES.find(e => e.code === cleanCode);
+      if (emp) {
+        meetingSelectedMembers.push({ code: emp.code, name: emp.name });
+        renderMeetingSelectedMembers();
+        updateSubmitButtonLabel();
+      }
+      if (picker) picker.value = '';
+    }
+
+    function addMeetingTeam(teamName) {
+      const recorder = getPrimaryRecorderMember();
+      let addedCount = 0;
+      EMPLOYEES.filter(e => e.team === teamName).forEach(emp => {
+        if (getAllMeetingParticipants().length >= 32) return;
+        if (recorder && recorder.code === emp.code) return;
+        if (meetingSelectedMembers.some(m => m.code === emp.code)) return;
+        meetingSelectedMembers.push({ code: emp.code, name: emp.name });
+        addedCount++;
+      });
+      renderMeetingSelectedMembers();
+      updateSubmitButtonLabel();
+      if (addedCount > 0) {
+        showToast(`✅ เพิ่มพนักงาน ${teamName} จำนวน ${addedCount} คนเรียบร้อยแล้ว`);
+      } else {
+        showToast(`ℹ️ พนักงาน ${teamName} อยู่ในรายชื่อผู้เข้าร่วมประชุมครบแล้ว`);
+      }
+    }
+
+    function removeMeetingMember(code) {
+      meetingSelectedMembers = meetingSelectedMembers.filter(m => m.code !== code);
+      renderMeetingSelectedMembers();
+      updateSubmitButtonLabel();
+    }
+
+    function clearMeetingMembers() {
+      meetingSelectedMembers = [];
+      renderMeetingSelectedMembers();
+      updateSubmitButtonLabel();
+    }
+
+    function renderMeetingSelectedMembers() {
+      const countBadge = document.getElementById('meetingMemberCountBadge');
+      const listEl = document.getElementById('meetingSelectedMembersList');
+      const allParticipants = getAllMeetingParticipants();
+
+      if (countBadge) {
+        countBadge.textContent = `${allParticipants.length} / 32 คน`;
+      }
+      if (!listEl) return;
+
+      if (allParticipants.length === 0) {
+        listEl.innerHTML = '<span class="text-xs text-slate-400">กรุณาเลือกรหัส/ชื่อผู้บันทึกในข้อ 1 ด้านบน (ระบบจะนับเป็นคนที่ 1 ให้อัตโนมัติ)</span>';
+        return;
+      }
+
+      listEl.innerHTML = allParticipants.map((m, idx) => {
+        if (m.isRecorder) {
+          return `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-cyan-700 border border-cyan-800 text-white text-xs font-semibold shadow-2xs">
+              <span class="w-4 h-4 rounded-full bg-white text-cyan-800 text-[10px] font-extrabold flex items-center justify-center">1</span>
+              <span>${escapeHtml(m.code)} - ${escapeHtml(m.name)}</span>
+              <span class="px-1.5 py-0.5 rounded bg-cyan-900/60 text-cyan-100 text-[10px] font-bold">ผู้บันทึก</span>
+            </span>
+          `;
+        }
+        return `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-cyan-300 text-cyan-950 text-xs font-semibold shadow-2xs">
+            <span class="w-4 h-4 rounded-full bg-cyan-600 text-white text-[10px] font-bold flex items-center justify-center">${idx + 1}</span>
+            <span>${escapeHtml(m.code)} - ${escapeHtml(m.name)}</span>
+            <button type="button" onclick="removeMeetingMember('${m.code}')" class="ml-0.5 text-slate-400 hover:text-rose-600 font-bold">✕</button>
+          </span>
+        `;
+      }).join('');
     }
 
     // ==================== AREA GUIDE & PHOTOS PER ZONE ====================
@@ -2069,7 +2395,7 @@
 
     function unlockAssignManager() {
       const pin = (document.getElementById('assignAdminPinInput').value || '').trim();
-      if (pin !== ADMIN_PIN) {
+      if (pin !== getSupervisorPin()) {
         document.getElementById('assignPinError').classList.remove('hidden');
         document.getElementById('assignAdminPinInput').focus();
         return;
@@ -2079,7 +2405,7 @@
       document.getElementById('assignManagerBody').classList.remove('hidden');
       prefillAreaGuideEditorFromForm();
       renderAssignSummaryTable();
-      showToast('🔓 ปลดล็อกสิทธิ์ตั้งค่าขอบเขตและรูปพื้นที่ (W15175 นายเอรวัต เมฆี) เรียบร้อยแล้ว');
+      showToast('🔓 ปลดล็อกสิทธิ์ตั้งค่าขอบเขตและรูปพื้นที่เรียบร้อยแล้ว');
     }
 
     function prefillAreaGuideEditorFromForm() {
@@ -2345,6 +2671,7 @@
 
       const fiveSRecs = empRecords.filter(r => r.workType === 'พื้นที่รับผิดชอบประจำเดือน');
       const daily5SRecs = empRecords.filter(r => r.workType === '5S Daily');
+      const meetingRecs = empRecords.filter(r => r.workType === 'ประชุมต่อกะ / รับงาน');
       const totalMins = fiveSRecs.reduce((sum, r) => sum + (Number(r.totalMinutes) || 0), 0);
       const suggestRiskCount = empRecords.filter(r => r.workType === 'ข้อเสนอแนะ' || r.workType === 'ค้นหาจุดเสี่ยง').length;
       const leakCount = empRecords.filter(r => r.workType === 'แจ้งจุดรั่ว').length;
@@ -2356,6 +2683,7 @@
       document.getElementById('empStat5S').textContent = fiveSRecs.length;
       document.getElementById('empStatMins').textContent = totalMins;
       document.getElementById('empStatDaily5S').textContent = daily5SRecs.length;
+      document.getElementById('empStatMeeting').textContent = meetingRecs.length;
       document.getElementById('empStatSuggest').textContent = suggestRiskCount;
       document.getElementById('empStatLeak').textContent = leakCount;
       document.getElementById('empStatSpecialScore').textContent = specialScore.toFixed(1);
@@ -2405,6 +2733,13 @@
         badge: 'bg-teal-600 text-white',
         iconBg: 'bg-teal-100 text-teal-700',
         topBar: 'from-teal-500 to-cyan-500'
+      },
+      'ประชุมต่อกะ / รับงาน': {
+        activeCard: 'border-cyan-500 bg-gradient-to-br from-cyan-50 via-sky-50/60 to-white shadow-md shadow-cyan-500/15 ring-2 ring-cyan-200/60',
+        inactiveCard: 'border-slate-200/90 bg-gradient-to-br from-white to-cyan-50/30 hover:border-cyan-300',
+        badge: 'bg-cyan-600 text-white',
+        iconBg: 'bg-cyan-100 text-cyan-700',
+        topBar: 'from-cyan-500 to-sky-600'
       },
       'ข้อเสนอแนะ': {
         activeCard: 'border-blue-500 bg-gradient-to-br from-blue-50 via-indigo-50/60 to-white shadow-md shadow-blue-500/15 ring-2 ring-blue-200/60',
@@ -2488,6 +2823,7 @@
       const headerBgMap = {
         'พื้นที่รับผิดชอบประจำเดือน': 'from-emerald-50 via-teal-50/70 to-cyan-50/60 border-emerald-100',
         '5S Daily': 'from-teal-50 via-cyan-50/70 to-emerald-50/60 border-teal-100',
+        'ประชุมต่อกะ / รับงาน': 'from-cyan-50 via-sky-50/70 to-blue-50/60 border-cyan-100',
         'ข้อเสนอแนะ': 'from-blue-50 via-indigo-50/70 to-sky-50/60 border-blue-100',
         'ค้นหาจุดเสี่ยง': 'from-amber-50 via-orange-50/70 to-yellow-50/60 border-amber-100',
         'แจ้งจุดรั่ว': 'from-rose-50 via-pink-50/70 to-red-50/60 border-rose-100',
@@ -2497,6 +2833,7 @@
       const badgeBgMap = {
         'พื้นที่รับผิดชอบประจำเดือน': 'from-emerald-500 to-teal-600 shadow-emerald-600/25',
         '5S Daily': 'from-teal-500 to-cyan-600 shadow-teal-600/25',
+        'ประชุมต่อกะ / รับงาน': 'from-cyan-600 to-sky-600 shadow-cyan-600/25',
         'ข้อเสนอแนะ': 'from-blue-600 to-indigo-600 shadow-blue-600/25',
         'ค้นหาจุดเสี่ยง': 'from-amber-500 to-orange-600 shadow-amber-500/25',
         'แจ้งจุดรั่ว': 'from-rose-500 to-pink-600 shadow-rose-600/25',
@@ -2512,6 +2849,7 @@
 
       const is5S = (type === 'พื้นที่รับผิดชอบประจำเดือน');
       const isDaily = (type === '5S Daily');
+      const isMeeting = (type === 'ประชุมต่อกะ / รับงาน');
       const isSuggest = (type === 'ข้อเสนอแนะ');
       const isLeak = (type === 'แจ้งจุดรั่ว');
       const isRisk = (type === 'ค้นหาจุดเสี่ยง');
@@ -2526,6 +2864,7 @@
       const titles = {
         'พื้นที่รับผิดชอบประจำเดือน': 'ตำแหน่งพื้นที่รับผิดชอบประจำเดือน (เฉพาะบุคคล)',
         '5S Daily': '5S Daily — พื้นที่ทำความสะอาดประจำวัน & ผู้ร่วมกิจกรรม',
+        'ประชุมต่อกะ / รับงาน': 'ประชุมต่อกะ / รับงาน — เลือกพื้นที่ประชุมและรายชื่อผู้เข้าร่วม (สูงสุด 32 คน)',
         'ข้อเสนอแนะ': 'จุดที่อยากให้แก้ไขหรือพัฒนา',
         'ค้นหาจุดเสี่ยง': 'ถ่ายรูปแบบฟอร์มกระดาษค้นหาจุดเสี่ยง (2 - 4 รูป)',
         'แจ้งจุดรั่ว': 'จุดที่พบ (สามารถเพิ่มได้หลายจุดพร้อมกัน)',
@@ -2539,6 +2878,7 @@
       document.getElementById('card3Section').classList.toggle('hidden', isRisk);
       document.getElementById('standardLocationSection').classList.toggle('hidden', !is5S);
       document.getElementById('fiveSDailySection').classList.toggle('hidden', !isDaily);
+      document.getElementById('shiftMeetingSection').classList.toggle('hidden', !isMeeting);
       document.getElementById('suggestionLocationSection').classList.toggle('hidden', !isSuggest);
       document.getElementById('leakLocationSection').classList.toggle('hidden', !isLeak);
       document.getElementById('specialWorkSection').classList.toggle('hidden', !isSpecial);
@@ -2548,12 +2888,9 @@
         renderSpecialTasksList();
         if (getActiveGasUrl()) refreshSpecialTasksNow(true);
       }
-      if (isDaily) {
-        renderDailySelectedMembers();
-      }
-      if (isBehavior) {
-        renderBehaviorWitnesses();
-      }
+      if (isDaily) renderDailySelectedMembers();
+      if (isMeeting) renderMeetingSelectedMembers();
+      if (isBehavior) renderBehaviorWitnesses();
 
       if (isLeak && leakPoints.length === 0) {
         addLeakPoint();
@@ -2579,6 +2916,10 @@
         card5Badge.textContent = '3';
         card5Title.textContent = 'ถ่ายรูปแบบฟอร์มกระดาษค้นหาจุดเสี่ยง (บังคับ 2 - 4 รูป)';
         photoImproveTitle.textContent = '📸 รูปถ่ายแบบฟอร์มกระดาษที่เขียนไว้ (ขั้นต่ำ 2 รูป, สูงสุด 4 รูป) *';
+      } else if (isMeeting) {
+        card5Badge.textContent = '4';
+        card5Title.textContent = 'รูปถ่ายบรรยากาศการประชุมต่อกะ / รับงาน (บังคับอย่างน้อย 1 รูป, สูงสุด 2 รูป)';
+        photoImproveTitle.textContent = '📸 รูปถ่ายการประชุมหน้างาน (ขั้นต่ำ 1 รูป, สูงสุด 2 รูป) *';
       } else if (isBehavior) {
         card5Badge.textContent = '4';
         card5Title.textContent = 'หลักฐานประกอบเหตุการณ์ (ถ้ามี)';
@@ -2593,7 +2934,7 @@
       }
 
       document.getElementById('photoGroup-5s').classList.toggle('hidden', !(is5S || isDaily));
-      document.getElementById('photoGroup-improve').classList.toggle('hidden', !(isSuggest || isRisk || isBehavior));
+      document.getElementById('photoGroup-improve').classList.toggle('hidden', !(isSuggest || isRisk || isBehavior || isMeeting));
 
       initPhotoSlots();
       updateSubmitButtonLabel();
@@ -2765,6 +3106,9 @@
       } else if (wType === '5S Daily') {
         const cnt = getAllDailyParticipants().length;
         btnText.textContent = cnt > 0 ? `บันทึก 5S Daily (บันทึกผลงานให้ทั้ง ${cnt} คน)` : 'บันทึก 5S Daily';
+      } else if (wType === 'ประชุมต่อกะ / รับงาน') {
+        const cnt = getAllMeetingParticipants().length;
+        btnText.textContent = cnt > 0 ? `บันทึกประชุมต่อกะ (บันทึกให้ผู้เข้าร่วมทั้ง ${cnt} คน)` : 'บันทึกประชุมต่อกะ / รับงาน';
       } else if (wType === 'พื้นที่รับผิดชอบประจำเดือน') {
         btnText.textContent = 'บันทึกพื้นที่รับผิดชอบประจำเดือน';
       } else if (wType === 'ปัญหาพฤติกรรมเพื่อนร่วมงาน') {
@@ -3541,12 +3885,14 @@
     function initPhotoSlots() {
       const workType = document.getElementById('workType')?.value || 'พื้นที่รับผิดชอบประจำเดือน';
       const isDaily = workType === '5S Daily';
+      const isMeeting = workType === 'ประชุมต่อกะ / รับงาน';
       const slotCount = isDaily ? 3 : 6;
 
       const beforeTitle = document.getElementById('beforePhotoGroupTitle');
       const afterTitle = document.getElementById('afterPhotoGroupTitle');
       const beforeContainer = document.getElementById('beforePhotoSlots');
       const afterContainer = document.getElementById('afterPhotoSlots');
+      const improveContainer = document.getElementById('improvePhotoSlots');
 
       if (beforeTitle) {
         beforeTitle.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>รูปก่อนทำ (สูงสุด ${slotCount} รูป)</span>`;
@@ -3568,10 +3914,16 @@
       renderPhotoSlotGroup('beforePhotoSlots', 'before', slotCount, 'ก่อนทำ');
       renderPhotoSlotGroup('afterPhotoSlots', 'after', slotCount, 'หลังทำ');
 
+      const improveCount = isMeeting ? 2 : 4;
+      if (improveContainer) {
+        improveContainer.className = isMeeting
+          ? 'grid grid-cols-2 gap-3 max-w-md'
+          : 'grid grid-cols-2 sm:grid-cols-4 gap-3';
+      }
       const improveLabel = workType === 'ค้นหาจุดเสี่ยง'
         ? 'รูปฟอร์ม'
-        : (workType === 'ปัญหาพฤติกรรมเพื่อนร่วมงาน' ? 'หลักฐาน' : 'รูปถ่าย');
-      renderPhotoSlotGroup('improvePhotoSlots', 'improve', 4, improveLabel);
+        : (workType === 'ปัญหาพฤติกรรมเพื่อนร่วมงาน' ? 'หลักฐาน' : (isMeeting ? 'รูปประชุม' : 'รูปถ่าย'));
+      renderPhotoSlotGroup('improvePhotoSlots', 'improve', improveCount, improveLabel);
     }
 
     function renderPhotoSlotGroup(containerId, prefix, count, labelPrefix) {
@@ -3756,6 +4108,7 @@
         return;
       }
 
+      // 1. กรณีประเภทงาน: 5S Daily
       if (workType === '5S Daily') {
         const dailyArea = document.getElementById('dailyAreaInput').value;
         const dailyDay = document.getElementById('dailyDayInput').value;
@@ -3847,6 +4200,105 @@
         return;
       }
 
+      // 2. กรณีประเภทงาน: ประชุมต่อกะ / รับงาน
+      if (workType === 'ประชุมต่อกะ / รับงาน') {
+        const meetingArea = document.getElementById('meetingAreaInput').value || 'Material';
+        const meetingTopic = document.getElementById('meetingTopicInput').value.trim();
+        const allParticipants = getAllMeetingParticipants();
+        const photoCount = ['improve1', 'improve2'].filter(k => Boolean(currentPhotos[k])).length;
+
+        if (allParticipants.length === 0) {
+          showToast('⚠️ กรุณาระบุรหัสและชื่อผู้บันทึกในข้อ 1 ด้านบน');
+          return;
+        }
+        if (photoCount < 1) {
+          showToast('⚠️ กรุณาถ่ายรูปบรรยากาศการประชุมอย่างน้อย 1 รูป (สูงสุด 2 รูป)');
+          return;
+        }
+
+        const membersLabel = allParticipants.map(m => `${m.code} ${m.name}`).join(', ');
+        const otherDesc = `[ประชุมต่อกะโซน: ${meetingArea}] ผู้เข้าร่วมประชุม (${allParticipants.length} คน): ${membersLabel}${meetingTopic ? ` | หัวข้อประชุม: ${meetingTopic}` : ''}`;
+        const meetingPhotos = {
+          improve1: currentPhotos.improve1 || '',
+          improve2: currentPhotos.improve2 || ''
+        };
+
+        if (editingId) {
+          const idx = records.findIndex(r => r.id === editingId);
+          if (idx !== -1) {
+            const updatedRec = {
+              ...records[idx],
+              empId,
+              empName,
+              date: thaiDate,
+              workType: 'ประชุมต่อกะ / รับงาน',
+              startTime,
+              endTime,
+              totalMinutes,
+              mainArea: meetingArea,
+              subArea: `ประชุม ${allParticipants.length} คน`,
+              meetingArea,
+              meetingTopic,
+              meetingMembers: allParticipants.map(m => ({ code: m.code, name: m.name })),
+              other: otherDesc,
+              beforeCondition: `ประชุมต่อกะ (${meetingArea})`,
+              method: meetingTopic || 'ประชุมรับงานและทบทวนความปลอดภัยก่อนปฏิบัติงาน',
+              afterCondition: `เข้าร่วมประชุมครบถ้วน (${allParticipants.length} คน)`,
+              photos: meetingPhotos
+            };
+            records[idx] = updatedRec;
+            saveRecordsToStorage();
+            sendRecordToGoogleSheet(updatedRec);
+            showToast('✅ บันทึกการแก้ไขข้อมูลประชุมต่อกะเรียบร้อยแล้ว');
+          }
+          cancelEdit();
+        } else {
+          const createdList = [];
+          allParticipants.forEach((member, i) => {
+            const recId = i === 0 ? document.getElementById('previewRecordId').textContent : generateRecordId();
+            const newRec = {
+              id: recId,
+              empId: member.code,
+              empName: member.name,
+              date: thaiDate,
+              workType: 'ประชุมต่อกะ / รับงาน',
+              startTime,
+              endTime,
+              totalMinutes,
+              mainArea: meetingArea,
+              subArea: `ประชุม ${allParticipants.length} คน`,
+              block: '',
+              span: '',
+              row: '',
+              skid: '',
+              score: 0,
+              approvalStatus: 'pending',
+              meetingArea,
+              meetingTopic,
+              meetingMembers: allParticipants.map(m => ({ code: m.code, name: m.name })),
+              other: otherDesc,
+              beforeCondition: `ประชุมต่อกะ (${meetingArea})`,
+              method: meetingTopic || 'ประชุมรับงานและทบทวนความปลอดภัยก่อนปฏิบัติงาน',
+              afterCondition: `เข้าร่วมประชุมครบถ้วน (${allParticipants.length} คน)`,
+              photos: meetingPhotos
+            };
+            records.unshift(newRec);
+            createdList.push(newRec);
+          });
+
+          saveRecordsToStorage();
+          createdList.forEach(r => sendRecordToGoogleSheet(r));
+          showToast(`✅ บันทึกประชุมต่อกะ (${meetingArea}) และเก็บสถิติให้ผู้เข้าร่วมทั้ง ${createdList.length} คนเรียบร้อยแล้ว`);
+          resetForm(true);
+        }
+
+        renderEmployeeCurrentStatus(empId);
+        renderHistory();
+        renderDashboard();
+        return;
+      }
+
+      // 3. กรณีประเภทงาน: ปัญหาพฤติกรรมเพื่อนร่วมงาน
       if (workType === 'ปัญหาพฤติกรรมเพื่อนร่วมงาน') {
         const target = document.getElementById('behTargetSelect').value.trim();
         const witness = behSelectedWitnesses.length > 0
@@ -3909,6 +4361,7 @@
         return;
       }
 
+      // 4. กรณีประเภทงาน: งานพิเศษ
       if (workType === 'งานพิเศษ') {
         if (!selectedSpecialTaskId) {
           showToast('⚠️ กรุณาเลือกรายการงานพิเศษที่ต้องการส่งงานก่อน');
@@ -3988,6 +4441,7 @@
         return;
       }
 
+      // 5. กรณีประเภทงาน: แจ้งจุดรั่ว
       if (workType === 'แจ้งจุดรั่ว') {
         const validPoints = leakPoints.filter(p => p.location && p.location.trim() !== '');
         if (validPoints.length === 0) {
@@ -4102,6 +4556,7 @@
         return;
       }
 
+      // 6. กรณี พื้นที่รับผิดชอบประจำเดือน, ข้อเสนอแนะ, ค้นหาจุดเสี่ยง
       let mainArea = '';
       let subArea = '';
       let block = '';
@@ -4291,6 +4746,14 @@
           : [];
         renderDailySelectedMembers();
         document.getElementById('dailyNoteInput').value = rec.dailyNote || '';
+      } else if (normalizedType === 'ประชุมต่อกะ / รับงาน') {
+        selectMeetingArea(rec.meetingArea || rec.mainArea || 'Material');
+        const recorderCode = (rec.empId || '').toUpperCase();
+        meetingSelectedMembers = Array.isArray(rec.meetingMembers) && rec.meetingMembers.length > 0
+          ? rec.meetingMembers.filter(m => (m.code || '').toUpperCase() !== recorderCode)
+          : [];
+        renderMeetingSelectedMembers();
+        document.getElementById('meetingTopicInput').value = rec.meetingTopic || '';
       } else if (normalizedType === 'ข้อเสนอแนะ') {
         selectSuggestionCategory(rec.suggestionCategory || rec.mainArea || '');
         document.getElementById('suggestionSpot').value = rec.suggestionSpot || rec.subArea || '';
@@ -4317,6 +4780,7 @@
       currentPhotos = {};
       leakPoints = [];
       dailySelectedMembers = [];
+      meetingSelectedMembers = [];
       behSelectedWitnesses = [];
       renderBehaviorWitnesses();
 
@@ -4334,6 +4798,7 @@
       setDefaultDate();
       setDefaultDailyDayFromToday();
       selectDailyArea('Entry Scrap');
+      selectMeetingArea('Material');
       document.getElementById('totalMinutes').value = 0;
       document.getElementById('previewRecordId').textContent = generateRecordId();
       selectSuggestionCategory('');
@@ -4367,6 +4832,7 @@
         case 'พื้นที่รับผิดชอบประจำเดือน':
         case 'งาน 5 ส': return 'bg-emerald-100 text-emerald-800 border border-emerald-200';
         case '5S Daily': return 'bg-teal-100 text-teal-800 border border-teal-200';
+        case 'ประชุมต่อกะ / รับงาน': return 'bg-cyan-100 text-cyan-800 border border-cyan-200';
         case 'ข้อเสนอแนะ': return 'bg-brand-100 text-brand-800 border border-brand-200';
         case 'ค้นหาจุดเสี่ยง': return 'bg-amber-100 text-amber-800 border border-amber-200';
         case 'แจ้งจุดรั่ว': return 'bg-rose-100 text-rose-800 border border-rose-200';
@@ -4597,7 +5063,7 @@
       document.getElementById('deleteModalIcon').className = 'w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg shrink-0';
       document.getElementById('deleteModalIcon').textContent = '✓';
       document.getElementById('deleteModalTitle').textContent = 'ยืนยันอนุมัติรายการปฏิบัติงาน';
-      document.getElementById('deleteModalSub').innerHTML = `อนุมัติ ID: <span class="font-mono font-semibold text-slate-700">${escapeHtml(id)}</span> (รายการจะถูกจัดเก็บออกจากหน้าประวัติ แต่ยอดผลงานพนักงานยังคงอยู่ครบถ้วน)`;
+      document.getElementById('deleteModalSub').innerHTML = `อนุมัติ ID: <span class="font-mono font-semibold text-slate-700">${escapeHtml(id)}</span> (จัดเก็บเข้าคลังและแจ้งเตือนเข้ากลุ่ม LINE)`;
       document.getElementById('deleteModalConfirmBtn').className = 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold';
       document.getElementById('deleteModalConfirmBtn').textContent = 'ยืนยันอนุมัติ';
       document.getElementById('adminPinInput').value = '';
@@ -4632,7 +5098,7 @@
     function confirmDelete() {
       if (!pendingDeleteId) return;
       const enteredPin = (document.getElementById('adminPinInput').value || '').trim();
-      if (enteredPin !== ADMIN_PIN) {
+      if (enteredPin !== getSupervisorPin()) {
         document.getElementById('adminPinError').classList.remove('hidden');
         document.getElementById('adminPinInput').focus();
         return;
@@ -4674,7 +5140,7 @@
         closeDeleteModal();
         renderHistory();
         renderDashboard();
-        showToast('✅ อนุมัติรายการเรียบร้อยแล้ว (จัดเก็บออกจากหน้าประวัติ โดยยังคงจำนวนผลงานพนักงานไว้ครบถ้วน)');
+        showToast('✅ อนุมัติรายการเรียบร้อยแล้ว (จัดเก็บเข้าคลังผลงานและแจ้งเตือนเข้ากลุ่ม LINE)');
         return;
       }
 
@@ -4711,11 +5177,13 @@
 
       const fiveSList = publicRecords.filter(r => r.workType === 'พื้นที่รับผิดชอบประจำเดือน');
       const daily5SList = publicRecords.filter(r => r.workType === '5S Daily');
+      const meetingList = publicRecords.filter(r => r.workType === 'ประชุมต่อกะ / รับงาน');
 
       const fiveSMinutes = fiveSList.reduce((sum, r) => sum + (Number(r.totalMinutes) || 0), 0);
       document.getElementById('dash5SCount').textContent = fiveSList.length;
       document.getElementById('dashTotalMinutes').textContent = fiveSMinutes.toLocaleString();
       document.getElementById('dashDaily5SCount').textContent = daily5SList.length;
+      document.getElementById('dashMeetingCount').textContent = meetingList.length;
 
       const suggestRisk = publicRecords.filter(r => r.workType === 'ข้อเสนอแนะ' || r.workType === 'ค้นหาจุดเสี่ยง').length;
       document.getElementById('dashSuggestRiskCount').textContent = suggestRisk;
@@ -4734,6 +5202,7 @@
       const barColors = {
         'พื้นที่รับผิดชอบประจำเดือน': 'bg-emerald-500',
         '5S Daily': 'bg-teal-500',
+        'ประชุมต่อกะ / รับงาน': 'bg-cyan-600',
         'ข้อเสนอแนะ': 'bg-brand-600',
         'ค้นหาจุดเสี่ยง': 'bg-amber-500',
         'แจ้งจุดรั่ว': 'bg-rose-500',
@@ -4790,6 +5259,228 @@
             </div>
           `;
         }).join('');
+      }
+    }
+
+    // ==================== NOTIFY & SUPERVISOR SETTINGS (EMAIL / LINE / PIN) ====================
+    function loadNotifyConfigFromStorage() {
+      try {
+        const raw = localStorage.getItem(NOTIFY_CONFIG_KEY);
+        if (raw) {
+          notifyConfig = { ...notifyConfig, ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+    }
+
+    function saveNotifyConfigToStorage() {
+      try {
+        localStorage.setItem(NOTIFY_CONFIG_KEY, JSON.stringify(notifyConfig));
+      } catch (e) {}
+    }
+
+    function openNotifySettingsModal() {
+      document.getElementById('notifySettingsModal').classList.remove('hidden');
+      if (isNotifyUnlocked) {
+        document.getElementById('notifyPinGate').classList.add('hidden');
+        document.getElementById('notifySettingsBody').classList.remove('hidden');
+        populateNotifyFormValues();
+      } else {
+        document.getElementById('notifyPinGate').classList.remove('hidden');
+        document.getElementById('notifySettingsBody').classList.add('hidden');
+        document.getElementById('notifyAdminPinInput').value = '';
+        document.getElementById('notifyPinError').classList.add('hidden');
+        setTimeout(() => document.getElementById('notifyAdminPinInput').focus(), 100);
+      }
+    }
+
+    function closeNotifySettingsModal() {
+      document.getElementById('notifySettingsModal').classList.add('hidden');
+    }
+
+    function unlockNotifySettings() {
+      const pin = (document.getElementById('notifyAdminPinInput').value || '').trim();
+      if (pin !== getSupervisorPin()) {
+        document.getElementById('notifyPinError').classList.remove('hidden');
+        document.getElementById('notifyAdminPinInput').focus();
+        return;
+      }
+      isNotifyUnlocked = true;
+      document.getElementById('notifyPinGate').classList.add('hidden');
+      document.getElementById('notifySettingsBody').classList.remove('hidden');
+      populateNotifyFormValues();
+      showToast('🔓 ปลดล็อกเข้าหน้าตั้งค่าหัวหน้างานเรียบร้อยแล้ว');
+    }
+
+    function populateNotifyFormValues() {
+      const emailEl = document.getElementById('companyEmailInput');
+      const lineCheck = document.getElementById('lineNotifyEnabledCheck');
+      const lineGroupEl = document.getElementById('lineGroupIdInput');
+      const lineTokenEl = document.getElementById('lineChannelTokenInput');
+      if (emailEl) emailEl.value = notifyConfig.companyEmail || '';
+      if (lineCheck) lineCheck.checked = Boolean(notifyConfig.lineEnabled);
+      if (lineGroupEl) lineGroupEl.value = notifyConfig.lineGroupId || '';
+      if (lineTokenEl) {
+        lineTokenEl.value = '';
+        lineTokenEl.placeholder = notifyConfig.hasLineToken
+          ? '✓ บันทึก Token ไว้ในชีทแล้ว (พิมพ์ใหม่เฉพาะเมื่อต้องการเปลี่ยน)'
+          : 'วาง Channel Access Token...';
+      }
+    }
+
+    async function changeSupervisorPin() {
+      const newPin = (document.getElementById('newAdminPinInput').value || '').trim();
+      const confirmPin = (document.getElementById('confirmNewAdminPinInput').value || '').trim();
+      if (newPin.length < 4) {
+        showToast('⚠️ กรุณาตั้งรหัสผ่านใหม่อย่างน้อย 4 ตัวอักษร');
+        document.getElementById('newAdminPinInput').focus();
+        return;
+      }
+      if (newPin !== confirmPin) {
+        showToast('⚠️ รหัสผ่านใหม่ทั้ง 2 ช่องไม่ตรงกัน');
+        document.getElementById('confirmNewAdminPinInput').focus();
+        return;
+      }
+
+      currentAdminPin = newPin;
+      localStorage.setItem(ADMIN_PIN_STORAGE_KEY, newPin);
+      document.getElementById('newAdminPinInput').value = '';
+      document.getElementById('confirmNewAdminPinInput').value = '';
+
+      const url = getActiveGasUrl();
+      if (url) {
+        const btn = document.getElementById('btnChangeAdminPin');
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = '⏳ กำลังอัปเดตรหัสผ่าน...';
+        }
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'saveNotifyConfig',
+              config: { adminPin: newPin }
+            })
+          });
+        } catch (e) {}
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '🔐 เปลี่ยนรหัสผ่านหัวหน้างานทันที';
+        }
+      }
+      showToast(`🔐 เปลี่ยนรหัสผ่านหัวหน้างานเป็น "${newPin}" เรียบร้อยแล้ว`);
+    }
+
+    async function saveNotifySettingsToSheet() {
+      const companyEmail = (document.getElementById('companyEmailInput').value || '').trim();
+      const lineEnabled = Boolean(document.getElementById('lineNotifyEnabledCheck').checked);
+      const lineToken = (document.getElementById('lineChannelTokenInput').value || '').trim();
+      const lineGroupId = (document.getElementById('lineGroupIdInput').value || '').trim();
+
+      notifyConfig.companyEmail = companyEmail;
+      notifyConfig.lineEnabled = lineEnabled;
+      notifyConfig.lineGroupId = lineGroupId;
+      if (lineToken) notifyConfig.hasLineToken = true;
+      saveNotifyConfigToStorage();
+
+      const url = getActiveGasUrl();
+      if (!url) {
+        showToast('⚠️ กรุณาเชื่อมต่อ Google Sheet ก่อนบันทึกการตั้งค่า');
+        return;
+      }
+
+      const btn = document.getElementById('btnSaveNotifyConfig');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ กำลังบันทึก...';
+      }
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveNotifyConfig',
+            config: { companyEmail, lineEnabled, lineToken, lineGroupId }
+          })
+        });
+        showToast('✅ บันทึกการตั้งค่าอีเมลบริษัทและกลุ่ม LINE ลงชีทเรียบร้อยแล้ว');
+      } catch (e) {
+        showToast('⚠️ บันทึกการตั้งค่าไม่สำเร็จ');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '💾 บันทึกการตั้งค่าอีเมล & LINE ลงชีท';
+        }
+      }
+    }
+
+    async function triggerMonthlyEmailNow() {
+      const companyEmail = (document.getElementById('companyEmailInput').value || '').trim();
+      if (!companyEmail) {
+        showToast('⚠️ กรุณากรอกอีเมลปลายทางบริษัทก่อนกดส่ง');
+        document.getElementById('companyEmailInput').focus();
+        return;
+      }
+      const url = getActiveGasUrl();
+      if (!url) {
+        showToast('⚠️ กรุณาเชื่อมต่อ Google Sheet ก่อนส่งอีเมล');
+        return;
+      }
+      const btn = document.getElementById('btnSendMonthlyEmailNow');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ กำลังส่งอีเมล...';
+      }
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'sendMonthlyEmailNow',
+            companyEmail
+          })
+        });
+        showToast(`📤 ส่งคำสั่งส่งสรุปประจำเดือนไปที่ ${companyEmail} เรียบร้อยแล้ว`);
+      } catch (e) {
+        showToast('⚠️ ส่งคำสั่งไม่สำเร็จ');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '📤 ส่งสรุปประจำเดือนเข้าอีเมลทันที';
+        }
+      }
+    }
+
+    async function triggerTestLineAlert() {
+      const url = getActiveGasUrl();
+      if (!url) {
+        showToast('⚠️ กรุณาเชื่อมต่อ Google Sheet ก่อนทดสอบ LINE');
+        return;
+      }
+      await saveNotifySettingsToSheet();
+      const btn = document.getElementById('btnTestLineAlert');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ กำลังส่งเข้า LINE...';
+      }
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'testLineAlert' })
+        });
+        showToast('🔔 ส่งข้อความทดสอบเข้ากลุ่ม LINE เรียบร้อยแล้ว');
+      } catch (e) {
+        showToast('⚠️ ส่งข้อความทดสอบไม่สำเร็จ');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '🔔 ทดสอบส่งข้อความเข้ากลุ่ม LINE';
+        }
       }
     }
 
@@ -4872,7 +5563,7 @@
 
       if (isBehavior) {
         const enteredPin = (document.getElementById('exportAdminPinInput').value || '').trim();
-        if (enteredPin !== ADMIN_PIN) {
+        if (enteredPin !== getSupervisorPin()) {
           document.getElementById('exportPinError').classList.remove('hidden');
           document.getElementById('exportAdminPinInput').focus();
           return;
@@ -4910,6 +5601,7 @@
         'ALL': 'ทุกประเภทงานทั่วไป',
         'พื้นที่รับผิดชอบประจำเดือน': 'พื้นที่รับผิดชอบประจำเดือน',
         '5S Daily': '5S_Daily',
+        'ประชุมต่อกะ / รับงาน': 'ประชุมต่อกะ_ประเมินประจำปี',
         'ข้อเสนอแนะ': 'ข้อเสนอแนะ',
         'ค้นหาจุดเสี่ยง': 'ค้นหาจุดเสี่ยง',
         'แจ้งจุดรั่ว': 'แจ้งจุดรั่ว',
@@ -5088,6 +5780,26 @@ function getAreaGuidesSheet() {
   return sheet;
 }
 
+function getSystemConfig() {
+  const props = PropertiesService.getScriptProperties();
+  return {
+    companyEmail: props.getProperty('COMPANY_EMAIL') || '',
+    lineEnabled: props.getProperty('LINE_ENABLED') === 'true',
+    lineToken: props.getProperty('LINE_TOKEN') || '',
+    lineGroupId: props.getProperty('LINE_GROUP_ID') || '',
+    adminPin: props.getProperty('ADMIN_PIN') || 'Hong@1982'
+  };
+}
+
+function saveSystemConfig(cfg) {
+  const props = PropertiesService.getScriptProperties();
+  if (cfg.companyEmail !== undefined) props.setProperty('COMPANY_EMAIL', String(cfg.companyEmail).trim());
+  if (cfg.lineEnabled !== undefined) props.setProperty('LINE_ENABLED', cfg.lineEnabled ? 'true' : 'false');
+  if (cfg.lineToken) props.setProperty('LINE_TOKEN', String(cfg.lineToken).trim());
+  if (cfg.lineGroupId !== undefined) props.setProperty('LINE_GROUP_ID', String(cfg.lineGroupId).trim());
+  if (cfg.adminPin) props.setProperty('ADMIN_PIN', String(cfg.adminPin).trim());
+}
+
 function normalizeDriveImageUrl(val) {
   if (!val) return '';
   const str = String(val).trim();
@@ -5128,6 +5840,28 @@ function doPost(e) {
   try {
     const payload = JSON.parse(e.postData.contents);
     const action = payload.action || 'saveRecord';
+
+    if (action === 'saveNotifyConfig') {
+      saveSystemConfig(payload.config || {});
+      return ContentService.createTextOutput(JSON.stringify({ status: 'ok' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === 'sendMonthlyEmailNow') {
+      const targetEmail = (payload.companyEmail || '').trim();
+      if (targetEmail) {
+        saveSystemConfig({ companyEmail: targetEmail });
+      }
+      const resMsg = sendMonthlySummaryEmailAuto();
+      return ContentService.createTextOutput(JSON.stringify({ status: 'ok', message: resMsg }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === 'testLineAlert') {
+      const ok = pushLineGroupMessage('🔔 ทดสอบการเชื่อมต่อระบบบันทึกผลการปฏิบัติงานประจำปี 2027 (พร้อมแจ้งเตือนเมื่อหัวหน้างานกดอนุมัติ)');
+      return ContentService.createTextOutput(JSON.stringify({ status: ok ? 'ok' : 'error' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
 
     if (action === 'saveAreaGuide') {
       const sheet = getAreaGuidesSheet();
@@ -5258,9 +5992,11 @@ function doPost(e) {
 
     const values = sheet.getDataRange().getValues();
     let existingRowIndex = -1;
+    let previousApprovalStatus = '';
     for (let i = 1; i < values.length; i++) {
       if (String(values[i][0]) === String(id)) {
         existingRowIndex = i + 1;
+        previousApprovalStatus = String(values[i][37] || 'pending');
         break;
       }
     }
@@ -5270,12 +6006,103 @@ function doPost(e) {
       sheet.appendRow(row);
     }
 
+    if (!isConfidential && data.approvalStatus === 'approved' && previousApprovalStatus !== 'approved') {
+      const firstPhoto = photoUrls.find(u => Boolean(u)) || '';
+      const msgLines = [
+        '✅ หัวหน้างานอนุมัติผลงานแล้ว!',
+        '👤 พนักงาน: ' + (data.empId || '') + ' - ' + (data.empName || ''),
+        '📌 ประเภทงาน: ' + (data.workType || ''),
+        '📍 พื้นที่: ' + (data.mainArea || '-') + (data.subArea ? ' (' + data.subArea + ')' : ''),
+        '📅 วันที่: ' + formatSheetDateText(data.date),
+        '📝 รายละเอียด: ' + (data.other || data.afterCondition || '-'),
+        firstPhoto ? ('📷 รูปผลงาน: ' + firstPhoto) : ''
+      ].filter(Boolean).join('\\n');
+      pushLineGroupMessage(msgLines);
+    }
+
     return ContentService.createTextOutput(JSON.stringify({ status: 'ok', id: id }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
       .setMimeType(ContentService.MimeType.JSON);
   }
+}
+
+function pushLineGroupMessage(textMessage) {
+  try {
+    const cfg = getSystemConfig();
+    if (!cfg.lineEnabled || !cfg.lineToken || !cfg.lineGroupId) return false;
+    const res = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { Authorization: 'Bearer ' + cfg.lineToken },
+      payload: JSON.stringify({
+        to: cfg.lineGroupId,
+        messages: [{ type: 'text', text: textMessage }]
+      }),
+      muteHttpExceptions: true
+    });
+    return res.getResponseCode() === 200;
+  } catch (e) {
+    return false;
+  }
+}
+
+function sendMonthlySummaryEmailAuto() {
+  const cfg = getSystemConfig();
+  if (!cfg.companyEmail) return 'No company email configured';
+  const sheet = getTargetSheet();
+  const values = sheet.getDataRange().getValues();
+  const dataRows = values.slice(1).filter(r => r[0] && String(r[4] || '') !== 'ปัญหาพฤติกรรมเพื่อนร่วมงาน');
+
+  const now = new Date();
+  const targetMonth = now.getMonth() + 1;
+  const targetBeYear = (now.getFullYear() < 2400 ? now.getFullYear() + 543 : now.getFullYear());
+
+  const monthlyRows = dataRows.filter(r => {
+    const dStr = formatSheetDateText(r[3]);
+    const parts = dStr.split('/');
+    return parts.length === 3 && Number(parts[1]) === targetMonth && Number(parts[2]) === targetBeYear;
+  });
+
+  const rowsToSummarize = monthlyRows.length > 0 ? monthlyRows : dataRows;
+  const typeSummary = {};
+  rowsToSummarize.forEach(r => {
+    const wt = String(r[4] || 'อื่นๆ');
+    typeSummary[wt] = (typeSummary[wt] || 0) + 1;
+  });
+
+  const summaryHtmlRows = Object.entries(typeSummary)
+    .map(([k, v]) => '<tr><td style="padding:8px;border:1px solid #cbd5e1;">' + k + '</td><td style="padding:8px;border:1px solid #cbd5e1;text-align:right;font-weight:bold;">' + v + ' รายการ</td></tr>')
+    .join('');
+
+  const csvLines = [HEADERS.slice(0, 19).join(',')];
+  rowsToSummarize.forEach(r => {
+    const line = r.slice(0, 19).map(cell => '"' + String(cell || '').replace(/"/g, '""') + '"').join(',');
+    csvLines.push(line);
+  });
+  const csvBlob = Utilities.newBlob('\\uFEFF' + csvLines.join('\\n'), 'text/csv', 'สรุปผลการปฏิบัติงาน_' + targetMonth + '_' + targetBeYear + '.csv');
+
+  const htmlBody = [
+    '<div style="font-family:sans-serif;max-width:640px;">',
+    '<h2 style="color:#1e3a8a;">📊 รายงานสรุปผลการปฏิบัติงานประจำเดือน ' + targetMonth + '/' + targetBeYear + '</h2>',
+    '<p>ระบบบันทึกผลการปฏิบัติงานประจำปี 2027 (Yard Management)</p>',
+    '<table style="border-collapse:collapse;width:100%;margin:12px 0;">',
+    '<thead><tr style="background:#eff6ff;"><th style="padding:8px;border:1px solid #cbd5e1;text-align:left;">ประเภทงาน</th><th style="padding:8px;border:1px solid #cbd5e1;text-align:right;">จำนวนผลงาน</th></tr></thead>',
+    '<tbody>' + summaryHtmlRows + '</tbody>',
+    '<tfoot><tr style="background:#f8fafc;font-weight:bold;"><td style="padding:8px;border:1px solid #cbd5e1;">รวมทั้งหมด</td><td style="padding:8px;border:1px solid #cbd5e1;text-align:right;">' + rowsToSummarize.length + ' รายการ</td></tr></tfoot>',
+    '</table>',
+    '<p style="color:#475569;font-size:12px;">แนบไฟล์รายงาน CSV ฉบับเต็มมาพร้อมอีเมลนี้เรียบร้อยแล้ว</p>',
+    '</div>'
+  ].join('');
+
+  MailApp.sendEmail({
+    to: cfg.companyEmail,
+    subject: '[Yard Management 2027] รายงานสรุปผลการปฏิบัติงานประจำเดือน ' + targetMonth + '/' + targetBeYear,
+    htmlBody: htmlBody,
+    attachments: [csvBlob]
+  });
+  return 'Sent to ' + cfg.companyEmail;
 }
 
 function parseSheetRowToObj(r) {
@@ -5372,11 +6199,19 @@ function doGet(e) {
     };
   });
 
+  const sysCfg = getSystemConfig();
   return wrapOutput({
     status: 'ok',
     records: rows.reverse(),
     specialTasks: spTasks.reverse(),
-    areaGuides: getAreaGuidesMap()
+    areaGuides: getAreaGuidesMap(),
+    notifyConfig: {
+      companyEmail: sysCfg.companyEmail,
+      lineEnabled: sysCfg.lineEnabled,
+      lineGroupId: sysCfg.lineGroupId,
+      hasLineToken: Boolean(sysCfg.lineToken)
+    },
+    adminPin: sysCfg.adminPin
   });
 }
 
@@ -5405,7 +6240,7 @@ function getAreaGuidesMap() {
   return map;
 }`;
 
-const GAS_URL_VER_KEY = 'emp_gas_url_default_ver';
+    const GAS_URL_VER_KEY = 'emp_gas_url_default_ver';
     let isSyncingSheet = false;
     let lastSyncTimestamp = 0;
 
@@ -5749,6 +6584,15 @@ const GAS_URL_VER_KEY = 'emp_gas_url_default_ver';
               renderAssignSummaryTable();
             }
           }
+          if (data.notifyConfig && typeof data.notifyConfig === 'object') {
+            notifyConfig = { ...notifyConfig, ...data.notifyConfig };
+            saveNotifyConfigToStorage();
+          }
+          if (data.adminPin && String(data.adminPin).trim()) {
+            currentAdminPin = String(data.adminPin).trim();
+            localStorage.setItem(ADMIN_PIN_STORAGE_KEY, currentAdminPin);
+          }
+
           lastSyncTimestamp = Date.now();
           const hhmm = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
           updateSheetConnectionIndicator('connected', `อัปเดตแล้ว ${hhmm}`);
@@ -5764,11 +6608,12 @@ const GAS_URL_VER_KEY = 'emp_gas_url_default_ver';
         }
       } catch (err) {
         updateSheetConnectionIndicator('error', 'ซิงก์ไม่สำเร็จ');
-        showToast(`⚠️ ${err.message || 'ไม่สามารถดึงข้อมูลล่าสุดจากชีทได้'}`);
+        if (!silent) showToast(`⚠️ ${err.message || 'ไม่สามารถดึงข้อมูลล่าสุดจากชีทได้'}`);
       } finally {
         isSyncingSheet = false;
       }
     }
+
     // ==================== TOAST HELPER ====================
     function showToast(message) {
       const container = document.getElementById('toastContainer');
