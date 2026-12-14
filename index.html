@@ -5849,7 +5849,7 @@ function doPost(e) {
           saveSystemConfig({ lineGroupId: gid, lineEnabled: true });
           const txt = (ev.message && ev.message.type === 'text') ? String(ev.message.text || '').trim().toLowerCase() : '';
           if (txt === '#group' || txt === '#groupid' || ev.type === 'join') {
-            const msgText = '✅ เชื่อมต่อกลุ่มสำเร็จ! รหัสกลุ่มของคุณคือ:\n' + gid;
+            const msgText = '✅ เชื่อมต่อกลุ่มสำเร็จ! รหัสกลุ่มของคุณคือ:\\n' + gid;
             if (ev.replyToken && cfg.lineToken) {
               UrlFetchApp.fetch('https://api.line.me/v2/bot/message/reply', {
                 method: 'post',
