@@ -5455,34 +5455,38 @@
     }
 
     async function triggerTestLineAlert() {
-      const url = getActiveGasUrl();
-      if (!url) {
-        showToast('⚠️ กรุณาเชื่อมต่อ Google Sheet ก่อนทดสอบ LINE');
-        return;
-      }
-      await saveNotifySettingsToSheet();
-      const btn = document.getElementById('btnTestLineAlert');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = '⏳ กำลังส่งเข้า LINE...';
-      }
-      try {
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'testLineAlert' })
-        });
-        showToast('🔔 ส่งข้อความทดสอบเข้ากลุ่ม LINE เรียบร้อยแล้ว');
-      } catch (e) {
-        showToast('⚠️ ส่งข้อความทดสอบไม่สำเร็จ');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = '🔔 ทดสอบส่งข้อความเข้ากลุ่ม LINE';
-        }
-      }
+  const url = getActiveGasUrl();
+  if (!url) {
+    showToast('⚠️ กรุณาเชื่อมต่อ Google Sheet ก่อนทดสอบ LINE');
+    return;
+  }
+  await saveNotifySettingsToSheet();
+  const btn = document.getElementById('btnTestLineAlert');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⏳ กำลังส่งเข้า LINE...';
+  }
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'testLineAlert' })
+    });
+    const data = await res.json();
+    if (data && data.status === 'ok') {
+      showToast('🔔 ส่งข้อความทดสอบเข้ากลุ่ม LINE สำเร็จแล้ว');
+    } else {
+      showToast('❌ LINE ส่งไม่ผ่าน: ' + (data && data.message ? data.message : 'ไม่ทราบสาเหตุ'));
     }
+  } catch (e) {
+    showToast('⚠️ เรียกตรวจสอบสถานะ LINE ไม่สำเร็จ: ' + e.message);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '🔔 ทดสอบส่งข้อความเข้ากลุ่ม LINE';
+    }
+  }
+}
 
     // ==================== CSV EXPORT & IMPORT ====================
     const CSV_HEADERS = [
