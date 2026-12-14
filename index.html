@@ -5894,10 +5894,12 @@ function doPost(e) {
     }
 
     if (action === 'testLineAlert') {
-      const ok = pushLineGroupMessage('🔔 ทดสอบการเชื่อมต่อระบบบันทึกผลการปฏิบัติงานประจำปี 2027 (พร้อมแจ้งเตือนเมื่อหัวหน้างานกดอนุมัติ)');
-      return ContentService.createTextOutput(JSON.stringify({ status: ok ? 'ok' : 'error' }))
-        .setMimeType(ContentService.MimeType.JSON);
-    }
+   const result = pushLineGroupMessage('🔔 ทดสอบการเชื่อมต่อระบบบันทึกผลการปฏิบัติงานประจำปี 2027 (พร้อมแจ้งเตือนเมื่อหัวหน้างานกดอนุมัติ)');
+   return ContentService.createTextOutput(JSON.stringify({
+     status: result.ok ? 'ok' : 'error',
+     message: result.reason
+   })).setMimeType(ContentService.MimeType.JSON);
+ }
 
     if (action === 'saveAreaGuide') {
       const sheet = getAreaGuidesSheet();
@@ -6067,7 +6069,10 @@ function doPost(e) {
 function pushLineGroupMessage(textMessage) {
   try {
     const cfg = getSystemConfig();
-    if (!cfg.lineEnabled || !cfg.lineToken || !cfg.lineGroupId) return false;
+    if (!cfg.lineEnabled) return { ok: false, reason: 'ยังไม่ได้เปิดใช้งานแจ้งเตือน LINE (LINE_ENABLED = false)' };
+    if (!cfg.lineToken) return { ok: false, reason: 'ยังไม่ได้ใส่ Channel Access Token' };
+    if (!cfg.lineGroupId) return { ok: false, reason: 'ยังไม่มี Group ID (ให้เชิญบอทเข้ากลุ่มแล้วพิมพ์ #group)' };
+
     const res = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/push', {
       method: 'post',
       contentType: 'application/json',
@@ -6078,9 +6083,17 @@ function pushLineGroupMessage(textMessage) {
       }),
       muteHttpExceptions: true
     });
-    return res.getResponseCode() === 200;
+
+    const code = res.getResponseCode();
+    const body = res.getContentText();
+    if (code === 200) {
+      return { ok: true, reason: 'ส่งสำเร็จ' };
+    } else {
+      Logger.log('LINE Push Error (' + code + '): ' + body);
+      return { ok: false, reason: 'LINE API Error (' + code + '): ' + body };
+    }
   } catch (e) {
-    return false;
+    return { ok: false, reason: e.toString() };
   }
 }
 
