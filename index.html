@@ -2087,6 +2087,7 @@
     let meetingSelectedMembers = [];
     let behSelectedWitnesses = [];
     let latestSummaryCardDataUrl = '';
+    let autoSyncTimer = null;
 
     function getSupervisorPin() {
       return (currentAdminPin || DEFAULT_ADMIN_PIN).trim();
@@ -2115,6 +2116,22 @@
       renderDashboard();
 
       if (getActiveGasUrl()) {
+        syncFromGoogleSheet(true);
+        startAutoSyncLoop();
+      }
+    });
+
+    function startAutoSyncLoop() {
+      if (autoSyncTimer) clearInterval(autoSyncTimer);
+      autoSyncTimer = setInterval(() => {
+        if (document.visibilityState === 'visible' && getActiveGasUrl()) {
+          syncFromGoogleSheet(true);
+        }
+      }, 25000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && getActiveGasUrl()) {
         syncFromGoogleSheet(true);
       }
     });
@@ -5020,13 +5037,13 @@
       if (codeBox) codeBox.value = getAppsScriptTemplate();
     }
 
-    function updateSheetStatusIndicator(connected) {
+    function updateSheetStatusIndicator(connected, syncTimeStr = '') {
       const dot = document.getElementById('sheetStatusDot');
       const txt = document.getElementById('sheetStatusText');
       if (!dot || !txt) return;
       if (connected) {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-200';
-        txt.textContent = 'เชื่อมต่อชีทแล้ว';
+        txt.textContent = syncTimeStr ? `ซิงก์ล่าสุด ${syncTimeStr}` : 'เชื่อมต่อชีทแล้ว';
       } else {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-amber-200';
         txt.textContent = 'เชื่อมต่อ Google Sheet';
@@ -5047,7 +5064,10 @@
       localStorage.setItem(GAS_URL_KEY, val);
       updateSheetStatusIndicator(!!val);
       showToast('✅ บันทึก Google Apps Script URL เรียบร้อยแล้ว');
-      if (val) syncFromGoogleSheet(false);
+      if (val) {
+        syncFromGoogleSheet(false);
+        startAutoSyncLoop();
+      }
     }
 
     async function syncFromGoogleSheet(silent = false) {
@@ -5056,25 +5076,32 @@
         if (!silent) showToast('⚠️ ยังไม่ได้ระบุ Google Apps Script URL');
         return;
       }
+      const txt = document.getElementById('sheetStatusText');
+      if (txt && !silent) txt.textContent = 'กำลังซิงก์...';
+
       try {
-        const res = await fetch(`${url}?action=getAll&t=${Date.now()}`);
+        const res = await fetch(`${url}?action=getAll&t=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        if (data && Array.isArray(data.records)) {
-          const remoteMap = new Map(data.records.map(r => [r.id, r]));
-          records = records.map(local => remoteMap.has(local.id) ? remoteMap.get(local.id) : local);
-          data.records.forEach(remote => {
-            if (!records.some(local => local.id === remote.id)) {
-              records.push(remote);
-            }
-          });
+
+        if (data && data.status === 'ok' && Array.isArray(data.records)) {
+          // ใช้ข้อมูลจาก Google Sheet เป็นหลักเพื่อให้ทุกเครื่องตรงกัน 100% (รวมถึงรายการที่ถูกลบหรืออนุมัติ)
+          records = data.records.map(r => ({
+            ...r,
+            workType: normalizeWorkTypeLabel(r.workType),
+            date: formatDisplayDate(r.date)
+          })).reverse();
           saveRecordsToStorage();
         }
         if (data && Array.isArray(data.specialTasks)) {
-          specialTasks = data.specialTasks;
+          specialTasks = data.specialTasks.slice().reverse();
           saveSpecialTasksToStorage();
         }
         if (data && data.areaGuides) {
-          areaGuides = { ...areaGuides, ...data.areaGuides };
+          areaGuides = { ...data.areaGuides };
           saveAreaGuidesToStorage();
         }
         if (data && data.notifyConfig) {
@@ -5101,13 +5128,24 @@
             } catch (e) {}
           }
         }
+
+        const now = new Date();
+        const timeLabel = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+        updateSheetStatusIndicator(true, timeLabel);
+
         renderHistory();
         renderDashboard();
         renderSpecialTasksList();
         renderSelectedAreaGuide();
-        if (!silent) showToast('↻ ซิงก์ข้อมูลล่าสุดจาก Google Sheet เรียบร้อยแล้ว');
+        const curEmpId = document.getElementById('empId')?.value.trim().toUpperCase();
+        if (curEmpId) renderEmployeeCurrentStatus(curEmpId);
+
+        if (!silent) showToast(`↻ ซิงก์ข้อมูลล่าสุด (${records.length} รายการ) เวลา ${timeLabel}`);
       } catch (e) {
-        if (!silent) showToast('⚠️ ไม่สามารถดึงข้อมูลจากชีทได้ (ตรวจสอบสิทธิ์ Web App เป็น Anyone)');
+        const dot = document.getElementById('sheetStatusDot');
+        if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-rose-200';
+        if (txt) txt.textContent = 'ซิงก์ไม่สำเร็จ (แตะเพื่อดู)';
+        if (!silent) showToast('⚠️ ไม่สามารถดึงข้อมูลจากชีทได้ กรุณาตรวจสอบว่า Deploy Web App ตั้งค่า "ผู้ที่มีสิทธิ์เข้าถึง = ทุกคน (Anyone)"');
       }
     }
 
