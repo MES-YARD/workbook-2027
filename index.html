@@ -4105,8 +4105,7 @@
 
             ${photos.length > 0 ? `
               <div class="flex gap-2 overflow-x-auto pt-1">
-                ${photos.slice(0, 6).map((src, i) => `<img src="${src}" onclick="openImageLightbox('${src}', '${escapeHtml(r.id)} รูปที่ ${i + 1}')" class="w-16 h-16 object-cover rounded-xl border border-slate-200 shrink-0 cursor-pointer hover:opacity-90">`).join('')}
-              </div>
+               ${photos.slice(0, 6).map((src, i) => `<img src="${fixDriveImgUrl(src)}" onclick="openImageLightbox('${fixDriveImgUrl(src)}', '${escapeHtml(r.id)} รูปที่ ${i + 1}')" class="w-16 h-16 object-cover rounded-xl border border-slate-200 shrink-0 cursor-pointer hover:opacity-90">`).join('')}     </div>
             ` : ''}
           </div>
         `;
@@ -5512,7 +5511,16 @@ function sendMonthlySummaryEmailAuto() {
         setTimeout(() => el.remove(), 320);
       }, 3400);
     }
-
+function fixDriveImgUrl(url) {
+      if (!url) return '';
+      var s = String(url);
+      if (s.indexOf('data:image') === 0) return s;
+      var m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m && m[1]) {
+        return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w1000';
+      }
+      return s;
+    }
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
