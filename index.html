@@ -5025,7 +5025,8 @@
 
     // ==================== GOOGLE SHEET SYNC & APPS SCRIPT CODE ====================
     function getActiveGasUrl() {
-      return (localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL || '').trim();
+      localStorage.removeItem(GAS_URL_KEY);
+      return (DEFAULT_GAS_URL || '').trim();
     }
 
     function initSheetModalState() {
@@ -5060,10 +5061,11 @@
     }
 
     function saveGasUrl() {
-      const val = document.getElementById('gasWebAppUrl').value.trim();
-      localStorage.setItem(GAS_URL_KEY, val);
+      localStorage.removeItem(GAS_URL_KEY);
+      const val = getActiveGasUrl();
+      document.getElementById('gasWebAppUrl').value = val;
       updateSheetStatusIndicator(!!val);
-      showToast('✅ บันทึก Google Apps Script URL เรียบร้อยแล้ว');
+      showToast('✅ เชื่อมต่อ Google Apps Script URL หลักเรียบร้อยแล้ว');
       if (val) {
         syncFromGoogleSheet(false);
         startAutoSyncLoop();
