@@ -5072,12 +5072,15 @@
       }
     }
 
+    let isSyncing = false;
     async function syncFromGoogleSheet(silent = false) {
+      if (isSyncing) return;
       const url = getActiveGasUrl();
       if (!url) {
         if (!silent) showToast('⚠️ ยังไม่ได้ระบุ Google Apps Script URL');
         return;
       }
+      isSyncing = true;
       const txt = document.getElementById('sheetStatusText');
       if (txt && !silent) txt.textContent = 'กำลังซิงก์...';
 
@@ -5090,7 +5093,6 @@
         const data = await res.json();
 
         if (data && data.status === 'ok' && Array.isArray(data.records)) {
-          // ใช้ข้อมูลจาก Google Sheet เป็นหลักเพื่อให้ทุกเครื่องตรงกัน 100% (รวมถึงรายการที่ถูกลบหรืออนุมัติ)
           records = data.records.map(r => ({
             ...r,
             workType: normalizeWorkTypeLabel(r.workType),
@@ -5148,6 +5150,8 @@
         if (dot) dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-rose-200';
         if (txt) txt.textContent = 'ซิงก์ไม่สำเร็จ (แตะเพื่อดู)';
         if (!silent) showToast('⚠️ ไม่สามารถดึงข้อมูลจากชีทได้ กรุณาตรวจสอบว่า Deploy Web App ตั้งค่า "ผู้ที่มีสิทธิ์เข้าถึง = ทุกคน (Anyone)"');
+      } finally {
+        isSyncing = false;
       }
     }
 
