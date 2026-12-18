@@ -5705,17 +5705,45 @@ function sendMonthlySummaryEmailAuto() {
       showToast('📥 ดาวน์โหลดบัตรสรุปลงเครื่องเรียบร้อยแล้ว');
     }
 
-    function loadImageForSlip(src) {
+    function loadSingleImg(url, useCors = true, timeoutMs = 8000) {
       return new Promise((resolve) => {
-        if (!src) { resolve(null); return; }
-        const finalSrc = String(src).indexOf('data:image') === 0 ? src : fixDriveImgUrl(src);
+        if (!url) { resolve(null); return; }
         const img = new Image();
-        img.crossOrigin = 'anonymous';
-        const timer = setTimeout(() => resolve(null), 6000);
-        img.onload = () => { clearTimeout(timer); resolve(img); };
+        if (useCors) img.crossOrigin = 'anonymous';
+        const timer = setTimeout(() => resolve(null), timeoutMs);
+        img.onload = () => {
+          clearTimeout(timer);
+          resolve(img.naturalWidth > 0 ? img : null);
+        };
         img.onerror = () => { clearTimeout(timer); resolve(null); };
-        img.src = finalSrc;
+        img.src = url;
       });
+    }
+
+    async function loadImageForSlip(src) {
+      if (!src) return null;
+      const s = String(src).trim();
+      if (s.indexOf('data:image') === 0) {
+        return await loadSingleImg(s, false, 6000);
+      }
+
+      const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      const candidates = [];
+      if (m && m[1]) {
+        const fileId = m[1];
+        candidates.push(`https://wsrv.nl/?url=${encodeURIComponent(`https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`)}&output=jpg`);
+        candidates.push(`https://wsrv.nl/?url=${encodeURIComponent(`https://lh3.googleusercontent.com/d/${fileId}`)}&output=jpg`);
+        candidates.push(`https://lh3.googleusercontent.com/d/${fileId}=w1000`);
+      } else {
+        candidates.push(`https://wsrv.nl/?url=${encodeURIComponent(s)}&output=jpg`);
+        candidates.push(s);
+      }
+
+      for (const candidateUrl of candidates) {
+        const loaded = await loadSingleImg(candidateUrl, true, 8000);
+        if (loaded) return loaded;
+      }
+      return null;
     }
 
     function wrapThaiTextForSlip(ctx, text, maxWidth) {
