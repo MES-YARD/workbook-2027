@@ -341,7 +341,6 @@
                   </div>
                   <div class="text-xs text-slate-300 mt-1 flex flex-wrap gap-x-4 gap-y-1">
                     <span>รหัส: <strong id="empCardCode" class="font-mono text-sky-300"></strong></span>
-                    <span>เบอร์โทร: <strong id="empCardPhone" class="text-slate-100"></strong></span>
                   </div>
                 </div>
               </div>
@@ -2505,7 +2504,7 @@
       document.getElementById('empCardTeamBadge').textContent = emp ? emp.team : 'พนักงาน';
       document.getElementById('empCardZoneBadge').textContent = emp ? getZoneThaiLabel(emp.zone) : '-';
       document.getElementById('empCardCode').textContent = cleanCode;
-      document.getElementById('empCardPhone').textContent = emp ? emp.phone : '-';
+      
 
       const empRecs = records.filter(r => r.empId === cleanCode);
       const count5S = empRecs.filter(r => r.workType === 'พื้นที่รับผิดชอบประจำเดือน').length;
