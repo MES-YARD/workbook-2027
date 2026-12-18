@@ -1445,6 +1445,37 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: WORK SLIP (E-SLIP) ==================== -->
+  <div id="workSlipModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-gradient-to-r from-emerald-600 to-teal-600 text-white">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-100">DIGITAL WORK SLIP • หลักฐานอ้างอิง</span>
+          <h3 id="workSlipSubTitle" class="text-sm sm:text-base font-extrabold">บัตรสรุปผลการปฏิบัติงาน</h3>
+        </div>
+        <button type="button" onclick="closeWorkSlipModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-black/30 text-white flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto bg-slate-100 flex flex-col items-center justify-center min-h-[260px]">
+        <div id="workSlipLoading" class="text-xs sm:text-sm font-semibold text-slate-500 py-10">⏳ กำลังสร้างบัตรสรุปและจัดเรียงรูปภาพ...</div>
+        <img id="workSlipPreviewImg" src="" alt="บัตรสรุปผลการปฏิบัติงาน" class="hidden w-full h-auto rounded-2xl shadow-lg border border-slate-200 bg-white">
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[11px] text-slate-500">บันทึกรูปเก็บไว้ในเครื่องเพื่อใช้อ้างอิงได้ตลอดเวลา</span>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeWorkSlipModal()"
+            class="px-4 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold">
+            ปิดหน้าต่าง
+          </button>
+          <button type="button" onclick="downloadWorkSlipImage()"
+            class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-extrabold shadow-md transition">
+            📥 ดาวน์โหลดบัตรสรุป
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
   <!-- ==================== MODAL: IMAGE LIGHTBOX ==================== -->
   <div id="imageLightboxModal" onclick="closeImageLightbox()" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
     <div onclick="event.stopPropagation()" class="relative max-w-3xl w-full bg-slate-900 rounded-2xl overflow-hidden shadow-2xl border border-slate-700 fade-in">
@@ -3910,10 +3941,11 @@
         }
       }
 
-      showToast(workType === 'แจ้งคอยล์เสียหาย'
+     showToast(workType === 'แจ้งคอยล์เสียหาย'
         ? '🚨 บันทึกแจ้งคอยล์เสียหายและส่งแจ้งเตือนเข้ากลุ่ม LINE เรียบร้อยแล้ว!'
         : `✅ บันทึกข้อมูลสำเร็จ (${newRecordsToSave.length} รายการ)`
       );
+      if (records[0]) openWorkSlipModal(records[0]);
       resetFormKeepEmployee();
     }
 
@@ -4121,6 +4153,7 @@
                     ${isLineEligible ? '✓ อนุมัติ & แจ้งเตือน LINE' : '✓ อนุมัติรายการ'}
                   </button>
                 ` : ''}
+                <button type="button" onclick="openWorkSlipById('${r.id}')" class="px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold">🎫 บัตรสรุป</button>
                 <button type="button" onclick="openDetailModal('${r.id}')" class="px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold">ดูรายละเอียด</button>
                 <button type="button" onclick="editRecord('${r.id}')" class="px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold">แก้ไข</button>
                 <button type="button" onclick="promptDeleteRecord('${r.id}')" class="px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">ลบ</button>
@@ -5525,6 +5558,418 @@ function sendMonthlySummaryEmailAuto() {
 }`;
     }
 
+    // ==================== DIGITAL WORK SLIP (E-SLIP GENERATOR) ====================
+    let latestWorkSlipDataUrl = '';
+    let latestWorkSlipFileName = 'WorkSlip_2027.png';
+
+    function openWorkSlipById(id) {
+      const rec = records.find(x => x.id === id) || confidentialRecords.find(x => x.id === id);
+      if (!rec) {
+        showToast('⚠️ ไม่พบข้อมูลรายการนี้');
+        return;
+      }
+      openWorkSlipModal(rec);
+    }
+
+    async function openWorkSlipModal(rec) {
+      const modal = document.getElementById('workSlipModal');
+      const loading = document.getElementById('workSlipLoading');
+      const imgEl = document.getElementById('workSlipPreviewImg');
+      const subTitle = document.getElementById('workSlipSubTitle');
+      if (!modal || !loading || !imgEl) return;
+
+      subTitle.textContent = `บัตรสรุปผลงาน • ${rec.id}`;
+      loading.classList.remove('hidden');
+      imgEl.classList.add('hidden');
+      modal.classList.remove('hidden');
+
+      latestWorkSlipFileName = `Slip_${rec.empId || 'EMP'}_${rec.id || Date.now()}.png`;
+      latestWorkSlipDataUrl = await generateWorkSlipCanvas(rec);
+
+      imgEl.src = latestWorkSlipDataUrl;
+      loading.classList.add('hidden');
+      imgEl.classList.remove('hidden');
+    }
+
+    function closeWorkSlipModal() {
+      document.getElementById('workSlipModal')?.classList.add('hidden');
+    }
+
+    function downloadWorkSlipImage() {
+      if (!latestWorkSlipDataUrl) return;
+      const a = document.createElement('a');
+      a.href = latestWorkSlipDataUrl;
+      a.download = latestWorkSlipFileName;
+      a.click();
+      showToast('📥 ดาวน์โหลดบัตรสรุปลงเครื่องเรียบร้อยแล้ว');
+    }
+
+    function loadImageForSlip(src) {
+      return new Promise((resolve) => {
+        if (!src) { resolve(null); return; }
+        const finalSrc = String(src).indexOf('data:image') === 0 ? src : fixDriveImgUrl(src);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        const timer = setTimeout(() => resolve(null), 6000);
+        img.onload = () => { clearTimeout(timer); resolve(img); };
+        img.onerror = () => { clearTimeout(timer); resolve(null); };
+        img.src = finalSrc;
+      });
+    }
+
+    function wrapThaiTextForSlip(ctx, text, maxWidth) {
+      const raw = String(text || '-').trim() || '-';
+      const paragraphs = raw.split(/\r?\n/);
+      const lines = [];
+      const segmenter = (typeof Intl !== 'undefined' && Intl.Segmenter)
+        ? new Intl.Segmenter('th', { granularity: 'word' })
+        : null;
+
+      paragraphs.forEach(para => {
+        if (!para.trim()) { lines.push(''); return; }
+        const tokens = segmenter
+          ? Array.from(segmenter.segment(para), s => s.segment)
+          : Array.from(para);
+        let cur = '';
+        for (let i = 0; i < tokens.length; i++) {
+          const test = cur + tokens[i];
+          if (ctx.measureText(test).width > maxWidth && cur !== '') {
+            lines.push(cur.trimEnd());
+            cur = tokens[i].trimStart();
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur.trimEnd());
+      });
+      return lines.length ? lines : ['-'];
+    }
+
+    function getSlipPhotoGridSpec(count, containerWidth) {
+      const gap = 14;
+      if (count <= 1) return { cols: 1, rows: 1, cellW: containerWidth, cellH: 360, gap };
+      if (count === 2) return { cols: 2, rows: 1, cellW: (containerWidth - gap) / 2, cellH: 255, gap };
+      if (count === 3) return { cols: 3, rows: 1, cellW: (containerWidth - gap * 2) / 3, cellH: 195, gap };
+      if (count === 4) return { cols: 2, rows: 2, cellW: (containerWidth - gap) / 2, cellH: 225, gap };
+      const cols = 3;
+      const rows = Math.ceil(count / cols);
+      return { cols, rows, cellW: (containerWidth - gap * 2) / 3, cellH: 190, gap };
+    }
+
+    function drawSlipPhotoCover(ctx, img, x, y, w, h, labelText) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 14);
+      ctx.clip();
+
+      if (img) {
+        const imgRatio = img.width / img.height;
+        const boxRatio = w / h;
+        let drawW, drawH, offsetX, offsetY;
+        if (imgRatio > boxRatio) {
+          drawH = h;
+          drawW = h * imgRatio;
+          offsetX = x - (drawW - w) / 2;
+          offsetY = y;
+        } else {
+          drawW = w;
+          drawH = w / imgRatio;
+          offsetX = x;
+          offsetY = y - (drawH - h) / 2;
+        }
+        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+      } else {
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 15px Prompt, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('รูปเก็บอยู่ในระบบคลาวด์', x + w / 2, y + h / 2 + 5);
+        ctx.textAlign = 'left';
+      }
+
+      if (labelText) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.beginPath();
+        ctx.roundRect(x + 10, y + 10, 44, 24, 8);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 13px Prompt, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(labelText, x + 32, y + 27);
+        ctx.textAlign = 'left';
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 14);
+      ctx.stroke();
+    }
+
+    async function generateWorkSlipCanvas(rec) {
+      const themes = {
+        'พื้นที่รับผิดชอบประจำเดือน': { c1: '#059669', c2: '#0d9488', light: '#ecfdf5', text: '#065f46' },
+        '5S Daily': { c1: '#0d9488', c2: '#0891b2', light: '#f0fdfa', text: '#115e59' },
+        'ประชุมต่อกะ / รับงาน': { c1: '#0284c7', c2: '#2563eb', light: '#f0f9ff', text: '#075985' },
+        'แจ้งคอยล์เสียหาย': { c1: '#ea580c', c2: '#dc2626', light: '#fff7ed', text: '#9a3412' },
+        'ข้อเสนอแนะ': { c1: '#2563eb', c2: '#4f46e5', light: '#eff6ff', text: '#1e40af' },
+        'ค้นหาจุดเสี่ยง': { c1: '#d97706', c2: '#ea580c', light: '#fffbeb', text: '#92400e' },
+        'แจ้งจุดรั่ว': { c1: '#e11d48', c2: '#db2777', light: '#fff1f2', text: '#9f1239' },
+        'งานพิเศษ': { c1: '#7c3aed', c2: '#9333ea', light: '#faf5ff', text: '#6b21a8' },
+        'ปัญหาพฤติกรรมเพื่อนร่วมงาน': { c1: '#4338ca', c2: '#312e81', light: '#eef2ff', text: '#3730a3' }
+      };
+      const theme = themes[rec.workType] || themes['พื้นที่รับผิดชอบประจำเดือน'];
+
+      const W = 900;
+      const PAD = 48;
+      const CONTENT_W = W - PAD * 2;
+      const isFiveS = rec.workType === 'พื้นที่รับผิดชอบประจำเดือน' || rec.workType === '5S Daily';
+
+      const detailItems = [];
+      if (rec.beforeCondition) detailItems.push({ title: isFiveS ? 'สภาพก่อนทำ' : 'ข้อมูล / รายละเอียด', val: rec.beforeCondition, dot: '#f59e0b' });
+      if (rec.actionMethod) detailItems.push({ title: isFiveS ? 'วิธีทำ' : 'การดำเนินการ', val: rec.actionMethod, dot: '#3b82f6' });
+      if (rec.afterCondition) detailItems.push({ title: isFiveS ? 'สภาพหลังทำ' : 'ผลลัพธ์ / สถานะ', val: rec.afterCondition, dot: '#10b981' });
+
+      const beforeSrcs = (rec.beforePhotos || []).filter(Boolean);
+      const afterSrcs = (rec.afterPhotos || []).filter(Boolean);
+      const [beforeImgs, afterImgs] = await Promise.all([
+        Promise.all(beforeSrcs.map(loadImageForSlip)),
+        Promise.all(afterSrcs.map(loadImageForSlip))
+      ]);
+
+      const photoSections = [];
+      if (beforeSrcs.length > 0 && afterSrcs.length > 0) {
+        photoSections.push({ title: `รูปก่อนทำ (${beforeSrcs.length} รูป)`, color: '#d97706', bg: '#fef3c7', imgs: beforeImgs });
+        photoSections.push({ title: `รูปหลังทำ (${afterSrcs.length} รูป)`, color: '#059669', bg: '#d1fae5', imgs: afterImgs });
+      } else if (beforeSrcs.length > 0) {
+        photoSections.push({
+          title: isFiveS ? `รูปก่อนทำ (${beforeSrcs.length} รูป)` : `รูปภาพประกอบ (${beforeSrcs.length} รูป)`,
+          color: theme.text, bg: theme.light, imgs: beforeImgs
+        });
+      } else if (afterSrcs.length > 0) {
+        photoSections.push({ title: `รูปหลังทำ (${afterSrcs.length} รูป)`, color: '#059669', bg: '#d1fae5', imgs: afterImgs });
+      }
+
+      // วัดความสูงทั้งหมดล่วงหน้า
+      const measureCanvas = document.createElement('canvas');
+      const mCtx = measureCanvas.getContext('2d');
+      mCtx.font = '400 20px Prompt, sans-serif';
+      detailItems.forEach(item => {
+        item.lines = wrapThaiTextForSlip(mCtx, item.val, CONTENT_W - 36);
+      });
+
+      let totalH = 152 + 28 + 44 + 20 + 168 + 26;
+      detailItems.forEach(item => {
+        totalH += 34 + (item.lines.length * 30) + 18;
+      });
+      photoSections.forEach(sec => {
+        sec.spec = getSlipPhotoGridSpec(sec.imgs.length, CONTENT_W);
+        const gridH = sec.spec.rows * sec.spec.cellH + (sec.spec.rows - 1) * sec.spec.gap;
+        totalH += 44 + gridH + 28;
+      });
+      totalH += 108;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = totalH;
+      const ctx = canvas.getContext('2d');
+
+      // พื้นหลังสีขาวสะอาด
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, totalH);
+
+      // แถบหัวบัตรไล่สีตามประเภทงาน
+      const headGrad = ctx.createLinearGradient(0, 0, W, 152);
+      headGrad.addColorStop(0, theme.c1);
+      headGrad.addColorStop(1, theme.c2);
+      ctx.fillStyle = headGrad;
+      ctx.fillRect(0, 0, W, 152);
+
+      // วงกลมลายน้ำเบาๆ มุมขวาบน
+      ctx.fillStyle = 'rgba(255,255,255,0.10)';
+      ctx.beginPath();
+      ctx.arc(W - 60, 30, 110, 0, Math.PI * 2);
+      ctx.fill();
+
+      // ไอคอนติ๊กถูกในหัวบัตร
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.beginPath();
+      ctx.arc(PAD + 28, 76, 28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px Prompt, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✓', PAD + 28, 86);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px Prompt, sans-serif';
+      ctx.fillText('บันทึกผลการปฏิบัติงานสำเร็จ', PAD + 74, 72);
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.font = '500 17px Prompt, sans-serif';
+      ctx.fillText('YARD MANAGEMENT 2027 • หลักฐานอ้างอิงส่วนบุคคล', PAD + 74, 102);
+
+      // ป้าย ID มุมขวาบน
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+      ctx.beginPath();
+      ctx.roundRect(W - PAD - 190, 52, 190, 48, 12);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.font = '500 12px Prompt, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('RECORD ID', W - PAD - 95, 70);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 17px Inter, monospace';
+      ctx.fillText(rec.id || '-', W - PAD - 95, 91);
+      ctx.textAlign = 'left';
+
+      let y = 180;
+
+      // ป้ายหมวดหมู่ประเภทงาน
+      ctx.fillStyle = theme.light;
+      ctx.beginPath();
+      ctx.roundRect(PAD, y, CONTENT_W, 44, 12);
+      ctx.fill();
+      ctx.fillStyle = theme.text;
+      ctx.font = 'bold 20px Prompt, sans-serif';
+      ctx.fillText(`ประเภทงาน:  ${rec.workType || '-'}`, PAD + 18, y + 29);
+      y += 64;
+
+      // กล่องข้อมูลพนักงาน & พื้นที่
+      const empObj = getAllEffectiveEmployees().find(e => e.code === rec.empId);
+      const teamZoneLabel = empObj ? ` (${empObj.team} • ${getZoneThaiLabel(empObj.zone)})` : '';
+      const timeText = (rec.startTime && rec.startTime !== '-')
+        ? `${rec.startTime} - ${rec.endTime || '-'} น.${rec.totalMinutes ? ` (${rec.totalMinutes} นาที)` : ''}`
+        : (rec.totalMinutes ? `${rec.totalMinutes} นาที` : '-');
+      const areaText = `${rec.mainArea || '-'}${rec.subArea ? ` • ${rec.subArea}` : ''}`;
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(PAD, y, CONTENT_W, 168, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      const infoRows = [
+        { label: 'ผู้ปฏิบัติงาน', val: `${rec.empId || ''} - ${rec.empName || '-'}${teamZoneLabel}` },
+        { label: 'วันที่ / เวลา', val: `${rec.date || '-'}   |   เวลา: ${timeText}` },
+        { label: 'พื้นที่ / จุดงาน', val: areaText }
+      ];
+      infoRows.forEach((row, idx) => {
+        const ry = y + 40 + idx * 48;
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 18px Prompt, sans-serif';
+        ctx.fillText(row.label, PAD + 22, ry);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 19px Prompt, sans-serif';
+        const clipped = row.val.length > 52 ? row.val.slice(0, 51) + '…' : row.val;
+        ctx.fillText(clipped, PAD + 168, ry);
+        if (idx < infoRows.length - 1) {
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(PAD + 20, ry + 16);
+          ctx.lineTo(W - PAD - 20, ry + 16);
+          ctx.stroke();
+        }
+      });
+      y += 194;
+
+      // รายละเอียดการปฏิบัติงาน (ก่อนทำ / วิธีทำ / หลังทำ)
+      detailItems.forEach(item => {
+        ctx.fillStyle = item.dot;
+        ctx.beginPath();
+        ctx.arc(PAD + 8, y + 12, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 19px Prompt, sans-serif';
+        ctx.fillText(item.title, PAD + 24, y + 19);
+        y += 34;
+
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '400 20px Prompt, sans-serif';
+        item.lines.forEach(line => {
+          ctx.fillText(line, PAD + 24, y + 18);
+          y += 30;
+        });
+        y += 18;
+      });
+
+      // จัดเรียงรูปภาพอัตโนมัติตามจำนวน
+      photoSections.forEach(sec => {
+        ctx.fillStyle = sec.bg;
+        ctx.beginPath();
+        ctx.roundRect(PAD, y, 250, 32, 10);
+        ctx.fill();
+        ctx.fillStyle = sec.color;
+        ctx.font = 'bold 16px Prompt, sans-serif';
+        ctx.fillText(`📷  ${sec.title}`, PAD + 14, y + 22);
+        y += 44;
+
+        const spec = sec.spec;
+        const count = sec.imgs.length;
+        sec.imgs.forEach((img, idx) => {
+          const rowIdx = Math.floor(idx / spec.cols);
+          const colIdx = idx % spec.cols;
+          const itemsInRow = (rowIdx === spec.rows - 1 && count % spec.cols !== 0)
+            ? (count % spec.cols)
+            : spec.cols;
+          const rowW = itemsInRow * spec.cellW + (itemsInRow - 1) * spec.gap;
+          const startX = PAD + (CONTENT_W - rowW) / 2;
+          const px = startX + colIdx * (spec.cellW + spec.gap);
+          const py = y + rowIdx * (spec.cellH + spec.gap);
+          drawSlipPhotoCover(ctx, img, px, py, spec.cellW, spec.cellH, `#${idx + 1}`);
+        });
+
+        y += spec.rows * spec.cellH + (spec.rows - 1) * spec.gap + 28;
+      });
+
+      // เส้นประท้ายบัตร + ตราประทับ
+      ctx.save();
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(PAD, y + 6);
+      ctx.lineTo(W - PAD, y + 6);
+      ctx.stroke();
+      ctx.restore();
+
+      const now = new Date();
+      const stampTime = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear() + 543} เวลา ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 16px Prompt, sans-serif';
+      ctx.fillText('บันทึกเป็นหลักฐานอ้างอิงส่วนบุคคล (Yard Management 2027)', PAD, y + 44);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '400 15px Prompt, sans-serif';
+      ctx.fillText(`ออกบัตรเมื่อ: ${stampTime}`, PAD, y + 70);
+
+      // ป้าย VERIFIED มุมขวาล่าง
+      const statusLabel = rec.approvalStatus === 'approved' ? '✓ APPROVED' : '✓ RECORDED';
+      ctx.fillStyle = rec.approvalStatus === 'approved' ? '#dcfce7' : '#e0f2fe';
+      ctx.strokeStyle = rec.approvalStatus === 'approved' ? '#16a34a' : '#0284c7';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(W - PAD - 160, y + 26, 160, 44, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = rec.approvalStatus === 'approved' ? '#15803d' : '#0369a1';
+      ctx.font = 'bold 17px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(statusLabel, W - PAD - 80, y + 54);
+      ctx.textAlign = 'left';
+
+      try {
+        return canvas.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
+    }
     // ==================== LIGHTBOX, TOAST & ESCAPE HELPERS ====================
     function openImageLightbox(src, caption) {
       document.getElementById('lightboxImg').src = src;
