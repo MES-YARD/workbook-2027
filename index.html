@@ -1275,10 +1275,14 @@
               <input type="file" accept=".csv" class="hidden" onchange="importCSV(event)">
             </label>
             <button type="button" onclick="openExportCsvModal()"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              <span>ส่งออก CSV (แยกประเภทงาน)</span>
-            </button>
+           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition">
+           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+           <span>ส่งออก CSV (แยกประเภทงาน)</span>
+         </button>
+         <button type="button" onclick="toggleHistoryAdminUnlock()" id="btnHistoryAdminUnlock"
+           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold shadow-xs transition">
+           <span>🔓 ปลดล็อกลบ/อนุมัติ (ใส่รหัสครั้งเดียว)</span>
+         </button>
           </div>
         </div>
 
@@ -2158,14 +2162,22 @@
       }
     });
 
-    function startAutoSyncLoop() {
-      if (autoSyncTimer) clearInterval(autoSyncTimer);
-      autoSyncTimer = setInterval(() => {
-        if (document.visibilityState === 'visible' && getActiveGasUrl()) {
-          syncFromGoogleSheet(true);
-        }
-      }, 5000);
-    }
+    let isHistoryAdminUnlocked = false;
+ let syncCooldownUntil = 0;
+
+ function startAutoSyncLoop() {
+   if (autoSyncTimer) clearInterval(autoSyncTimer);
+   autoSyncTimer = setInterval(() => {
+     const anyModalOpen = ['detailModal', 'deleteModal', 'exportCsvModal', 'workSlipModal', 'assignModal', 'notifySettingsModal', 'sheetModal', 'summaryCardModal', 'coilPreviewModal']
+       .some(id => {
+         const el = document.getElementById(id);
+         return el && !el.classList.contains('hidden');
+       });
+     if (document.visibilityState === 'visible' && getActiveGasUrl() && !anyModalOpen) {
+       syncFromGoogleSheet(true);
+     }
+   }, 60000);
+ }
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && getActiveGasUrl()) {
@@ -4179,227 +4191,312 @@
       }).join('');
     }
 
-    function openDetailModal(id) {
-      const r = records.find(x => x.id === id) || confidentialRecords.find(x => x.id === id);
-      if (!r) return;
-      document.getElementById('detailModalTitle').textContent = `${r.id} • ${r.workType}`;
-      const photos = [...(r.beforePhotos || []), ...(r.afterPhotos || [])];
-      document.getElementById('detailModalBody').innerHTML = `
-        <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
-          <div><span class="text-slate-500">ผู้บันทึก:</span> <strong class="block text-slate-900 mt-0.5">${escapeHtml(r.empId)} - ${escapeHtml(r.empName)}</strong></div>
-          <div><span class="text-slate-500">วันที่ / เวลา:</span> <strong class="block text-slate-900 mt-0.5">${escapeHtml(r.date)} (${escapeHtml(r.startTime)} - ${escapeHtml(r.endTime)})</strong></div>
-          <div><span class="text-slate-500">พื้นที่ / หมวด:</span> <strong class="block text-slate-900 mt-0.5">${escapeHtml(r.mainArea || '-')}</strong></div>
-          <div><span class="text-slate-500">จุด / รายละเอียดย่อย:</span> <strong class="block text-slate-900 mt-0.5">${escapeHtml(r.subArea || '-')}</strong></div>
-        </div>
-        <div class="space-y-2 text-xs sm:text-sm">
-          <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200"><strong>ก่อนทำ / ข้อมูล:</strong> ${escapeHtml(r.beforeCondition || '-')}</div>
-          <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-200"><strong>วิธีทำ / รายละเอียด:</strong> ${escapeHtml(r.actionMethod || '-')}</div>
-          <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200"><strong>หลังทำ / ผลลัพธ์:</strong> ${escapeHtml(r.afterCondition || '-')}</div>
-        </div>
-        ${photos.length > 0 ? `
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">
-            ${photos.map((src, idx) => `<img src="${src}" onclick="openImageLightbox('${src}', '${escapeHtml(r.id)} รูปที่ ${idx + 1}')" class="w-full h-32 object-cover rounded-xl border border-slate-200 cursor-pointer">`).join('')}
-          </div>
-        ` : ''}
-      `;
-      document.getElementById('detailModal').classList.remove('hidden');
-    }
+    function updateHistoryAdminUnlockUI() {
+   const btn = document.getElementById('btnHistoryAdminUnlock');
+   if (!btn) return;
+   if (isHistoryAdminUnlocked) {
+     btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold shadow-xs transition';
+     btn.innerHTML = '<span>✅ ปลดล็อกลบ/อนุมัติแล้ว (คลิกเพื่อล็อก)</span>';
+   } else {
+     btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold shadow-xs transition';
+     btn.innerHTML = '<span>🔓 ปลดล็อกลบ/อนุมัติ (ใส่รหัสครั้งเดียว)</span>';
+   }
+ }
 
-    function closeDetailModal() {
-      document.getElementById('detailModal').classList.add('hidden');
-    }
+ function toggleHistoryAdminUnlock() {
+   if (isHistoryAdminUnlocked) {
+     isHistoryAdminUnlocked = false;
+     updateHistoryAdminUnlockUI();
+     showToast('🔒 ล็อกโหมดลบ/อนุมัติกลับเป็นปกติแล้ว');
+     return;
+   }
+   pendingDeleteId = 'UNLOCK_ADMIN';
+   pendingDeleteType = 'unlock_admin';
+   document.getElementById('deleteModalIcon').textContent = '🔓';
+   document.getElementById('deleteModalTitle').textContent = 'ปลดล็อกโหมดลบ/อนุมัติ (ใส่รหัสครั้งเดียว)';
+   document.getElementById('deleteModalSub').textContent = 'เมื่อปลดล็อกแล้ว สามารถกดลบหรืออนุมัติรายการได้ต่อเนื่องโดยไม่ต้องใส่รหัสซ้ำ';
+   const confirmBtn = document.getElementById('deleteModalConfirmBtn');
+   confirmBtn.className = 'px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold';
+   confirmBtn.textContent = 'ปลดล็อก';
+   document.getElementById('adminPinInput').value = '';
+   document.getElementById('adminPinError').classList.add('hidden');
+   document.getElementById('deleteModal').classList.remove('hidden');
+   setTimeout(() => document.getElementById('adminPinInput')?.focus(), 50);
+ }
 
-    function editRecord(id) {
-      const r = records.find(x => x.id === id);
-      if (!r) return;
-      editingId = id;
-      switchTab('form');
-      document.getElementById('editBanner').classList.remove('hidden');
-      document.getElementById('editingIdLabel').textContent = id;
-      document.getElementById('previewRecordId').textContent = id;
+ function openDetailModal(id) {
+   const r = records.find(x => String(x.id) === String(id)) || confidentialRecords.find(x => String(x.id) === String(id));
+   if (!r) {
+     showToast('⚠️ ไม่พบข้อมูลรายการนี้');
+     return;
+   }
+   document.getElementById('detailModalTitle').textContent = `${r.id} • ${r.workType}`;
+   const beforeArr = Array.isArray(r.beforePhotos) ? r.beforePhotos : [];
+   const afterArr = Array.isArray(r.afterPhotos) ? r.afterPhotos : [];
+   const photos = [...beforeArr, ...afterArr].filter(Boolean);
 
-      document.getElementById('empId').value = r.empId;
-      document.getElementById('empName').value = r.empName;
-      document.getElementById('empSelect').value = r.empId;
-      document.getElementById('startTime').value = r.startTime && r.startTime !== '-' ? r.startTime : '';
-      document.getElementById('endTime').value = r.endTime && r.endTime !== '-' ? r.endTime : '';
-      document.getElementById('totalMinutes').value = r.totalMinutes || 0;
+   document.getElementById('detailModalBody').innerHTML = `
+     <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+       <div><span class="text-slate-500">ผู้บันทึก:</span> <strong class="block text-slate-900 mt-0.5">${escapeHtml(r.empId)} - ${escapeHtml(r.empName)}</strong></div>
+       <div><span class="text-slate-500">วันที่ / เวลา:</span> <strong class="block text-slate-900 mt-0.5">${escapeHtml(r.date)} (${escapeHtml(r.startTime || '-')} - ${escapeHtml(r.endTime || '-')})</strong></div>
+       <div><span class="text-slate-500">พื้นที่ / หมวด:</span> <strong class="block text-slate-900 mt-0.5">${escapeHtml(r.mainArea || '-')}</strong></div>
+       <div><span class="text-slate-500">จุด / รายละเอียดย่อย:</span> <strong class="block text-slate-900 mt-0.5">${escapeHtml(r.subArea || '-')}</strong></div>
+     </div>
+     <div class="space-y-2 text-xs sm:text-sm">
+       <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200"><strong>ก่อนทำ / ข้อมูล:</strong> ${escapeHtml(r.beforeCondition || '-')}</div>
+       <div class="p-3 rounded-xl bg-blue-50/60 border border-blue-200"><strong>วิธีทำ / รายละเอียด:</strong> ${escapeHtml(r.actionMethod || '-')}</div>
+       <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200"><strong>หลังทำ / ผลลัพธ์:</strong> ${escapeHtml(r.afterCondition || '-')}</div>
+     </div>
+     ${photos.length > 0 ? `
+       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">
+         ${photos.map((src, idx) => `<img src="${fixDriveImgUrl(src)}" onclick="openImageLightbox('${fixDriveImgUrl(src)}', '${escapeHtml(r.id)} รูปที่ ${idx + 1}')" class="w-full h-32 object-cover rounded-xl border border-slate-200 cursor-pointer">`).join('')}
+       </div>
+     ` : ''}
+   `;
+   document.getElementById('detailModal').classList.remove('hidden');
+ }
 
-      selectWorkType(r.workType);
+ function closeDetailModal() {
+   document.getElementById('detailModal').classList.add('hidden');
+ }
 
-      // โหลดรูปภาพเดิมกลับเข้าสล็อต
-      currentPhotos = {};
-      if (r.workType === 'พื้นที่รับผิดชอบประจำเดือน' || r.workType === '5S Daily') {
-        (r.beforePhotos || []).forEach((src, i) => { if (i < 6) currentPhotos[`before_${i + 1}`] = src; });
-        (r.afterPhotos || []).forEach((src, i) => { if (i < 6) currentPhotos[`after_${i + 1}`] = src; });
-      } else {
-        (r.beforePhotos || []).forEach((src, i) => { if (i < 4) currentPhotos[`improve_${i + 1}`] = src; });
-      }
-      initPhotoSlots();
+ function editRecord(id) {
+   const r = records.find(x => String(x.id) === String(id));
+   if (!r) {
+     showToast('⚠️ ไม่พบข้อมูลรายการที่ต้องการแก้ไข');
+     return;
+   }
+   editingId = r.id;
+   switchTab('form');
+   document.getElementById('editBanner').classList.remove('hidden');
+   document.getElementById('editingIdLabel').textContent = r.id;
+   document.getElementById('previewRecordId').textContent = r.id;
 
-      if (r.workType === 'พื้นที่รับผิดชอบประจำเดือน') {
-        selectMainArea(r.mainArea);
-        document.getElementById('subArea').value = r.subArea;
-        highlightSelectedSubNumber();
-        renderSelectedAreaGuide();
-        document.getElementById('beforeCondition').value = r.beforeCondition || '';
-        document.getElementById('actionMethod').value = r.actionMethod || '';
-        document.getElementById('afterCondition').value = r.afterCondition || '';
-      } else if (r.workType === '5S Daily') {
-        selectDailyArea(r.mainArea || 'Entry Scrap');
-        selectDailyDay(r.subArea || 'วันจันทร์');
-        document.getElementById('dailyNoteInput').value = r.actionMethod || '';
-      } else if (r.workType === 'ข้อเสนอแนะ' || r.workType === 'ค้นหาจุดเสี่ยง') {
-        selectSuggestionCategory(r.mainArea || '');
-        document.getElementById('suggestionSpot').value = r.subArea || '';
-        if (r.workType === 'ข้อเสนอแนะ') {
-          document.getElementById('suggestionProblem').value = r.beforeCondition || '';
-          document.getElementById('suggestionIdea').value = r.actionMethod === '-' ? '' : (r.actionMethod || '');
-        }
-      } else if (r.workType === 'แจ้งจุดรั่ว') {
-        leakPoints = [{
-          id: 'LP_' + Date.now(),
-          location: r.mainArea || '',
-          severity: r.subArea || 'ปานกลาง (หยดต่อเนื่อง)',
-          impact: String(r.beforeCondition || '').replace(/^ผลกระทบ:\s*/, ''),
-          action: String(r.actionMethod || '').replace(/^การจัดการ:\s*/, ''),
-          photo1: (r.beforePhotos && r.beforePhotos[0]) || '',
-          photo2: (r.beforePhotos && r.beforePhotos[1]) || ''
-        }];
-        renderLeakPoints();
-      } else if (r.workType === 'แจ้งคอยล์เสียหาย') {
-        selectCoilType(r.mainArea || 'คอยล์เมททีเรียล (Material Coil)');
-        const subMatch = String(r.subArea || '').match(/Coil:\s*(.*?)\s*\|\s*จุดวาง:\s*(.*)/);
-        if (subMatch) {
-          document.getElementById('coilNoInput').value = subMatch[1] || '';
-          document.getElementById('coilPositionInput').value = subMatch[2] || '';
-        }
-        const befMatch = String(r.beforeCondition || '').match(/ตำแหน่ง:\s*(.*?)\s*\|\s*สาเหตุ:\s*(.*)/);
-        if (befMatch) {
-          document.getElementById('coilDamagePartInput').value = befMatch[1] || '';
-          document.getElementById('coilDamageCauseInput').value = befMatch[2] || '';
-        }
-        const actMatch = String(r.actionMethod || '').match(/ลักษณะเสียหาย:\s*(.*?)\s*\|\s*ระดับ:\s*(.*)/);
-        if (actMatch) {
-          document.getElementById('coilDamageDetailInput').value = actMatch[1] || '';
-          if (actMatch[2]) selectCoilSeverity(actMatch[2].trim());
-        }
-        const aftMatch = String(r.afterCondition || '').match(/Status:\s*(.*?)\s*\|\s*ทะเบียนรถ:\s*(.*)/);
-        if (aftMatch) {
-          if (aftMatch[1]) selectCoilStatus(aftMatch[1].trim());
-          document.getElementById('coilTruckInput').value = aftMatch[2] || '-';
-        }
-      }
+   document.getElementById('empId').value = r.empId || '';
+   document.getElementById('empName').value = r.empName || '';
+   document.getElementById('empSelect').value = r.empId || '';
+   document.getElementById('startTime').value = r.startTime && r.startTime !== '-' ? r.startTime : '';
+   document.getElementById('endTime').value = r.endTime && r.endTime !== '-' ? r.endTime : '';
+   document.getElementById('totalMinutes').value = r.totalMinutes || 0;
 
-      updateSubmitButtonLabel();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+   selectWorkType(r.workType);
 
-    function cancelEdit() {
-      editingId = null;
-      document.getElementById('editBanner').classList.add('hidden');
-      resetFormKeepEmployee();
-    }
+   // โหลดรูปภาพเดิมกลับเข้าสล็อต
+   currentPhotos = {};
+   const beforeArr = Array.isArray(r.beforePhotos) ? r.beforePhotos : [];
+   const afterArr = Array.isArray(r.afterPhotos) ? r.afterPhotos : [];
+   if (r.workType === 'พื้นที่รับผิดชอบประจำเดือน' || r.workType === '5S Daily') {
+     beforeArr.forEach((src, i) => { if (i < 6) currentPhotos[`before_${i + 1}`] = src; });
+     afterArr.forEach((src, i) => { if (i < 6) currentPhotos[`after_${i + 1}`] = src; });
+   } else {
+     beforeArr.forEach((src, i) => { if (i < 4) currentPhotos[`improve_${i + 1}`] = src; });
+   }
+   initPhotoSlots();
 
-    function promptApproveRecord(id) {
-      pendingDeleteId = id;
-      pendingDeleteType = 'approve';
-      document.getElementById('deleteModalIcon').textContent = '✅';
-      document.getElementById('deleteModalTitle').textContent = 'อนุมัติรายการปฏิบัติงาน';
-      document.getElementById('deleteModalSub').innerHTML = `รายการ ID: <span class="font-mono font-bold text-slate-800">${escapeHtml(id)}</span>`;
-      document.getElementById('deleteModalConfirmBtn').className = 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold';
-      document.getElementById('adminPinInput').value = '';
-      document.getElementById('adminPinError').classList.add('hidden');
-      document.getElementById('deleteModal').classList.remove('hidden');
-    }
+   if (r.workType === 'พื้นที่รับผิดชอบประจำเดือน') {
+     selectMainArea(r.mainArea || '');
+     document.getElementById('subArea').value = r.subArea || '';
+     highlightSelectedSubNumber();
+     renderSelectedAreaGuide();
+     document.getElementById('beforeCondition').value = r.beforeCondition || '';
+     document.getElementById('actionMethod').value = r.actionMethod || '';
+     document.getElementById('afterCondition').value = r.afterCondition || '';
+   } else if (r.workType === '5S Daily') {
+     selectDailyArea(r.mainArea || 'Entry Scrap');
+     selectDailyDay(r.subArea || 'วันจันทร์');
+     document.getElementById('dailyNoteInput').value = r.actionMethod || '';
+   } else if (r.workType === 'ประชุมต่อกะ / รับงาน') {
+     const areaVal = String(r.mainArea || '').includes('Product') ? 'Product' : 'Material';
+     selectMeetingArea(areaVal);
+     document.getElementById('meetingTopicInput').value = String(r.beforeCondition || '').replace(/^หัวข้อประชุม:\s*/, '');
+     renderMeetingSelectedMembers();
+   } else if (r.workType === 'ข้อเสนอแนะ' || r.workType === 'ค้นหาจุดเสี่ยง') {
+     selectSuggestionCategory(r.mainArea || '');
+     document.getElementById('suggestionSpot').value = r.subArea || '';
+     if (r.workType === 'ข้อเสนอแนะ') {
+       document.getElementById('suggestionProblem').value = r.beforeCondition || '';
+       document.getElementById('suggestionIdea').value = r.actionMethod === '-' ? '' : (r.actionMethod || '');
+     }
+   } else if (r.workType === 'แจ้งจุดรั่ว') {
+     leakPoints = [{
+       id: 'LP_' + Date.now(),
+       location: r.mainArea || '',
+       severity: r.subArea || 'ปานกลาง (หยดต่อเนื่อง)',
+       impact: String(r.beforeCondition || '').replace(/^ผลกระทบ:\s*/, ''),
+       action: String(r.actionMethod || '').replace(/^การจัดการ:\s*/, ''),
+       photo1: beforeArr[0] || '',
+       photo2: beforeArr[1] || ''
+     }];
+     renderLeakPoints();
+   } else if (r.workType === 'แจ้งคอยล์เสียหาย') {
+     selectCoilType(r.mainArea || 'คอยล์เมททีเรียล (Material Coil)');
+     const subMatch = String(r.subArea || '').match(/Coil:\s*(.*?)\s*\|\s*จุดวาง:\s*(.*)/);
+     if (subMatch) {
+       document.getElementById('coilNoInput').value = subMatch[1] || '';
+       document.getElementById('coilPositionInput').value = subMatch[2] || '';
+     }
+     const befMatch = String(r.beforeCondition || '').match(/ตำแหน่ง:\s*(.*?)\s*\|\s*สาเหตุ:\s*(.*)/);
+     if (befMatch) {
+       document.getElementById('coilDamagePartInput').value = befMatch[1] || '';
+       document.getElementById('coilDamageCauseInput').value = befMatch[2] || '';
+     }
+     const actMatch = String(r.actionMethod || '').match(/ลักษณะเสียหาย:\s*(.*?)\s*\|\s*ระดับ:\s*(.*)/);
+     if (actMatch) {
+       document.getElementById('coilDamageDetailInput').value = actMatch[1] || '';
+       if (actMatch[2]) selectCoilSeverity(actMatch[2].trim());
+     }
+     const aftMatch = String(r.afterCondition || '').match(/Status:\s*(.*?)\s*\|\s*ทะเบียนรถ:\s*(.*)/);
+     if (aftMatch) {
+       if (aftMatch[1]) selectCoilStatus(aftMatch[1].trim());
+       document.getElementById('coilTruckInput').value = aftMatch[2] || '-';
+     }
+   }
 
-    function promptDeleteRecord(id) {
-      pendingDeleteId = id;
-      pendingDeleteType = 'record';
-      document.getElementById('deleteModalIcon').textContent = '🗑️';
-      document.getElementById('deleteModalTitle').textContent = 'ยืนยันการลบรายการ';
-      document.getElementById('deleteModalSub').innerHTML = `รายการ ID: <span class="font-mono font-bold text-slate-800">${escapeHtml(id)}</span>`;
-      document.getElementById('deleteModalConfirmBtn').className = 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold';
-      document.getElementById('adminPinInput').value = '';
-      document.getElementById('adminPinError').classList.add('hidden');
-      document.getElementById('deleteModal').classList.remove('hidden');
-    }
+   updateSubmitButtonLabel();
+   window.scrollTo({ top: 0, behavior: 'smooth' });
+   showToast(`✎ เปิดรายการ ${r.id} เพื่อแก้ไขแล้ว`);
+ }
 
-    function closeDeleteModal() {
-      document.getElementById('deleteModal').classList.add('hidden');
-      pendingDeleteId = null;
-    }
+ function cancelEdit() {
+   editingId = null;
+   document.getElementById('editBanner').classList.add('hidden');
+   resetFormKeepEmployee();
+ }
 
-    async function confirmDelete() {
-      const pin = document.getElementById('adminPinInput').value.trim();
-      if (pin !== getSupervisorPin()) {
-        document.getElementById('adminPinError').classList.remove('hidden');
-        return;
-      }
+ async function executeApproveRecord(id) {
+   const target = records.find(r => String(r.id) === String(id));
+   if (!target) return;
+   syncCooldownUntil = Date.now() + 8000;
+   target.approvalStatus = 'approved';
+   target.approvedDate = getCurrentThaiDateString();
+   saveRecordsToStorage();
+   renderHistory();
+   renderDashboard();
 
-      if (pendingDeleteType === 'unlock_confidential') {
-        isConfidentialUnlocked = true;
-        document.getElementById('btnConfidentialToggle').innerHTML = '<span>🔒 ซ่อนเรื่องร้องเรียนลับ</span>';
-        document.getElementById('optConfidentialBehavior')?.classList.remove('hidden');
-        closeDeleteModal();
-        updateHistoryBadge();
-        renderHistory();
-        showToast('🔓 ปลดล็อกดูเรื่องร้องเรียนลับเรียบร้อยแล้ว');
-        return;
-      }
+   const isLineTarget = ['5S Daily', 'พื้นที่รับผิดชอบประจำเดือน', 'งานพิเศษ'].includes(target.workType);
+   const url = getActiveGasUrl();
+   if (url) {
+     try {
+       await fetch(url, {
+         method: 'POST',
+         mode: 'no-cors',
+         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+         body: JSON.stringify({ action: 'approveRecord', id: target.id, record: target })
+       });
+     } catch (e) {}
+   }
+   showToast(isLineTarget
+     ? `✅ อนุมัติรายการ ${target.id} และส่งแจ้งเตือนเข้ากลุ่ม LINE เรียบร้อยแล้ว!`
+     : `✅ อนุมัติรายการ ${target.id} เรียบร้อยแล้ว`
+   );
+ }
 
-      const url = getActiveGasUrl();
+ async function executeDeleteRecord(id) {
+   syncCooldownUntil = Date.now() + 8000;
+   records = records.filter(r => String(r.id) !== String(id));
+   confidentialRecords = confidentialRecords.filter(r => String(r.id) !== String(id));
+   saveRecordsToStorage();
+   renderHistory();
+   renderDashboard();
 
-      if (pendingDeleteType === 'approve' && pendingDeleteId) {
-        const target = records.find(r => r.id === pendingDeleteId);
-        if (target) {
-          target.approvalStatus = 'approved';
-          target.approvedDate = getCurrentThaiDateString();
-          saveRecordsToStorage();
-          renderHistory();
-          renderDashboard();
+   const url = getActiveGasUrl();
+   if (url) {
+     try {
+       await fetch(url, {
+         method: 'POST',
+         mode: 'no-cors',
+         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+         body: JSON.stringify({ action: 'deleteRecord', id: id })
+       });
+     } catch (e) {}
+   }
+   showToast(`🗑️ ลบรายการ ${id} เรียบร้อยแล้ว`);
+ }
 
-          const isLineTarget = ['5S Daily', 'พื้นที่รับผิดชอบประจำเดือน', 'งานพิเศษ'].includes(target.workType);
-          if (url) {
-            try {
-              await fetch(url, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ action: 'approveRecord', id: target.id, record: target })
-              });
-            } catch (e) {}
-          }
-          showToast(isLineTarget
-            ? `✅ อนุมัติรายการ ${target.id} และส่งแจ้งเตือนเข้ากลุ่ม LINE เรียบร้อยแล้ว!`
-            : `✅ อนุมัติรายการ ${target.id} เรียบร้อยแล้ว`
-          );
-        }
-        closeDeleteModal();
-        return;
-      }
+ function promptApproveRecord(id) {
+   if (isHistoryAdminUnlocked) {
+     executeApproveRecord(id);
+     return;
+   }
+   pendingDeleteId = id;
+   pendingDeleteType = 'approve';
+   document.getElementById('deleteModalIcon').textContent = '✅';
+   document.getElementById('deleteModalTitle').textContent = 'อนุมัติรายการปฏิบัติงาน';
+   document.getElementById('deleteModalSub').innerHTML = `รายการ ID: <span class="font-mono font-bold text-slate-800">${escapeHtml(id)}</span>`;
+   const confirmBtn = document.getElementById('deleteModalConfirmBtn');
+   confirmBtn.className = 'px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold';
+   confirmBtn.textContent = 'ยืนยันอนุมัติ';
+   document.getElementById('adminPinInput').value = '';
+   document.getElementById('adminPinError').classList.add('hidden');
+   document.getElementById('deleteModal').classList.remove('hidden');
+   setTimeout(() => document.getElementById('adminPinInput')?.focus(), 50);
+ }
 
-      if (pendingDeleteType === 'record' && pendingDeleteId) {
-        const delId = pendingDeleteId;
-        records = records.filter(r => r.id !== delId);
-        confidentialRecords = confidentialRecords.filter(r => r.id !== delId);
-        saveRecordsToStorage();
-        renderHistory();
-        renderDashboard();
-        if (url) {
-          try {
-            await fetch(url, {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'deleteRecord', id: delId })
-            });
-          } catch (e) {}
-        }
-        showToast(`🗑️ ลบรายการ ${delId} เรียบร้อยแล้ว`);
-        closeDeleteModal();
-      }
-    }
+ function promptDeleteRecord(id) {
+   if (isHistoryAdminUnlocked) {
+     if (confirm(`ยืนยันการลบรายการ ${id} ใช่หรือไม่?`)) {
+       executeDeleteRecord(id);
+     }
+     return;
+   }
+   pendingDeleteId = id;
+   pendingDeleteType = 'record';
+   document.getElementById('deleteModalIcon').textContent = '🗑️';
+   document.getElementById('deleteModalTitle').textContent = 'ยืนยันการลบรายการ';
+   document.getElementById('deleteModalSub').innerHTML = `รายการ ID: <span class="font-mono font-bold text-slate-800">${escapeHtml(id)}</span>`;
+   const confirmBtn = document.getElementById('deleteModalConfirmBtn');
+   confirmBtn.className = 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold';
+   confirmBtn.textContent = 'ยืนยันลบ';
+   document.getElementById('adminPinInput').value = '';
+   document.getElementById('adminPinError').classList.add('hidden');
+   document.getElementById('deleteModal').classList.remove('hidden');
+   setTimeout(() => document.getElementById('adminPinInput')?.focus(), 50);
+ }
+
+ function closeDeleteModal() {
+   document.getElementById('deleteModal').classList.add('hidden');
+   pendingDeleteId = null;
+ }
+
+ async function confirmDelete() {
+   const pin = document.getElementById('adminPinInput').value.trim();
+   if (pin !== getSupervisorPin()) {
+     document.getElementById('adminPinError').classList.remove('hidden');
+     return;
+   }
+
+   const actionType = pendingDeleteType;
+   const targetId = pendingDeleteId;
+   closeDeleteModal();
+
+   // ใส่รหัสผ่านถูกต้อง 1 ครั้ง ให้ปลดล็อกโหมดลบ/อนุมัติต่อเนื่องให้อัตโนมัติ
+   isHistoryAdminUnlocked = true;
+   updateHistoryAdminUnlockUI();
+
+   if (actionType === 'unlock_admin') {
+     showToast('🔓 ปลดล็อกแล้ว สามารถกดลบหรืออนุมัติรายการได้ต่อเนื่องโดยไม่ต้องใส่รหัสซ้ำ');
+     return;
+   }
+
+   if (actionType === 'unlock_confidential') {
+     isConfidentialUnlocked = true;
+     document.getElementById('btnConfidentialToggle').innerHTML = '<span>🔒 ซ่อนเรื่องร้องเรียนลับ</span>';
+     document.getElementById('optConfidentialBehavior')?.classList.remove('hidden');
+     updateHistoryBadge();
+     renderHistory();
+     showToast('🔓 ปลดล็อกดูเรื่องร้องเรียนลับและโหมดหัวหน้างานเรียบร้อยแล้ว');
+     return;
+   }
+
+   if (actionType === 'approve' && targetId) {
+     await executeApproveRecord(targetId);
+     return;
+   }
+
+   if (actionType === 'record' && targetId) {
+     await executeDeleteRecord(targetId);
+   }
+ }
 
     // ==================== DASHBOARD & ONE-PAGE SUMMARY CARD ====================
     function renderDashboard() {
@@ -5143,16 +5240,21 @@
     }
 
     let isSyncing = false;
-    async function syncFromGoogleSheet(silent = false) {
-      if (isSyncing) return;
-      const url = getActiveGasUrl();
-      if (!url) {
-        if (!silent) showToast('⚠️ ยังไม่ได้ระบุ Google Apps Script URL');
-        return;
-      }
-      isSyncing = true;
-      const txt = document.getElementById('sheetStatusText');
-      if (txt && !silent) txt.textContent = 'กำลังซิงก์...';
+ async function syncFromGoogleSheet(silent = false) {
+   if (silent && Date.now() < syncCooldownUntil) return;
+   if (isSyncing) {
+     if (!silent) showToast('⏳ กำลังซิงก์ข้อมูลจาก Google Sheet อยู่ กรุณารอสักครู่...');
+     return;
+   }
+   const url = getActiveGasUrl();
+   if (!url) {
+     if (!silent) showToast('⚠️ ยังไม่ได้ระบุ Google Apps Script URL');
+     return;
+   }
+   isSyncing = true;
+   const txt = document.getElementById('sheetStatusText');
+   if (txt && !silent) txt.textContent = 'กำลังซิงก์...';
+   if (!silent) showToast('⏳ กำลังดึงข้อมูลล่าสุดจาก Google Sheet...');
 
       try {
         const res = await fetch(`${url}?action=getAll&t=${Date.now()}`, {
