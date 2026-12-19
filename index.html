@@ -3784,64 +3784,68 @@
           afterCondition: document.getElementById('afterCondition').value.trim(),
           beforePhotos, afterPhotos, approvalStatus: 'pending'
         });
-      } else if (workType === '5S Daily') {
-     const dailyArea = document.getElementById('dailyAreaInput').value;
-     const dailyDay = document.getElementById('dailyDayInput').value;
-     const participants = getAllDailyParticipants();
-     if (participants.length === 0) {
-       showToast('⚠️ กรุณาระบุผู้ทำกิจกรรม 5S Daily อย่างน้อย 1 คน');
-       return;
-     }
-     const beforePhotos = [1, 2, 3, 4, 5, 6].map(i => currentPhotos[`before_${i}`]).filter(Boolean);
-     const afterPhotos = [1, 2, 3, 4, 5, 6].map(i => currentPhotos[`after_${i}`]).filter(Boolean);
-     const note = document.getElementById('dailyNoteInput').value.trim();
-     const teamNames = participants.map(p => `${p.code} ${p.name}`).join(', ');
-     const participantList = participants.map(p => ({ code: p.code, name: p.name }));
+     } else if (workType === '5S Daily') {
+        const dailyArea = document.getElementById('dailyAreaInput').value;
+        const dailyDay = document.getElementById('dailyDayInput').value;
+        const participants = getAllDailyParticipants();
+        if (participants.length === 0) {
+          showToast('⚠️ กรุณาระบุผู้ทำกิจกรรม 5S Daily อย่างน้อย 1 คน');
+          return;
+        }
+        const beforePhotos = [1, 2, 3, 4, 5, 6].map(i => currentPhotos[`before_${i}`]).filter(Boolean);
+        const afterPhotos = [1, 2, 3, 4, 5, 6].map(i => currentPhotos[`after_${i}`]).filter(Boolean);
+        const note = document.getElementById('dailyNoteInput').value.trim();
+        const teamNames = participants.map(p => `${p.code} ${p.name}`).join(', ');
+        const participantList = participants.map(p => ({ code: p.code, name: p.name }));
+        const primaryRecordId = editingId || generateRecordId();
 
-     participants.forEach((p, idx) => {
-       newRecordsToSave.push({
-         id: idx === 0 ? (editingId || generateRecordId()) : generateRecordId(),
-         empId: p.code, empName: p.name,
-         recorderId: empId, recorderName: empName,
-         participants: participantList,
-         date: dateStr, startTime, endTime, totalMinutes,
-         workType, mainArea: dailyArea, subArea: dailyDay,
-         beforeCondition: `ผู้ร่วมทำ (${participants.length} คน): ${teamNames}`,
-         actionMethod: note || 'ทำความสะอาดและจัดระเบียบ 5S ประจำวัน',
-         afterCondition: 'เรียบร้อยตามมาตรฐาน 5S Daily',
-         beforePhotos: idx === 0 ? beforePhotos : [],
-         afterPhotos: idx === 0 ? afterPhotos : [],
-         approvalStatus: 'pending'
-       });
-     });
-   } else if (workType === 'ประชุมต่อกะ / รับงาน') {
-     const meetArea = document.getElementById('meetingAreaInput').value;
-     const participants = getAllMeetingParticipants();
-     if (participants.length === 0) {
-       showToast('⚠️ กรุณาระบุรายชื่อผู้เข้าร่วมประชุมอย่างน้อย 1 คน');
-       return;
-     }
-     const photos = [1, 2, 3, 4].map(i => currentPhotos[`improve_${i}`]).filter(Boolean);
-     const topic = document.getElementById('meetingTopicInput').value.trim() || 'ประชุมต่อกะ / รับงานประจำวัน';
-     const namesSummary = participants.map(p => `${p.code} ${p.name}`).join(', ');
-     const participantList = participants.map(p => ({ code: p.code, name: p.name }));
+        participants.forEach((p, idx) => {
+          newRecordsToSave.push({
+            id: idx === 0 ? primaryRecordId : generateRecordId(),
+            empId: p.code, empName: p.name,
+            recorderId: empId, recorderName: empName,
+            participants: participantList,
+            photoRefId: idx === 0 ? '' : primaryRecordId,
+            date: dateStr, startTime, endTime, totalMinutes,
+            workType, mainArea: dailyArea, subArea: dailyDay,
+            beforeCondition: `ผู้ร่วมทำ (${participants.length} คน): ${teamNames}`,
+            actionMethod: note || 'ทำความสะอาดและจัดระเบียบ 5S ประจำวัน',
+            afterCondition: 'เรียบร้อยตามมาตรฐาน 5S Daily',
+            beforePhotos: idx === 0 ? beforePhotos : [],
+            afterPhotos: idx === 0 ? afterPhotos : [],
+            approvalStatus: 'pending'
+          });
+        });
+      } else if (workType === 'ประชุมต่อกะ / รับงาน') {
+        const meetArea = document.getElementById('meetingAreaInput').value;
+        const participants = getAllMeetingParticipants();
+        if (participants.length === 0) {
+          showToast('⚠️ กรุณาระบุรายชื่อผู้เข้าร่วมประชุมอย่างน้อย 1 คน');
+          return;
+        }
+        const photos = [1, 2, 3, 4].map(i => currentPhotos[`improve_${i}`]).filter(Boolean);
+        const topic = document.getElementById('meetingTopicInput').value.trim() || 'ประชุมต่อกะ / รับงานประจำวัน';
+        const namesSummary = participants.map(p => `${p.code} ${p.name}`).join(', ');
+        const participantList = participants.map(p => ({ code: p.code, name: p.name }));
+        const primaryRecordId = editingId || generateRecordId();
 
-     participants.forEach((p, idx) => {
-       newRecordsToSave.push({
-         id: idx === 0 ? (editingId || generateRecordId()) : generateRecordId(),
-         empId: p.code, empName: p.name,
-         recorderId: empId, recorderName: empName,
-         participants: participantList,
-         date: dateStr, startTime, endTime, totalMinutes,
-         workType, mainArea: `โซน ${meetArea}`, subArea: `ผู้เข้าร่วม ${participants.length} คน`,
-         beforeCondition: `หัวข้อประชุม: ${topic}`,
-         actionMethod: `รายชื่อผู้เข้าประชุม: ${namesSummary}`,
-         afterCondition: 'รับทราบแผนงานและความปลอดภัยครบถ้วน',
-         beforePhotos: idx === 0 ? photos : [],
-         afterPhotos: [],
-         approvalStatus: 'pending'
-       });
-     });
+        participants.forEach((p, idx) => {
+          newRecordsToSave.push({
+            id: idx === 0 ? primaryRecordId : generateRecordId(),
+            empId: p.code, empName: p.name,
+            recorderId: empId, recorderName: empName,
+            participants: participantList,
+            photoRefId: idx === 0 ? '' : primaryRecordId,
+            date: dateStr, startTime, endTime, totalMinutes,
+            workType, mainArea: `โซน ${meetArea}`, subArea: `ผู้เข้าร่วม ${participants.length} คน`,
+            beforeCondition: `หัวข้อประชุม: ${topic}`,
+            actionMethod: `รายชื่อผู้เข้าประชุม: ${namesSummary}`,
+            afterCondition: 'รับทราบแผนงานและความปลอดภัยครบถ้วน',
+            beforePhotos: idx === 0 ? photos : [],
+            afterPhotos: [],
+            approvalStatus: 'pending'
+          });
+        });
       } else if (workType === 'แจ้งคอยล์เสียหาย') {
         const coilType = document.getElementById('coilTypeInput').value;
         const coilNo = document.getElementById('coilNoInput').value.trim().toUpperCase();
@@ -4177,6 +4181,48 @@
       document.getElementById('deleteModal').classList.remove('hidden');
     }
 
+    function getResolvedPhotos(rec) {
+      if (!rec) return { beforePhotos: [], afterPhotos: [] };
+      const ownBefore = Array.isArray(rec.beforePhotos) ? rec.beforePhotos.filter(Boolean) : [];
+      const ownAfter = Array.isArray(rec.afterPhotos) ? rec.afterPhotos.filter(Boolean) : [];
+      if (ownBefore.length > 0 || ownAfter.length > 0) {
+        return { beforePhotos: ownBefore, afterPhotos: ownAfter };
+      }
+
+      // 1. ดึงรูปจากรายการหลักผ่านรหัสอ้างอิง (photoRefId)
+      if (rec.photoRefId) {
+        const refRec = records.find(x => String(x.id) === String(rec.photoRefId));
+        if (refRec) {
+          const b = Array.isArray(refRec.beforePhotos) ? refRec.beforePhotos.filter(Boolean) : [];
+          const a = Array.isArray(refRec.afterPhotos) ? refRec.afterPhotos.filter(Boolean) : [];
+          if (b.length > 0 || a.length > 0) return { beforePhotos: b, afterPhotos: a };
+        }
+      }
+
+      // 2. รองรับรายการเก่าที่บันทึกไปก่อนหน้านี้ (จับคู่กลุ่มกิจกรรมเดียวกันอัตโนมัติ)
+      if (rec.workType === '5S Daily' || rec.workType === 'ประชุมต่อกะ / รับงาน') {
+        const donor = records.find(x =>
+          String(x.id) !== String(rec.id) &&
+          x.workType === rec.workType &&
+          x.date === rec.date &&
+          x.mainArea === rec.mainArea &&
+          x.subArea === rec.subArea &&
+          (rec.workType === '5S Daily'
+            ? x.beforeCondition === rec.beforeCondition
+            : x.actionMethod === rec.actionMethod) &&
+          ((Array.isArray(x.beforePhotos) && x.beforePhotos.filter(Boolean).length > 0) ||
+           (Array.isArray(x.afterPhotos) && x.afterPhotos.filter(Boolean).length > 0))
+        );
+        if (donor) {
+          return {
+            beforePhotos: Array.isArray(donor.beforePhotos) ? donor.beforePhotos.filter(Boolean) : [],
+            afterPhotos: Array.isArray(donor.afterPhotos) ? donor.afterPhotos.filter(Boolean) : []
+          };
+        }
+      }
+
+      return { beforePhotos: [], afterPhotos: [] };
+    }
     function renderHistory() {
       const container = document.getElementById('historyList');
       if (!container) return;
@@ -4217,7 +4263,8 @@
       container.innerHTML = filtered.map(r => {
         const isApproved = r.approvalStatus === 'approved';
         const isLineEligible = ['5S Daily', 'พื้นที่รับผิดชอบประจำเดือน', 'งานพิเศษ'].includes(r.workType);
-        const photos = [...(r.beforePhotos || []), ...(r.afterPhotos || [])];
+      const resolvedPhotos = getResolvedPhotos(r);
+        const photos = [...resolvedPhotos.beforePhotos, ...resolvedPhotos.afterPhotos];
 
         return `
           <div class="rounded-2xl border ${isApproved ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200 bg-white'} p-4 shadow-2xs space-y-2.5">
@@ -4301,9 +4348,8 @@
      return;
    }
    document.getElementById('detailModalTitle').textContent = `${r.id} • ${r.workType}`;
-   const beforeArr = Array.isArray(r.beforePhotos) ? r.beforePhotos : [];
-   const afterArr = Array.isArray(r.afterPhotos) ? r.afterPhotos : [];
-   const photos = [...beforeArr, ...afterArr].filter(Boolean);
+   const resolvedPhotos = getResolvedPhotos(r);
+   const photos = [...resolvedPhotos.beforePhotos, ...resolvedPhotos.afterPhotos].filter(Boolean);
 
    document.getElementById('detailModalBody').innerHTML = `
      <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
@@ -4353,8 +4399,9 @@
 
    // โหลดรูปภาพเดิมกลับเข้าสล็อต
    currentPhotos = {};
-   const beforeArr = Array.isArray(r.beforePhotos) ? r.beforePhotos : [];
-   const afterArr = Array.isArray(r.afterPhotos) ? r.afterPhotos : [];
+   const resolvedPhotos = getResolvedPhotos(r);
+   const beforeArr = resolvedPhotos.beforePhotos;
+   const afterArr = resolvedPhotos.afterPhotos;
    if (r.workType === 'พื้นที่รับผิดชอบประจำเดือน' || r.workType === '5S Daily') {
      beforeArr.forEach((src, i) => { if (i < 6) currentPhotos[`before_${i + 1}`] = src; });
      afterArr.forEach((src, i) => { if (i < 6) currentPhotos[`after_${i + 1}`] = src; });
@@ -4443,6 +4490,13 @@
    renderHistory();
    renderDashboard();
 
+   const resolved = getResolvedPhotos(target);
+   const payloadRecord = {
+     ...target,
+     beforePhotos: resolved.beforePhotos,
+     afterPhotos: resolved.afterPhotos
+   };
+
    const isLineTarget = ['5S Daily', 'พื้นที่รับผิดชอบประจำเดือน', 'งานพิเศษ'].includes(target.workType);
    const url = getActiveGasUrl();
    if (url) {
@@ -4451,7 +4505,7 @@
          method: 'POST',
          mode: 'no-cors',
          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-         body: JSON.stringify({ action: 'approveRecord', id: target.id, record: target })
+         body: JSON.stringify({ action: 'approveRecord', id: target.id, record: payloadRecord })
        });
      } catch (e) {}
    }
@@ -4463,6 +4517,40 @@
 
  async function executeDeleteRecord(id) {
    syncCooldownUntil = Date.now() + 8000;
+   const deletedRec = records.find(r => String(r.id) === String(id));
+   let nextHolderToSync = null;
+
+   // ถ้ารายการที่ลบเป็นเจ้าของรูปกลุ่ม ให้โอนลิงก์รูปไปให้เพื่อนคนถัดไป (ไม่อัปโหลดซ้ำเข้าไดรฟ์)
+   if (deletedRec) {
+     const ownB = Array.isArray(deletedRec.beforePhotos) ? deletedRec.beforePhotos.filter(Boolean) : [];
+     const ownA = Array.isArray(deletedRec.afterPhotos) ? deletedRec.afterPhotos.filter(Boolean) : [];
+     if (ownB.length > 0 || ownA.length > 0) {
+       const siblings = records.filter(x =>
+         String(x.id) !== String(id) &&
+         (
+           String(x.photoRefId || '') === String(id) ||
+           (
+             (deletedRec.workType === '5S Daily' || deletedRec.workType === 'ประชุมต่อกะ / รับงาน') &&
+             x.workType === deletedRec.workType &&
+             x.date === deletedRec.date &&
+             x.mainArea === deletedRec.mainArea &&
+             x.subArea === deletedRec.subArea &&
+             (deletedRec.workType === '5S Daily'
+               ? x.beforeCondition === deletedRec.beforeCondition
+               : x.actionMethod === deletedRec.actionMethod)
+           )
+         )
+       );
+       if (siblings.length > 0) {
+         nextHolderToSync = siblings[0];
+         nextHolderToSync.beforePhotos = ownB;
+         nextHolderToSync.afterPhotos = ownA;
+         nextHolderToSync.photoRefId = '';
+         siblings.slice(1).forEach(s => { s.photoRefId = nextHolderToSync.id; });
+       }
+     }
+   }
+
    records = records.filter(r => String(r.id) !== String(id));
    confidentialRecords = confidentialRecords.filter(r => String(r.id) !== String(id));
    saveRecordsToStorage();
@@ -4471,6 +4559,16 @@
 
    const url = getActiveGasUrl();
    if (url) {
+     if (nextHolderToSync) {
+       try {
+         await fetch(url, {
+           method: 'POST',
+           mode: 'no-cors',
+           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+           body: JSON.stringify({ action: 'saveRecord', record: nextHolderToSync })
+         });
+       } catch (e) {}
+     }
      try {
        await fetch(url, {
          method: 'POST',
@@ -6085,8 +6183,9 @@ function sendMonthlySummaryEmailAuto() {
    const { recorderId, recorderName, participants, tableTitle, detailItems } = extractSlipPeopleAndDetails(rec);
 
    const beforeSrcs = (rec.beforePhotos || []).filter(Boolean);
-   const afterSrcs = (rec.afterPhotos || []).filter(Boolean);
-   const [beforeImgs, afterImgs] = await Promise.all([
+   const resolvedPhotos = getResolvedPhotos(rec);
+      const beforeSrcs = resolvedPhotos.beforePhotos.filter(Boolean);
+      const afterSrcs = resolvedPhotos.afterPhotos.filter(Boolean);
      Promise.all(beforeSrcs.map(loadImageForSlip)),
      Promise.all(afterSrcs.map(loadImageForSlip))
    ]);
