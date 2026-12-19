@@ -6378,7 +6378,7 @@ function sendMonthlySummaryEmailAuto() {
 
  async function loadCompanyLogoClean() {
    if (cachedCleanLogoCanvas) return cachedCleanLogoCanvas;
-   const logoFiles = ['./286607_logo_20210629133006.webp', './logo.webp', './logo.png'];
+   const logoFiles = ['./286607_logo_20210629133006.jpg.webp', './286607_logo_20210629133006.webp', './logo.webp', './logo.png'];
    let img = null;
    for (const path of logoFiles) {
      img = await loadSingleImg(path, false, 4000);
