@@ -6374,7 +6374,73 @@ function sendMonthlySummaryEmailAuto() {
    ctx.restore();
  }
 
- async function generateCoilAbnormalReportCanvas(rec) {
+ let cachedCleanLogoCanvas = null;
+
+ async function loadCompanyLogoClean() {
+   if (cachedCleanLogoCanvas) return cachedCleanLogoCanvas;
+   const logoFiles = ['./286607_logo_20210629133006.webp', './logo.webp', './logo.png'];
+   let img = null;
+   for (const path of logoFiles) {
+     img = await loadSingleImg(path, false, 4000);
+     if (img) break;
+   }
+   if (!img) return null;
+
+   try {
+     const tmp = document.createElement('canvas');
+     tmp.width = img.naturalWidth || img.width;
+     tmp.height = img.naturalHeight || img.height;
+     const tCtx = tmp.getContext('2d');
+     tCtx.drawImage(img, 0, 0);
+
+     const imgData = tCtx.getImageData(0, 0, tmp.width, tmp.height);
+     const data = imgData.data;
+     let minX = tmp.width, minY = tmp.height, maxX = 0, maxY = 0;
+
+     // ตัดพื้นหลังสีขาวออกให้โปร่งใส และตัดขอบว่างรอบโลโก้อัตโนมัติ
+     for (let y = 0; y < tmp.height; y++) {
+       for (let x = 0; x < tmp.width; x++) {
+         const idx = (y * tmp.width + x) * 4;
+         const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+         if (a < 10) continue;
+         const distFromWhite = Math.hypot(255 - r, 255 - g, 255 - b);
+         if (distFromWhite < 18) {
+           data[idx + 3] = 0;
+         } else {
+           if (x < minX) minX = x;
+           if (x > maxX) maxX = x;
+           if (y < minY) minY = y;
+           if (y > maxY) maxY = y;
+           const alphaNorm = Math.min(1, distFromWhite / 315);
+           data[idx] = 0;
+           data[idx + 1] = 82;
+           data[idx + 2] = 136;
+           data[idx + 3] = Math.round(alphaNorm * 255);
+         }
+       }
+     }
+     tCtx.putImageData(imgData, 0, 0);
+
+     if (maxX > minX && maxY > minY) {
+       const pad = 4;
+       const sx = Math.max(0, minX - pad);
+       const sy = Math.max(0, minY - pad);
+       const sw = Math.min(tmp.width - sx, (maxX - minX + 1) + pad * 2);
+       const sh = Math.min(tmp.height - sy, (maxY - minY + 1) + pad * 2);
+       const cropped = document.createElement('canvas');
+       cropped.width = sw;
+       cropped.height = sh;
+       cropped.getContext('2d').drawImage(tmp, sx, sy, sw, sh, 0, 0, sw, sh);
+       cachedCleanLogoCanvas = cropped;
+       return cropped;
+     }
+     cachedCleanLogoCanvas = tmp;
+     return tmp;
+   } catch (e) {
+     return img;
+   }
+ }
+    async function generateCoilAbnormalReportCanvas(rec) {
    const W = 1240;
    const H = 1754;
    const PAD = 52;
@@ -6394,11 +6460,11 @@ function sendMonthlySummaryEmailAuto() {
    ctx.fillStyle = '#ffffff';
    ctx.fillRect(0, 0, W, H);
 
-   // 1. แถบหัวเอกสาร POSCO TCS
+   // 1. แถบหัวเอกสาร POSCO TCS (ปรับสีฟ้าด้านขวาให้สว่างขึ้นเพื่อให้โลโก้จริงเด่นชัด)
    const headGrad = ctx.createLinearGradient(0, 0, W, 128);
-   headGrad.addColorStop(0, '#e2e8f0');
-   headGrad.addColorStop(0.65, '#cbd5e1');
-   headGrad.addColorStop(1, '#60a5fa');
+   headGrad.addColorStop(0, '#f1f5f9');
+   headGrad.addColorStop(0.65, '#e2e8f0');
+   headGrad.addColorStop(1, '#93c5fd');
    ctx.fillStyle = headGrad;
    ctx.fillRect(0, 0, W, 122);
    ctx.fillStyle = '#005792';
@@ -6412,14 +6478,27 @@ function sendMonthlySummaryEmailAuto() {
    ctx.fillStyle = '#1e293b';
    ctx.fillText('HDG-Technology / Yard management part', W / 2, 96);
 
-   // โลโก้ POSCO TCS มุมขวาบน
+   // โลโก้ POSCO TCS จริงมุมขวาบน (ถ้ายังไม่เจอไฟล์รูปจะแสดงข้อความสำรองอัตโนมัติ)
+   const logoImg = await loadCompanyLogoClean();
+   if (logoImg) {
+     const lw = logoImg.width || logoImg.naturalWidth || 200;
+     const lh = logoImg.height || logoImg.naturalHeight || 80;
+     const scale = Math.min(205 / lw, 84 / lh);
+     const drawW = lw * scale;
+     const drawH = lh * scale;
+     const drawX = W - PAD - drawW;
+     const drawY = (116 - drawH) / 2;
+     ctx.drawImage(logoImg, drawX, drawY, drawW, drawH);
+   } else {
+     ctx.textAlign = 'right';
+     ctx.fillStyle = '#005792';
+     ctx.font = '900 42px Inter, sans-serif';
+     ctx.fillText('posco', W - PAD, 60);
+     ctx.fillStyle = '#0f172a';
+     ctx.font = '800 21px Inter, sans-serif';
+     ctx.fillText('TCS', W - PAD, 90);
+   }
    ctx.textAlign = 'right';
-   ctx.fillStyle = '#005792';
-   ctx.font = '900 42px Inter, sans-serif';
-   ctx.fillText('posco', W - PAD, 60);
-   ctx.fillStyle = '#0f172a';
-   ctx.font = '800 21px Inter, sans-serif';
-   ctx.fillText('TCS', W - PAD, 90);
 
    // เลขที่เอกสาร No.
    ctx.fillStyle = '#334155';
