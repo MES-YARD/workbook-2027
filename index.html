@@ -6182,10 +6182,10 @@ function sendMonthlySummaryEmailAuto() {
 
    const { recorderId, recorderName, participants, tableTitle, detailItems } = extractSlipPeopleAndDetails(rec);
 
-   const beforeSrcs = (rec.beforePhotos || []).filter(Boolean);
    const resolvedPhotos = getResolvedPhotos(rec);
-      const beforeSrcs = resolvedPhotos.beforePhotos.filter(Boolean);
-      const afterSrcs = resolvedPhotos.afterPhotos.filter(Boolean);
+   const beforeSrcs = resolvedPhotos.beforePhotos.filter(Boolean);
+   const afterSrcs = resolvedPhotos.afterPhotos.filter(Boolean);
+   const [beforeImgs, afterImgs] = await Promise.all([
      Promise.all(beforeSrcs.map(loadImageForSlip)),
      Promise.all(afterSrcs.map(loadImageForSlip))
    ]);
