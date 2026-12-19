@@ -4008,32 +4008,39 @@
         }
         const photos = [1, 2, 3, 4].map(i => currentPhotos[`improve_${i}`]).filter(Boolean);
         const marksToSave = [...coilDiagramMarks];
-        newRecordsToSave.push({
-          id: editingId || generateRecordId(),
-          empId, empName, date: dateStr, startTime, endTime, totalMinutes,
-          workType,
-          mainArea: coilType,
-          subArea: `Coil: ${coilNo} | จุดวาง: ${coilPos}`,
-          beforeCondition: `ตำแหน่ง: ${coilPart} | สาเหตุ: ${coilCause}`,
-          actionMethod: `ลักษณะเสียหาย: ${coilDetail} | ระดับ: ${coilSev}`,
-          afterCondition: `Status: ${coilStatus} | งาน: ${coilWorkType} | ทะเบียนรถ: ${coilTruck}`,
-          coilData: {
-            coilType,
-            workType: coilWorkType,
-            coilNo,
-            coilPos,
-            coilTruck,
-            coilStatus,
-            coilPart,
-            coilCause,
-            coilSev,
-            coilDetail,
-            diagramMarks: marksToSave
-          },
-          beforePhotos: photos,
-          afterPhotos: [],
-          approvalStatus: 'pending'
-        });
+     const existingEditRec = editingId ? records.find(r => String(r.id) === String(editingId)) : null;
+     const coilReportNo = (existingEditRec && existingEditRec.workType === 'แจ้งคอยล์เสียหาย' && getCoilYearSuffix(existingEditRec.date) === getCoilYearSuffix(dateStr))
+       ? getCoilRunningNo(existingEditRec)
+       : getNextCoilReportNo(dateStr, editingId);
+
+     newRecordsToSave.push({
+       id: editingId || generateRecordId(),
+       coilReportNo,
+       empId, empName, date: dateStr, startTime, endTime, totalMinutes,
+       workType,
+       mainArea: coilType,
+       subArea: `Coil: ${coilNo} | จุดวาง: ${coilPos}`,
+       beforeCondition: `ตำแหน่ง: ${coilPart} | สาเหตุ: ${coilCause}`,
+       actionMethod: `ลักษณะเสียหาย: ${coilDetail} | ระดับ: ${coilSev}`,
+       afterCondition: `Status: ${coilStatus} | งาน: ${coilWorkType} | ทะเบียนรถ: ${coilTruck}`,
+       coilData: {
+         reportNo: coilReportNo,
+         coilType,
+         workType: coilWorkType,
+         coilNo,
+         coilPos,
+         coilTruck,
+         coilStatus,
+         coilPart,
+         coilCause,
+         coilSev,
+         coilDetail,
+         diagramMarks: marksToSave
+       },
+       beforePhotos: photos,
+       afterPhotos: [],
+       approvalStatus: 'pending'
+     });
         coilDiagramMarks = [];
         updateCoilDiagramMarkUI();
       } else if (workType === 'ข้อเสนอแนะ') {
