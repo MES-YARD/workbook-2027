@@ -6085,6 +6085,494 @@ function sendMonthlySummaryEmailAuto() {
    };
  }
 
+ function drawFormCheckbox(ctx, x, y, checked, labelText) {
+   const size = 24;
+   ctx.fillStyle = '#ffffff';
+   ctx.strokeStyle = '#1e293b';
+   ctx.lineWidth = 2;
+   ctx.fillRect(x, y, size, size);
+   ctx.strokeRect(x, y, size, size);
+
+   if (checked) {
+     ctx.strokeStyle = '#dc2626';
+     ctx.lineWidth = 4;
+     ctx.lineCap = 'round';
+     ctx.lineJoin = 'round';
+     ctx.beginPath();
+     ctx.moveTo(x + 4, y + 12);
+     ctx.lineTo(x + 10, y + 19);
+     ctx.lineTo(x + 22, y + 3);
+     ctx.stroke();
+   }
+
+   ctx.fillStyle = '#0f172a';
+   ctx.font = '500 21px Prompt, sans-serif';
+   ctx.fillText(labelText, x + size + 12, y + 20);
+ }
+
+ function drawCollisionBurst(ctx, cx, cy, outerR) {
+   const innerR = outerR * 0.45;
+   const spikes = 10;
+   ctx.save();
+   ctx.beginPath();
+   for (let i = 0; i < spikes * 2; i++) {
+     const r = i % 2 === 0 ? outerR : innerR;
+     const angle = (i * Math.PI) / spikes - Math.PI / 2;
+     const px = cx + Math.cos(angle) * r;
+     const py = cy + Math.sin(angle) * r;
+     if (i === 0) ctx.moveTo(px, py);
+     else ctx.lineTo(px, py);
+   }
+   ctx.closePath();
+   ctx.fillStyle = 'rgba(220, 38, 38, 0.88)';
+   ctx.fill();
+   ctx.lineWidth = 2.5;
+   ctx.strokeStyle = '#7f1d1d';
+   ctx.stroke();
+   ctx.restore();
+ }
+
+ function drawCoilSideDiagram(ctx, cx, cy, r, labelText, isHit, isOS) {
+   ctx.save();
+   // วงนอกคอยล์ + แรเงามิติ
+   const grad = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.2, cx, cy, r);
+   grad.addColorStop(0, '#f1f5f9');
+   grad.addColorStop(0.75, '#cbd5e1');
+   grad.addColorStop(1, '#64748b');
+   ctx.fillStyle = grad;
+   ctx.beginPath();
+   ctx.arc(cx, cy, r, 0, Math.PI * 2);
+   ctx.fill();
+   ctx.strokeStyle = '#334155';
+   ctx.lineWidth = 2.5;
+   ctx.stroke();
+
+   // เส้นขอบวงด้านใน
+   ctx.fillStyle = '#e2e8f0';
+   ctx.beginPath();
+   ctx.arc(cx, cy, r * 0.84, 0, Math.PI * 2);
+   ctx.fill();
+   ctx.strokeStyle = '#475569';
+   ctx.lineWidth = 1.8;
+   ctx.stroke();
+
+   // เส้นแบ่ง 4 ส่วนของหน้าตัดคอยล์
+   const idR = r * 0.34;
+   [0.35, 2.75, 3.55, 5.95].forEach(ang => {
+     ctx.beginPath();
+     ctx.moveTo(cx + Math.cos(ang) * idR, cy + Math.sin(ang) * idR);
+     ctx.lineTo(cx + Math.cos(ang) * (r * 0.84), cy + Math.sin(ang) * (r * 0.84));
+     ctx.strokeStyle = '#64748b';
+     ctx.lineWidth = 1.5;
+     ctx.stroke();
+   });
+
+   // รู ID ตรงกลาง
+   ctx.fillStyle = '#ffffff';
+   ctx.beginPath();
+   ctx.arc(cx, cy, idR, 0, Math.PI * 2);
+   ctx.fill();
+   ctx.strokeStyle = '#334155';
+   ctx.lineWidth = 2;
+   ctx.stroke();
+
+   ctx.fillStyle = '#1e293b';
+   ctx.font = 'bold 17px Inter, sans-serif';
+   ctx.textAlign = 'center';
+   ctx.fillText('ID', cx, cy + 6);
+
+   // ลูกศรทิศทางด้านบน
+   ctx.fillStyle = '#0f172a';
+   ctx.font = 'bold 20px Inter, sans-serif';
+   ctx.fillText(isOS ? '→' : '←', cx, cy - r * 0.56);
+
+   if (isHit) {
+     drawCollisionBurst(ctx, cx, cy - r * 0.08, r * 0.48);
+   }
+
+   ctx.fillStyle = isHit ? '#b91c1c' : '#0f172a';
+   ctx.font = 'bold 19px Prompt, sans-serif';
+   ctx.fillText(labelText, cx, cy + r + 30);
+   ctx.textAlign = 'left';
+   ctx.restore();
+ }
+
+ function drawCoilODDiagram(ctx, cx, cy, w, h, labelText, isHit) {
+   ctx.save();
+   const x = cx - w / 2;
+   const y = cy - h / 2;
+   const grad = ctx.createLinearGradient(x, y, x + w, y);
+   grad.addColorStop(0, '#cbd5e1');
+   grad.addColorStop(0.45, '#f1f5f9');
+   grad.addColorStop(1, '#94a3b8');
+
+   ctx.fillStyle = grad;
+   ctx.beginPath();
+   ctx.roundRect(x, y, w, h, 20);
+   ctx.fill();
+   ctx.strokeStyle = '#334155';
+   ctx.lineWidth = 2.5;
+   ctx.stroke();
+
+   // เส้นแนวรอบด้านข้าง
+   ctx.beginPath();
+   ctx.moveTo(x + w - 18, y + 4);
+   ctx.lineTo(x + w - 18, y + h - 4);
+   ctx.strokeStyle = '#475569';
+   ctx.lineWidth = 1.8;
+   ctx.stroke();
+
+   // ลูกศรชี้ลงด้านบน
+   ctx.fillStyle = '#0f172a';
+   ctx.font = 'bold 24px Inter, sans-serif';
+   ctx.textAlign = 'center';
+   ctx.fillText('↓', cx - 6, y + 36);
+
+   if (isHit) {
+     drawCollisionBurst(ctx, cx - 4, cy + 8, Math.min(w, h) * 0.36);
+   }
+
+   ctx.fillStyle = isHit ? '#b91c1c' : '#0f172a';
+   ctx.font = 'bold 19px Prompt, sans-serif';
+   ctx.fillText(labelText, cx, y + h + 30);
+   ctx.textAlign = 'left';
+   ctx.restore();
+ }
+
+ async function generateCoilAbnormalReportCanvas(rec) {
+   const W = 1240;
+   const H = 1754;
+   const PAD = 56;
+   const CW = W - PAD * 2;
+   const d = parseCoilRecordData(rec);
+
+   const resolvedPhotos = getResolvedPhotos(rec);
+   const photoSrcs = [...resolvedPhotos.beforePhotos, ...resolvedPhotos.afterPhotos].filter(Boolean).slice(0, 4);
+   const loadedImgs = await Promise.all(photoSrcs.map(loadImageForSlip));
+
+   const canvas = document.createElement('canvas');
+   canvas.width = W;
+   canvas.height = H;
+   const ctx = canvas.getContext('2d');
+
+   // พื้นหลังสีขาว A4
+   ctx.fillStyle = '#ffffff';
+   ctx.fillRect(0, 0, W, H);
+
+   // 1. แถบหัวเอกสารสไตล์ POSCO TCS
+   const headGrad = ctx.createLinearGradient(0, 0, W, 140);
+   headGrad.addColorStop(0, '#e2e8f0');
+   headGrad.addColorStop(0.65, '#cbd5e1');
+   headGrad.addColorStop(1, '#60a5fa');
+   ctx.fillStyle = headGrad;
+   ctx.fillRect(0, 0, W, 134);
+   ctx.fillStyle = '#005792';
+   ctx.fillRect(0, 128, W, 8);
+
+   ctx.fillStyle = '#0f172a';
+   ctx.font = 'bold 42px Inter, Prompt, sans-serif';
+   ctx.textAlign = 'center';
+   ctx.fillText('Coils abnormal report', W / 2, 62);
+   ctx.font = '600 22px Inter, Prompt, sans-serif';
+   ctx.fillStyle = '#1e293b';
+   ctx.fillText('HDG-Technology / Yard management part', W / 2, 106);
+
+   // โลโก้ POSCO TCS มุมขวาบน
+   ctx.textAlign = 'right';
+   ctx.fillStyle = '#005792';
+   ctx.font = '900 44px Inter, sans-serif';
+   ctx.fillText('posco', W - PAD, 66);
+   ctx.fillStyle = '#0f172a';
+   ctx.font = '800 22px Inter, sans-serif';
+   ctx.fillText('TCS', W - PAD, 98);
+   ctx.textAlign = 'left';
+
+   // เลขที่เอกสาร No.
+   ctx.fillStyle = '#334155';
+   ctx.font = 'bold 19px Inter, Prompt, sans-serif';
+   ctx.textAlign = 'right';
+   ctx.fillText(`No.  ${rec.id || '____________'}`, W - PAD, 168);
+   ctx.textAlign = 'left';
+
+   // 2. ตารางหัวข้อมูล (Date / Coil no. / Damaged level / Coil location / Status)
+   let y = 184;
+   const topTableH = 148;
+   const headerRowH = 74;
+   const colWidths = [220, 268, 220, 260, CW - 968];
+   const colHeaders = [
+     ['Date', '(วันที่)'],
+     ['Coil no.', '(หมายเลขคอยล์)'],
+     ['Damaged level', '(ระดับความเสียหาย)'],
+     ['Coil location', '(ตำแหน่งวางคอยล์)'],
+     ['Status', '(สถานะ)']
+   ];
+
+   const sevNumMatch = String(d.coilSev || '').match(/(\d)/);
+   const sevDisplay = sevNumMatch ? sevNumMatch[1] : (String(d.coilSev).includes('ปกติ') ? 'Normal' : (d.coilSev || '-'));
+   const colValues = [
+     formatEnglishDateForForm(rec.date),
+     d.coilNo || '-',
+     sevDisplay,
+     d.coilPos || '-',
+     d.coilStatus || '-'
+   ];
+
+   // พื้นสีหัวตาราง
+   ctx.fillStyle = '#cbd5e1';
+   ctx.fillRect(PAD, y, CW, headerRowH);
+   ctx.strokeStyle = '#1e293b';
+   ctx.lineWidth = 2.5;
+   ctx.strokeRect(PAD, y, CW, topTableH);
+   ctx.beginPath();
+   ctx.moveTo(PAD, y + headerRowH);
+   ctx.lineTo(PAD + CW, y + headerRowH);
+   ctx.stroke();
+
+   let cx = PAD;
+   for (let i = 0; i < colWidths.length; i++) {
+     const w = colWidths[i];
+     if (i > 0) {
+       ctx.beginPath();
+       ctx.moveTo(cx, y);
+       ctx.lineTo(cx, y + topTableH);
+       ctx.stroke();
+     }
+     ctx.textAlign = 'center';
+     ctx.fillStyle = '#0f172a';
+     ctx.font = 'bold 20px Prompt, sans-serif';
+     ctx.fillText(colHeaders[i][0], cx + w / 2, y + 32);
+     ctx.font = '600 18px Prompt, sans-serif';
+     ctx.fillText(colHeaders[i][1], cx + w / 2, y + 58);
+
+     ctx.font = 'bold 23px Inter, Prompt, sans-serif';
+     ctx.fillStyle = i === 2 ? '#b91c1c' : '#0f172a';
+     ctx.fillText(fitSlipText(ctx, colValues[i], w - 16), cx + w / 2, y + headerRowH + 45);
+     cx += w;
+   }
+   ctx.textAlign = 'left';
+
+   // 3. กรอบใหญ่เนื้อหาข้อ 1 - 5
+   y += topTableH;
+   const mainBoxH = 1096;
+   ctx.strokeStyle = '#1e293b';
+   ctx.lineWidth = 2.5;
+   ctx.strokeRect(PAD, y, CW, mainBoxH);
+
+   const innerX = PAD + 26;
+   let curY = y + 46;
+
+   // ข้อ 1. Type Coils (ประเภทคอยล์)
+   ctx.fillStyle = '#0f172a';
+   ctx.font = 'bold 24px Prompt, sans-serif';
+   ctx.fillText('1. Type Coils (ประเภทคอยล์)', innerX, curY);
+   curY += 24;
+
+   const cTypeStr = String(d.coilType || '').toLowerCase();
+   const isFH = cTypeStr.includes('material') || cTypeStr.includes('เมท') || cTypeStr.includes('full hard');
+   const isSemi = cTypeStr.includes('semi') || cTypeStr.includes('เซมิ');
+   const isFG = cTypeStr.includes('finish') || cTypeStr.includes('สำเร็จรูป');
+   const isScrap = cTypeStr.includes('scrap') || cTypeStr.includes('สแครป');
+
+   drawFormCheckbox(ctx, innerX + 18, curY, isFH, 'Full hard (วัตถุดิบ)');
+   drawFormCheckbox(ctx, innerX + 270, curY, isSemi, 'Semi product');
+   drawFormCheckbox(ctx, innerX + 475, curY, isFG, 'Finish good product (คอยล์ผลิตภัณฑ์)');
+   drawFormCheckbox(ctx, innerX + 875, curY, isScrap, 'Scrap coil');
+   curY += 68;
+
+   // ข้อ 2. Type Works (ประเภทงาน)
+   ctx.fillStyle = '#0f172a';
+   ctx.font = 'bold 24px Prompt, sans-serif';
+   ctx.fillText('2. Type Works (ประเภทงาน)', innerX, curY);
+   curY += 24;
+
+   const wTypeStr = String(d.workType || '').toLowerCase();
+   const isRecv = wTypeStr.includes('receiving') || wTypeStr.includes('รับ');
+   const isDeliv = wTypeStr.includes('delivery') || wTypeStr.includes('ส่ง');
+   const isMove = wTypeStr.includes('moving') || wTypeStr.includes('ย้าย');
+
+   drawFormCheckbox(ctx, innerX + 18, curY, isRecv, 'Receiving (รับ)');
+   drawFormCheckbox(ctx, innerX + 270, curY, isDeliv, 'Delivery (ส่ง)');
+   drawFormCheckbox(ctx, innerX + 475, curY, isMove, 'Moving (ย้าย)');
+
+   // กล่อง Vehicle No. (ทะเบียนรถ) ด้านขวา
+   const vehW = 240;
+   const vehX = PAD + CW - vehW - 24;
+   const vehY = curY - 12;
+   ctx.fillStyle = '#cbd5e1';
+   ctx.fillRect(vehX, vehY, vehW, 66);
+   ctx.strokeStyle = '#1e293b';
+   ctx.lineWidth = 2;
+   ctx.strokeRect(vehX, vehY, vehW, 134);
+   ctx.beginPath();
+   ctx.moveTo(vehX, vehY + 66);
+   ctx.lineTo(vehX + vehW, vehY + 66);
+   ctx.stroke();
+
+   ctx.textAlign = 'center';
+   ctx.fillStyle = '#0f172a';
+   ctx.font = 'bold 20px Prompt, sans-serif';
+   ctx.fillText('Vehicle No.', vehX + vehW / 2, vehY + 28);
+   ctx.font = '600 18px Prompt, sans-serif';
+   ctx.fillText('(ทะเบียนรถ)', vehX + vehW / 2, vehY + 54);
+   ctx.font = 'bold 24px Inter, Prompt, sans-serif';
+   ctx.fillText(fitSlipText(ctx, d.coilTruck || '-', vehW - 18), vehX + vehW / 2, vehY + 108);
+   ctx.textAlign = 'left';
+
+   curY += 68;
+
+   // ข้อ 3. Root Cause (สาเหตุที่เกิดความเสียหาย)
+   ctx.fillStyle = '#0f172a';
+   ctx.font = 'bold 24px Prompt, sans-serif';
+   ctx.fillText('3. Root Cause (สาเหตุที่เกิดความเสียหาย)', innerX, curY);
+   curY += 24;
+
+   const causeStr = String(d.coilCause || '').toLowerCase();
+   const isCrane = causeStr.includes('crane') || causeStr.includes('เครน');
+   const isTrans = causeStr.includes('transport') || causeStr.includes('ขนส่ง');
+   const isForklift = causeStr.includes('forklift') || causeStr.includes('โฟล์คลิฟท์');
+   const isOther = (!isCrane && !isTrans && !isForklift) || causeStr.includes('รั่ว') || causeStr.includes('สกิด') || causeStr.includes('ต้นทาง');
+
+   drawFormCheckbox(ctx, innerX + 18, curY, isCrane, 'Crane crash (เครนชน)');
+   drawFormCheckbox(ctx, innerX + 315, curY, isTrans, 'Transport accidents (เสียหายจากการขนส่ง)');
+   curY += 44;
+   drawFormCheckbox(ctx, innerX + 18, curY, isForklift, 'Forklift crash (โฟล์คลิฟท์ชน)');
+   const otherDisplay = isOther && d.coilCause ? `Other (อื่นๆ): ${fitSlipText(ctx, d.coilCause, 420)}` : 'Other (อื่นๆ)';
+   drawFormCheckbox(ctx, innerX + 355, curY, isOther, otherDisplay);
+   curY += 68;
+
+   // ข้อ 4. Damaged and position details (รายละเอียดและตำแหน่งเสียหาย)
+   ctx.fillStyle = '#0f172a';
+   ctx.font = 'bold 24px Prompt, sans-serif';
+   ctx.fillText('4. Damaged and position details (รายละเอียดและตำแหน่งเสียหาย)', innerX, curY);
+   curY += 28;
+
+   // ด้านซ้ายของข้อ 4: เส้นบรรทัด + ข้อความรายละเอียด
+   const detailBoxW = 470;
+   const combinedDetail = d.coilPart
+     ? `${d.coilDetail}\n[Position: ${d.coilPart}]`
+     : (d.coilDetail || '-');
+   ctx.font = '500 20px Prompt, sans-serif';
+   const detailLines = wrapThaiTextForSlip(ctx, combinedDetail, detailBoxW - 10).slice(0, 6);
+
+   for (let i = 0; i < 6; i++) {
+     const lineY = curY + 34 + i * 38;
+     ctx.strokeStyle = '#94a3b8';
+     ctx.lineWidth = 1.2;
+     ctx.beginPath();
+     ctx.moveTo(innerX + 12, lineY + 8);
+     ctx.lineTo(innerX + 12 + detailBoxW, lineY + 8);
+     ctx.stroke();
+
+     if (detailLines[i]) {
+       ctx.fillStyle = '#0f172a';
+       ctx.font = '500 20px Prompt, sans-serif';
+       ctx.fillText(detailLines[i], innerX + 16, lineY);
+     }
+   }
+
+   // ด้านขวาของข้อ 4: รูปคอยล์ 3 มุม (DS / OS / OD) + มาร์กจุดชนสีแดง
+   const marksUpper = (d.diagramMarks || []).map(x => String(x).toUpperCase());
+   const partText = `${d.coilPart || ''} ${d.coilDetail || ''}`.toUpperCase();
+   const hitDS = marksUpper.includes('DS') || marksUpper.includes('LEFT') || (marksUpper.length === 0 && (partText.includes('DS') || partText.includes('LEFT') || partText.includes('ซ้าย')));
+   const hitOS = marksUpper.includes('OS') || marksUpper.includes('RIGHT') || (marksUpper.length === 0 && (partText.includes('OS') || partText.includes('WS') || partText.includes('RIGHT') || partText.includes('ขวา')));
+   const hitOD = marksUpper.includes('OD') || (marksUpper.length === 0 && (partText.includes('OD') || partText.includes('วงกลมรอบคอยล์')));
+
+   const diagY = curY + 114;
+   drawCoilSideDiagram(ctx, PAD + 625, diagY, 76, 'DS (Drive Side)', hitDS, false);
+   drawCoilSideDiagram(ctx, PAD + 835, diagY, 76, 'OS (Operator Side)', hitOS, true);
+   drawCoilODDiagram(ctx, PAD + 1020, diagY, 96, 152, 'OD (นอก)', hitOD);
+
+   curY += 276;
+
+   // ข้อ 5. Picture (รูป)
+   ctx.fillStyle = '#0f172a';
+   ctx.font = 'bold 24px Prompt, sans-serif';
+   ctx.fillText('5. Picture (รูป)', innerX, curY);
+   curY += 22;
+
+   const picAreaW = CW - 52;
+   const picAreaH = (y + mainBoxH) - curY - 24;
+
+   if (photoSrcs.length === 0) {
+     ctx.fillStyle = '#f8fafc';
+     ctx.strokeStyle = '#cbd5e1';
+     ctx.lineWidth = 2;
+     ctx.setLineDash([8, 6]);
+     ctx.strokeRect(innerX, curY, picAreaW, picAreaH);
+     ctx.setLineDash([]);
+     ctx.fillStyle = '#94a3b8';
+     ctx.font = '500 22px Prompt, sans-serif';
+     ctx.textAlign = 'center';
+     ctx.fillText('ไม่มีรูปภาพแนบ (No Picture Attached)', innerX + picAreaW / 2, curY + picAreaH / 2 + 8);
+     ctx.textAlign = 'left';
+   } else {
+     const pGap = 14;
+     const cols = photoSrcs.length;
+     const cellW = (picAreaW - pGap * (cols - 1)) / cols;
+     const cellH = Math.min(picAreaH, cols === 1 ? 360 : (cols === 2 ? 340 : 310));
+     const offsetY = curY + Math.max(0, (picAreaH - cellH) / 2);
+
+     loadedImgs.forEach((img, idx) => {
+       const px = innerX + idx * (cellW + pGap);
+       drawSlipPhotoCover(ctx, img, px, offsetY, cellW, cellH, `#${idx + 1}`);
+     });
+   }
+
+   // 4. ตารางช่องเซ็นอนุมัติ 4 ช่องด้านล่าง
+   const sigY = y + mainBoxH + 20;
+   const sigH = 166;
+   const sigHeadH = 54;
+   const sigTitles = ['Sr.leader', 'Section leader', 'Jr.Section (Inspection)', 'Jr.Section (Quality)'];
+   const sigColW = CW / 4;
+
+   ctx.fillStyle = '#cbd5e1';
+   ctx.fillRect(PAD, sigY, CW, sigHeadH);
+   ctx.strokeStyle = '#1e293b';
+   ctx.lineWidth = 2.5;
+   ctx.strokeRect(PAD, sigY, CW, sigH);
+   ctx.beginPath();
+   ctx.moveTo(PAD, sigY + sigHeadH);
+   ctx.lineTo(PAD + CW, sigY + sigHeadH);
+   ctx.stroke();
+
+   for (let i = 0; i < 4; i++) {
+     const sx = PAD + i * sigColW;
+     if (i > 0) {
+       ctx.beginPath();
+       ctx.moveTo(sx, sigY);
+       ctx.lineTo(sx, sigY + sigH);
+       ctx.stroke();
+     }
+     ctx.textAlign = 'center';
+     ctx.fillStyle = '#0f172a';
+     ctx.font = 'bold 20px Inter, Prompt, sans-serif';
+     ctx.fillText(sigTitles[i], sx + sigColW / 2, sigY + 35);
+   }
+   ctx.textAlign = 'left';
+
+   // 5. ท้ายเอกสารควบคุม (SD-YAR-004 / SD-YAR-005 / FM-YAR-002 Rev.09)
+   const footY = sigY + sigH + 34;
+   ctx.fillStyle = '#1e293b';
+   ctx.font = '500 17px Prompt, sans-serif';
+   ctx.fillText('**Full hard อ้างอิงตามเอกสารหมายเลข SD-YAR-004', PAD, footY);
+   ctx.fillText('**Finish good product and Semi product อ้างอิงตามเอกสารหมายเลข SD-YAR-005', PAD, footY + 26);
+
+   ctx.textAlign = 'right';
+   ctx.fillStyle = '#0f172a';
+   ctx.font = 'bold 19px Inter, sans-serif';
+   ctx.fillText('FM-YAR-002 Rev.09', W - PAD, footY);
+   ctx.fillStyle = '#475569';
+   ctx.font = '500 16px Prompt, sans-serif';
+   ctx.fillText(`Reported by: ${rec.empId || ''} ${rec.empName || '-'}`, W - PAD, footY + 26);
+   ctx.textAlign = 'left';
+
+   try {
+     return canvas.toDataURL('image/png');
+   } catch (e) {
+     return '';
+   }
+ }
+
     function loadSingleImg(url, useCors = true, timeoutMs = 8000) {
       return new Promise((resolve) => {
         if (!url) { resolve(null); return; }
