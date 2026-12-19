@@ -6048,22 +6048,24 @@ function sendMonthlySummaryEmailAuto() {
    if (!modal || !loading || !imgEl) return;
 
    const isCoilReport = rec.workType === 'แจ้งคอยล์เสียหาย';
-   subTitle.textContent = isCoilReport
-     ? `Coils Abnormal Report (FM-YAR-002 Rev.09) • ${rec.id}`
-     : `บัตรสรุปผลงาน • ${rec.id}`;
-   loading.classList.remove('hidden');
-   imgEl.classList.add('hidden');
-   modal.classList.remove('hidden');
+const coilRunNo = isCoilReport ? getCoilRunningNo(rec) : '';
+subTitle.textContent = isCoilReport
+  ? `Coils Abnormal Report (FM-YAR-002 Rev.09) • No. ${coilRunNo}`
+  : `บัตรสรุปผลงาน • ${rec.id}`;
+loading.classList.remove('hidden');
+imgEl.classList.add('hidden');
+modal.classList.remove('hidden');
 
-   if (isCoilReport) {
-     const parsedCoil = parseCoilRecordData(rec);
-     const safeNo = (parsedCoil.coilNo || rec.id || 'COIL').replace(/[^A-Za-z0-9_-]/g, '');
-     latestWorkSlipFileName = `FM-YAR-002_Rev09_${safeNo}.png`;
-     latestWorkSlipDataUrl = await generateCoilAbnormalReportCanvas(rec);
-   } else {
-     latestWorkSlipFileName = `Slip_${rec.empId || 'EMP'}_${rec.id || Date.now()}.png`;
-     latestWorkSlipDataUrl = await generateWorkSlipCanvas(rec);
-   }
+if (isCoilReport) {
+  const parsedCoil = parseCoilRecordData(rec);
+  const safeNo = (parsedCoil.coilNo || rec.id || 'COIL').replace(/[^A-Za-z0-9_-]/g, '');
+  const safeRun = coilRunNo.replace('/', '-');
+  latestWorkSlipFileName = `FM-YAR-002_Rev09_${safeRun}_${safeNo}.png`;
+  latestWorkSlipDataUrl = await generateCoilAbnormalReportCanvas(rec);
+} else {
+  latestWorkSlipFileName = `Slip_${rec.empId || 'EMP'}_${rec.id || Date.now()}.png`;
+  latestWorkSlipDataUrl = await generateWorkSlipCanvas(rec);
+}
 
    imgEl.src = latestWorkSlipDataUrl;
    loading.classList.add('hidden');
@@ -6110,7 +6112,54 @@ function sendMonthlySummaryEmailAuto() {
    return `${day} ${monthName} ${year}`;
  }
 
- function parseCoilRecordData(rec) {
+ function getCoilYearSuffix(dateStr) {
+   const str = String(dateStr || '').trim();
+   let year = new Date().getFullYear();
+   const dm = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+   const iso = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+   if (dm) {
+     year = Number(dm[3]);
+     if (year > 2400) year -= 543;
+   } else if (iso) {
+     year = Number(iso[1]);
+     if (year > 2400) year -= 543;
+   }
+   return String(year).slice(-2);
+ }
+
+ function getNextCoilReportNo(dateStr, excludeId = null) {
+   const yy = getCoilYearSuffix(dateStr);
+   const sameYearCoils = records.filter(r =>
+     r.workType === 'แจ้งคอยล์เสียหาย' &&
+     String(r.id) !== String(excludeId || '') &&
+     getCoilYearSuffix(r.date) === yy
+   );
+   let maxSeq = sameYearCoils.length;
+   sameYearCoils.forEach(r => {
+     const savedNo = r.coilReportNo || r.coilData?.reportNo || '';
+     const m = String(savedNo).match(/^(\d+)\/(\d{2})$/);
+     if (m && m[2] === yy) {
+       maxSeq = Math.max(maxSeq, Number(m[1]));
+     }
+   });
+   return `${String(maxSeq + 1).padStart(2, '0')}/${yy}`;
+ }
+
+ function getCoilRunningNo(rec) {
+   if (!rec) return '-';
+   const savedNo = rec.coilReportNo || rec.coilData?.reportNo || '';
+   if (/^\d+\/\d{2}$/.test(String(savedNo))) return String(savedNo);
+
+   // คำนวณลำดับย้อนหลังสำหรับรายการเดิมที่บันทึกไว้ก่อนหน้า (เรียงจากเก่าไปใหม่รวมทุกประเภทคอยล์)
+   const yy = getCoilYearSuffix(rec.date);
+   const chronological = [...records].reverse().filter(r =>
+     r.workType === 'แจ้งคอยล์เสียหาย' && getCoilYearSuffix(r.date) === yy
+   );
+   const idx = chronological.findIndex(r => String(r.id) === String(rec.id));
+   const seq = idx >= 0 ? idx + 1 : chronological.length + 1;
+   return `${String(seq).padStart(2, '0')}/${yy}`;
+ }
+    function parseCoilRecordData(rec) {
    if (rec.coilData) {
      return {
        coilType: rec.coilData.coilType || rec.mainArea || '',
@@ -6507,10 +6556,12 @@ function sendMonthlySummaryEmailAuto() {
    }
    ctx.textAlign = 'right';
 
-   // เลขที่เอกสาร No.
-   ctx.fillStyle = '#334155';
-   ctx.font = 'bold 18px Inter, Prompt, sans-serif';
-   ctx.fillText(`No.  ${rec.id || '____________'}`, W - PAD, 152);
+   // เลขที่เอกสาร No. (รันลำดับต่อปีรวมทุกประเภทคอยล์ เช่น 01/27, 09/27)
+   const reportRunningNo = getCoilRunningNo(rec);
+   ctx.textAlign = 'right';
+   ctx.fillStyle = '#0f172a';
+   ctx.font = 'bold 20px Inter, Prompt, sans-serif';
+   ctx.fillText(`No.  ${reportRunningNo}`, W - PAD, 152);
    ctx.textAlign = 'left';
 
    // 2. ตารางหัวข้อมูล (Date / Coil no. / Damaged level / Coil location / Status)
