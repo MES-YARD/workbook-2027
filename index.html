@@ -4387,7 +4387,7 @@
                     ${isLineEligible ? '✓ อนุมัติ & แจ้งเตือน LINE' : '✓ อนุมัติรายการ'}
                   </button>
                 ` : ''}
-                <button type="button" onclick="openWorkSlipById('${r.id}')" class="px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold">🎫 บัตรสรุป</button>
+                <button type="button" onclick="openWorkSlipById('${r.id}')" class="px-2.5 py-1.5 rounded-xl border ${r.workType === 'แจ้งคอยล์เสียหาย' ? 'border-orange-300 bg-orange-50 hover:bg-orange-100 text-orange-900' : 'border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800'} text-xs font-bold">${r.workType === 'แจ้งคอยล์เสียหาย' ? '📄 ฟอร์ม FM-YAR-002' : '🎫 บัตรสรุป'}</button>
                 <button type="button" onclick="openDetailModal('${r.id}')" class="px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold">ดูรายละเอียด</button>
                 <button type="button" onclick="editRecord('${r.id}')" class="px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold">แก้ไข</button>
                 <button type="button" onclick="promptDeleteRecord('${r.id}')" class="px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">ลบ</button>
@@ -5978,37 +5978,112 @@ function sendMonthlySummaryEmailAuto() {
     }
 
     async function openWorkSlipModal(rec) {
-      const modal = document.getElementById('workSlipModal');
-      const loading = document.getElementById('workSlipLoading');
-      const imgEl = document.getElementById('workSlipPreviewImg');
-      const subTitle = document.getElementById('workSlipSubTitle');
-      if (!modal || !loading || !imgEl) return;
+   const modal = document.getElementById('workSlipModal');
+   const loading = document.getElementById('workSlipLoading');
+   const imgEl = document.getElementById('workSlipPreviewImg');
+   const subTitle = document.getElementById('workSlipSubTitle');
+   if (!modal || !loading || !imgEl) return;
 
-      subTitle.textContent = `บัตรสรุปผลงาน • ${rec.id}`;
-      loading.classList.remove('hidden');
-      imgEl.classList.add('hidden');
-      modal.classList.remove('hidden');
+   const isCoilReport = rec.workType === 'แจ้งคอยล์เสียหาย';
+   subTitle.textContent = isCoilReport
+     ? `Coils Abnormal Report (FM-YAR-002 Rev.09) • ${rec.id}`
+     : `บัตรสรุปผลงาน • ${rec.id}`;
+   loading.classList.remove('hidden');
+   imgEl.classList.add('hidden');
+   modal.classList.remove('hidden');
 
-      latestWorkSlipFileName = `Slip_${rec.empId || 'EMP'}_${rec.id || Date.now()}.png`;
-      latestWorkSlipDataUrl = await generateWorkSlipCanvas(rec);
+   if (isCoilReport) {
+     const parsedCoil = parseCoilRecordData(rec);
+     const safeNo = (parsedCoil.coilNo || rec.id || 'COIL').replace(/[^A-Za-z0-9_-]/g, '');
+     latestWorkSlipFileName = `FM-YAR-002_Rev09_${safeNo}.png`;
+     latestWorkSlipDataUrl = await generateCoilAbnormalReportCanvas(rec);
+   } else {
+     latestWorkSlipFileName = `Slip_${rec.empId || 'EMP'}_${rec.id || Date.now()}.png`;
+     latestWorkSlipDataUrl = await generateWorkSlipCanvas(rec);
+   }
 
-      imgEl.src = latestWorkSlipDataUrl;
-      loading.classList.add('hidden');
-      imgEl.classList.remove('hidden');
-    }
+   imgEl.src = latestWorkSlipDataUrl;
+   loading.classList.add('hidden');
+   imgEl.classList.remove('hidden');
+ }
 
-    function closeWorkSlipModal() {
-      document.getElementById('workSlipModal')?.classList.add('hidden');
-    }
+ function closeWorkSlipModal() {
+   document.getElementById('workSlipModal')?.classList.add('hidden');
+ }
 
-    function downloadWorkSlipImage() {
-      if (!latestWorkSlipDataUrl) return;
-      const a = document.createElement('a');
-      a.href = latestWorkSlipDataUrl;
-      a.download = latestWorkSlipFileName;
-      a.click();
-      showToast('📥 ดาวน์โหลดบัตรสรุปลงเครื่องเรียบร้อยแล้ว');
-    }
+ function downloadWorkSlipImage() {
+   if (!latestWorkSlipDataUrl) return;
+   const a = document.createElement('a');
+   a.href = latestWorkSlipDataUrl;
+   a.download = latestWorkSlipFileName;
+   a.click();
+   showToast('📥 ดาวน์โหลดรูปภาพลงเครื่องเรียบร้อยแล้ว');
+ }
+
+ function printWorkSlipA4() {
+   if (!latestWorkSlipDataUrl) return;
+   const win = window.open('', '_blank', 'width=900,height=1150');
+   if (!win) {
+     showToast('⚠️ เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณากดปุ่มดาวน์โหลดรูปภาพแทน');
+     return;
+   }
+   win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escapeHtml(latestWorkSlipFileName)}</title>
+     <style>
+       @page { size: A4 portrait; margin: 6mm; }
+       body { margin: 0; padding: 0; display: flex; justify-content: center; align-items: flex-start; background: #fff; }
+       img { max-width: 100%; max-height: 284mm; width: auto; height: auto; display: block; }
+     </style></head><body><img src="${latestWorkSlipDataUrl}" onload="setTimeout(function(){ window.print(); }, 250);"></body></html>`);
+   win.document.close();
+ }
+
+ function formatEnglishDateForForm(thaiDateStr) {
+   const m = String(thaiDateStr || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+   if (!m) return thaiDateStr || '-';
+   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+   const day = String(Number(m[1])).padStart(2, '0');
+   const monthName = months[Number(m[2]) - 1] || m[2];
+   let year = Number(m[3]);
+   if (year > 2400) year -= 543;
+   return `${day} ${monthName} ${year}`;
+ }
+
+ function parseCoilRecordData(rec) {
+   if (rec.coilData) {
+     return {
+       coilType: rec.coilData.coilType || rec.mainArea || '',
+       workType: rec.coilData.workType || 'Receiving (รับ)',
+       coilNo: rec.coilData.coilNo || '-',
+       coilPos: rec.coilData.coilPos || '-',
+       coilTruck: rec.coilData.coilTruck || '-',
+       coilStatus: rec.coilData.coilStatus || '-',
+       coilPart: rec.coilData.coilPart || '',
+       coilCause: rec.coilData.coilCause || '',
+       coilSev: rec.coilData.coilSev || 'ระดับ 2 (Level 2)',
+       coilDetail: rec.coilData.coilDetail || '',
+       diagramMarks: Array.isArray(rec.coilData.diagramMarks) ? rec.coilData.diagramMarks : []
+     };
+   }
+   // รองรับรายการเก่าที่บันทึกไว้ก่อนอัปเดตฟอร์ม
+   const subM = String(rec.subArea || '').match(/Coil:\s*(.*?)\s*\|\s*จุดวาง:\s*(.*)/);
+   const befM = String(rec.beforeCondition || '').match(/ตำแหน่ง:\s*(.*?)\s*\|\s*สาเหตุ:\s*(.*)/);
+   const actM = String(rec.actionMethod || '').match(/ลักษณะเสียหาย:\s*(.*?)\s*\|\s*ระดับ:\s*(.*)/);
+   const stM = String(rec.afterCondition || '').match(/Status:\s*([^|]+)/);
+   const trM = String(rec.afterCondition || '').match(/ทะเบียนรถ:\s*(.+)$/);
+   const wkM = String(rec.afterCondition || '').match(/งาน:\s*([^|]+)/);
+   return {
+     coilType: rec.mainArea || '',
+     workType: wkM ? wkM[1].trim() : 'Receiving (รับ)',
+     coilNo: subM ? subM[1].trim() : '-',
+     coilPos: subM ? subM[2].trim() : '-',
+     coilTruck: trM ? trM[1].trim() : '-',
+     coilStatus: stM ? stM[1].trim() : '-',
+     coilPart: befM ? befM[1].trim() : '',
+     coilCause: befM ? befM[2].trim() : '',
+     coilSev: actM ? actM[2].trim() : 'ระดับ 2 (Level 2)',
+     coilDetail: actM ? actM[1].trim() : (rec.actionMethod || ''),
+     diagramMarks: []
+   };
+ }
 
     function loadSingleImg(url, useCors = true, timeoutMs = 8000) {
       return new Promise((resolve) => {
