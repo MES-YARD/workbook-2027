@@ -744,6 +744,25 @@
               </div>
             </div>
 
+            <!-- 1.5 ประเภทงาน (Type Works - FM-YAR-002 Rev.09) -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">ประเภทงานขณะเกิดเหตุ (Type Works) <span class="text-rose-500">*</span></label>
+              <input type="hidden" id="coilWorkTypeInput" value="Receiving (รับ)">
+              <div class="grid grid-cols-3 gap-2" id="coilWorkTypeButtons">
+                <button type="button" onclick="selectCoilWorkType('Receiving (รับ)')" data-wtype="Receiving (รับ)"
+                  class="coil-work-btn px-3 py-2 rounded-xl border-2 border-orange-600 bg-orange-50 text-orange-950 text-xs font-extrabold transition">
+                  📥 Receiving (รับ)
+                </button>
+                <button type="button" onclick="selectCoilWorkType('Delivery (ส่ง)')" data-wtype="Delivery (ส่ง)"
+                  class="coil-work-btn px-3 py-2 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-white text-slate-700 text-xs font-bold transition">
+                  🚚 Delivery (ส่ง)
+                </button>
+                <button type="button" onclick="selectCoilWorkType('Moving (ย้าย)')" data-wtype="Moving (ย้าย)"
+                  class="coil-work-btn px-3 py-2 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-white text-slate-700 text-xs font-bold transition">
+                  🏗️ Moving (ย้าย)
+                </button>
+              </div>
+            </div>
             <!-- 2. หมายเลขคอยล์ / ตำแหน่งวางคอยล์ / ทะเบียนรถ -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
               <div>
@@ -812,6 +831,29 @@
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-orange-500 outline-none text-sm font-medium">
             </div>
 
+           <!-- 4.5 มาร์กจุดชนบนรูปคอยล์ (สำหรับ FM-YAR-002 Rev.09) -->
+            <div class="rounded-2xl bg-rose-50/50 border border-rose-200 p-3.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <label class="block text-xs font-bold text-rose-950">
+                  🎯 มาร์กจุดเสียหายบนรูปคอยล์ (เลือกได้มากกว่า 1 ด้าน เพื่อแปะจุดชนในฟอร์ม FM-YAR-002)
+                </label>
+                <span id="coilDiagramMarksLabel" class="text-[11px] font-bold text-rose-700">ยังไม่ได้มาร์กจุด</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="toggleCoilDiagramMark('Left')" data-mark="Left"
+                  class="coil-mark-btn px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white hover:bg-rose-50 text-slate-700 text-xs font-bold transition">
+                  ⬅️ Left (ซ้าย)
+                </button>
+                <button type="button" onclick="toggleCoilDiagramMark('Right')" data-mark="Right"
+                  class="coil-mark-btn px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white hover:bg-rose-50 text-slate-700 text-xs font-bold transition">
+                  ➡️ Right (ขวา)
+                </button>
+                <button type="button" onclick="toggleCoilDiagramMark('OD')" data-mark="OD"
+                  class="coil-mark-btn px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white hover:bg-rose-50 text-slate-700 text-xs font-bold transition">
+                  ⭕ OD (นอก)
+                </button>
+              </div>
+            </div> 
             <!-- 5. สาเหตุความเสียหาย -->
             <div>
               <label for="coilDamageCauseInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -873,6 +915,13 @@
                 <button type="button" onclick="toggleChipValue('coilDamageDetailInput', 'รอยครูด/ถลอกลึก (Deep Scratch / Abrasion)')" class="px-2.5 py-1 rounded-lg text-xs bg-orange-50 hover:bg-orange-100 text-orange-900 border border-orange-200 transition">+ รอยครูด/ถลอกลึก</button>
                 <button type="button" onclick="toggleChipValue('coilDamageDetailInput', 'สายรัด/หีบห่อขาด (Strap / Packaging Torn)')" class="px-2.5 py-1 rounded-lg text-xs bg-orange-50 hover:bg-orange-100 text-orange-900 border border-orange-200 transition">+ สายรัด/หีบห่อขาด</button>
                 <button type="button" onclick="toggleChipValue('coilDamageDetailInput', 'เปียกน้ำ/คราบสนิม (Wet / Rust Stain)')" class="px-2.5 py-1 rounded-lg text-xs bg-orange-50 hover:bg-orange-100 text-orange-900 border border-orange-200 transition">+ เปียกน้ำ/คราบสนิม</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mb-2">
+                <span class="text-[11px] font-bold text-slate-500 self-center">ประโยครายงาน (EN):</span>
+                <button type="button" onclick="toggleChipValue('coilDamageDetailInput', 'FH damaged during transport.')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 transition">+ FH damaged during transport</button>
+                <button type="button" onclick="toggleChipValue('coilDamageDetailInput', 'Found the coil damaged from the collision on the left side.')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 transition">+ Collision on left side</button>
+                <button type="button" onclick="toggleChipValue('coilDamageDetailInput', 'Found the coil damaged from the collision on the right side.')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 transition">+ Collision on right side</button>
+                <button type="button" onclick="toggleChipValue('coilDamageDetailInput', 'Found the coil damaged on the OD surface.')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 transition">+ Damaged on OD</button>
               </div>
               <textarea id="coilDamageDetailInput" rows="2" placeholder="ระบุลักษณะความเสียหายเพิ่มเติม..."
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-orange-500 outline-none text-sm"></textarea>
@@ -2652,6 +2701,45 @@
       });
     }
 
+    let coilDiagramMarks = [];
+
+    function selectCoilWorkType(wtype) {
+      const input = document.getElementById('coilWorkTypeInput');
+      if (input) input.value = wtype;
+      document.querySelectorAll('.coil-work-btn').forEach(btn => {
+        if (btn.dataset.wtype === wtype) {
+          btn.className = 'coil-work-btn px-3 py-2 rounded-xl border-2 border-orange-600 bg-orange-50 text-orange-950 text-xs font-extrabold transition';
+        } else {
+          btn.className = 'coil-work-btn px-3 py-2 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-white text-slate-700 text-xs font-bold transition';
+        }
+      });
+    }
+
+    function toggleCoilDiagramMark(side) {
+      if (coilDiagramMarks.includes(side)) {
+        coilDiagramMarks = coilDiagramMarks.filter(s => s !== side);
+      } else {
+        coilDiagramMarks.push(side);
+      }
+      updateCoilDiagramMarkUI();
+    }
+
+    function updateCoilDiagramMarkUI() {
+      document.querySelectorAll('.coil-mark-btn').forEach(btn => {
+        if (coilDiagramMarks.includes(btn.dataset.mark)) {
+          btn.className = 'coil-mark-btn px-3 py-2.5 rounded-xl border-2 border-rose-600 bg-rose-600 text-white text-xs font-extrabold shadow-xs transition';
+        } else {
+          btn.className = 'coil-mark-btn px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white hover:bg-rose-50 text-slate-700 text-xs font-bold transition';
+        }
+      });
+      const lbl = document.getElementById('coilDiagramMarksLabel');
+      if (lbl) {
+        lbl.textContent = coilDiagramMarks.length > 0
+          ? `มาร์กจุดชนแล้ว: ${coilDiagramMarks.join(', ')}`
+          : 'ยังไม่ได้มาร์กจุด';
+      }
+    }
+
     function selectCoilSeverity(sev) {
       document.getElementById('coilSeverityInput').value = sev;
       document.querySelectorAll('.coil-sev-btn').forEach(btn => {
@@ -3848,6 +3936,7 @@
         });
       } else if (workType === 'แจ้งคอยล์เสียหาย') {
         const coilType = document.getElementById('coilTypeInput').value;
+        const coilWorkType = document.getElementById('coilWorkTypeInput')?.value || 'Receiving (รับ)';
         const coilNo = document.getElementById('coilNoInput').value.trim().toUpperCase();
         const coilPos = document.getElementById('coilPositionInput').value.trim();
         const coilTruck = document.getElementById('coilTruckInput').value.trim() || '-';
@@ -3862,6 +3951,7 @@
           return;
         }
         const photos = [1, 2, 3, 4].map(i => currentPhotos[`improve_${i}`]).filter(Boolean);
+        const marksToSave = [...coilDiagramMarks];
         newRecordsToSave.push({
           id: editingId || generateRecordId(),
           empId, empName, date: dateStr, startTime, endTime, totalMinutes,
@@ -3870,11 +3960,26 @@
           subArea: `Coil: ${coilNo} | จุดวาง: ${coilPos}`,
           beforeCondition: `ตำแหน่ง: ${coilPart} | สาเหตุ: ${coilCause}`,
           actionMethod: `ลักษณะเสียหาย: ${coilDetail} | ระดับ: ${coilSev}`,
-          afterCondition: `Status: ${coilStatus} | ทะเบียนรถ: ${coilTruck}`,
+          afterCondition: `Status: ${coilStatus} | งาน: ${coilWorkType} | ทะเบียนรถ: ${coilTruck}`,
+          coilData: {
+            coilType,
+            workType: coilWorkType,
+            coilNo,
+            coilPos,
+            coilTruck,
+            coilStatus,
+            coilPart,
+            coilCause,
+            coilSev,
+            coilDetail,
+            diagramMarks: marksToSave
+          },
           beforePhotos: photos,
           afterPhotos: [],
           approvalStatus: 'pending'
         });
+        coilDiagramMarks = [];
+        updateCoilDiagramMarkUI();
       } else if (workType === 'ข้อเสนอแนะ') {
         const cat = document.getElementById('suggestionCategory').value;
         const spot = document.getElementById('suggestionSpot').value.trim();
