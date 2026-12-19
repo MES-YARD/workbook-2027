@@ -3785,55 +3785,63 @@
           beforePhotos, afterPhotos, approvalStatus: 'pending'
         });
       } else if (workType === '5S Daily') {
-        const dailyArea = document.getElementById('dailyAreaInput').value;
-        const dailyDay = document.getElementById('dailyDayInput').value;
-        const participants = getAllDailyParticipants();
-        if (participants.length === 0) {
-          showToast('⚠️ กรุณาระบุผู้ทำกิจกรรม 5S Daily อย่างน้อย 1 คน');
-          return;
-        }
-        const beforePhotos = [1, 2, 3, 4, 5, 6].map(i => currentPhotos[`before_${i}`]).filter(Boolean);
-        const afterPhotos = [1, 2, 3, 4, 5, 6].map(i => currentPhotos[`after_${i}`]).filter(Boolean);
-        const note = document.getElementById('dailyNoteInput').value.trim();
-        const teamNames = participants.map(p => `${p.code} ${p.name}`).join(', ');
+     const dailyArea = document.getElementById('dailyAreaInput').value;
+     const dailyDay = document.getElementById('dailyDayInput').value;
+     const participants = getAllDailyParticipants();
+     if (participants.length === 0) {
+       showToast('⚠️ กรุณาระบุผู้ทำกิจกรรม 5S Daily อย่างน้อย 1 คน');
+       return;
+     }
+     const beforePhotos = [1, 2, 3, 4, 5, 6].map(i => currentPhotos[`before_${i}`]).filter(Boolean);
+     const afterPhotos = [1, 2, 3, 4, 5, 6].map(i => currentPhotos[`after_${i}`]).filter(Boolean);
+     const note = document.getElementById('dailyNoteInput').value.trim();
+     const teamNames = participants.map(p => `${p.code} ${p.name}`).join(', ');
+     const participantList = participants.map(p => ({ code: p.code, name: p.name }));
 
-        participants.forEach((p, idx) => {
-          newRecordsToSave.push({
-            id: idx === 0 ? (editingId || generateRecordId()) : generateRecordId(),
-            empId: p.code, empName: p.name, date: dateStr, startTime, endTime, totalMinutes,
-            workType, mainArea: dailyArea, subArea: dailyDay,
-            beforeCondition: `ผู้ร่วมทำ (${participants.length} คน): ${teamNames}`,
-            actionMethod: note || 'ทำความสะอาดและจัดระเบียบ 5S ประจำวัน',
-            afterCondition: 'เรียบร้อยตามมาตรฐาน 5S Daily',
-            beforePhotos: idx === 0 ? beforePhotos : [],
-            afterPhotos: idx === 0 ? afterPhotos : [],
-            approvalStatus: 'pending'
-          });
-        });
-      } else if (workType === 'ประชุมต่อกะ / รับงาน') {
-        const meetArea = document.getElementById('meetingAreaInput').value;
-        const participants = getAllMeetingParticipants();
-        if (participants.length === 0) {
-          showToast('⚠️ กรุณาระบุรายชื่อผู้เข้าร่วมประชุมอย่างน้อย 1 คน');
-          return;
-        }
-        const photos = [1, 2, 3, 4].map(i => currentPhotos[`improve_${i}`]).filter(Boolean);
-        const topic = document.getElementById('meetingTopicInput').value.trim() || 'ประชุมต่อกะ / รับงานประจำวัน';
-        const namesSummary = participants.map(p => `${p.code} ${p.name}`).join(', ');
+     participants.forEach((p, idx) => {
+       newRecordsToSave.push({
+         id: idx === 0 ? (editingId || generateRecordId()) : generateRecordId(),
+         empId: p.code, empName: p.name,
+         recorderId: empId, recorderName: empName,
+         participants: participantList,
+         date: dateStr, startTime, endTime, totalMinutes,
+         workType, mainArea: dailyArea, subArea: dailyDay,
+         beforeCondition: `ผู้ร่วมทำ (${participants.length} คน): ${teamNames}`,
+         actionMethod: note || 'ทำความสะอาดและจัดระเบียบ 5S ประจำวัน',
+         afterCondition: 'เรียบร้อยตามมาตรฐาน 5S Daily',
+         beforePhotos: idx === 0 ? beforePhotos : [],
+         afterPhotos: idx === 0 ? afterPhotos : [],
+         approvalStatus: 'pending'
+       });
+     });
+   } else if (workType === 'ประชุมต่อกะ / รับงาน') {
+     const meetArea = document.getElementById('meetingAreaInput').value;
+     const participants = getAllMeetingParticipants();
+     if (participants.length === 0) {
+       showToast('⚠️ กรุณาระบุรายชื่อผู้เข้าร่วมประชุมอย่างน้อย 1 คน');
+       return;
+     }
+     const photos = [1, 2, 3, 4].map(i => currentPhotos[`improve_${i}`]).filter(Boolean);
+     const topic = document.getElementById('meetingTopicInput').value.trim() || 'ประชุมต่อกะ / รับงานประจำวัน';
+     const namesSummary = participants.map(p => `${p.code} ${p.name}`).join(', ');
+     const participantList = participants.map(p => ({ code: p.code, name: p.name }));
 
-        participants.forEach((p, idx) => {
-          newRecordsToSave.push({
-            id: idx === 0 ? (editingId || generateRecordId()) : generateRecordId(),
-            empId: p.code, empName: p.name, date: dateStr, startTime, endTime, totalMinutes,
-            workType, mainArea: `โซน ${meetArea}`, subArea: `ผู้เข้าร่วม ${participants.length} คน`,
-            beforeCondition: `หัวข้อประชุม: ${topic}`,
-            actionMethod: `รายชื่อผู้เข้าประชุม: ${namesSummary}`,
-            afterCondition: 'รับทราบแผนงานและความปลอดภัยครบถ้วน',
-            beforePhotos: idx === 0 ? photos : [],
-            afterPhotos: [],
-            approvalStatus: 'pending'
-          });
-        });
+     participants.forEach((p, idx) => {
+       newRecordsToSave.push({
+         id: idx === 0 ? (editingId || generateRecordId()) : generateRecordId(),
+         empId: p.code, empName: p.name,
+         recorderId: empId, recorderName: empName,
+         participants: participantList,
+         date: dateStr, startTime, endTime, totalMinutes,
+         workType, mainArea: `โซน ${meetArea}`, subArea: `ผู้เข้าร่วม ${participants.length} คน`,
+         beforeCondition: `หัวข้อประชุม: ${topic}`,
+         actionMethod: `รายชื่อผู้เข้าประชุม: ${namesSummary}`,
+         afterCondition: 'รับทราบแผนงานและความปลอดภัยครบถ้วน',
+         beforePhotos: idx === 0 ? photos : [],
+         afterPhotos: [],
+         approvalStatus: 'pending'
+       });
+     });
       } else if (workType === 'แจ้งคอยล์เสียหาย') {
         const coilType = document.getElementById('coilTypeInput').value;
         const coilNo = document.getElementById('coilNoInput').value.trim().toUpperCase();
@@ -5931,268 +5939,543 @@ function sendMonthlySummaryEmailAuto() {
       ctx.stroke();
     }
 
-    async function generateWorkSlipCanvas(rec) {
-      const themes = {
-        'พื้นที่รับผิดชอบประจำเดือน': { c1: '#059669', c2: '#0d9488', light: '#ecfdf5', text: '#065f46' },
-        '5S Daily': { c1: '#0d9488', c2: '#0891b2', light: '#f0fdfa', text: '#115e59' },
-        'ประชุมต่อกะ / รับงาน': { c1: '#0284c7', c2: '#2563eb', light: '#f0f9ff', text: '#075985' },
-        'แจ้งคอยล์เสียหาย': { c1: '#ea580c', c2: '#dc2626', light: '#fff7ed', text: '#9a3412' },
-        'ข้อเสนอแนะ': { c1: '#2563eb', c2: '#4f46e5', light: '#eff6ff', text: '#1e40af' },
-        'ค้นหาจุดเสี่ยง': { c1: '#d97706', c2: '#ea580c', light: '#fffbeb', text: '#92400e' },
-        'แจ้งจุดรั่ว': { c1: '#e11d48', c2: '#db2777', light: '#fff1f2', text: '#9f1239' },
-        'งานพิเศษ': { c1: '#7c3aed', c2: '#9333ea', light: '#faf5ff', text: '#6b21a8' },
-        'ปัญหาพฤติกรรมเพื่อนร่วมงาน': { c1: '#4338ca', c2: '#312e81', light: '#eef2ff', text: '#3730a3' }
-      };
-      const theme = themes[rec.workType] || themes['พื้นที่รับผิดชอบประจำเดือน'];
+    function fitSlipText(ctx, text, maxWidth) {
+   const str = String(text || '');
+   if (ctx.measureText(str).width <= maxWidth) return str;
+   let out = str;
+   while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) {
+     out = out.slice(0, -1);
+   }
+   return out.trimEnd() + '…';
+ }
 
-      const W = 900;
-      const PAD = 48;
-      const CONTENT_W = W - PAD * 2;
-      const isFiveS = rec.workType === 'พื้นที่รับผิดชอบประจำเดือน' || rec.workType === '5S Daily';
+ function formatEmpTeamZoneForSlip(empObj) {
+   if (!empObj) return '';
+   const zoneThai = getZoneThaiLabel(empObj.zone);
+   if (empObj.team && empObj.team.includes(zoneThai)) return ` (${empObj.team})`;
+   return ` (${empObj.team} • ${zoneThai})`;
+ }
 
-      const detailItems = [];
-      if (rec.beforeCondition) detailItems.push({ title: isFiveS ? 'สภาพก่อนทำ' : 'ข้อมูล / รายละเอียด', val: rec.beforeCondition, dot: '#f59e0b' });
-      if (rec.actionMethod) detailItems.push({ title: isFiveS ? 'วิธีทำ' : 'การดำเนินการ', val: rec.actionMethod, dot: '#3b82f6' });
-      if (rec.afterCondition) detailItems.push({ title: isFiveS ? 'สภาพหลังทำ' : 'ผลลัพธ์ / สถานะ', val: rec.afterCondition, dot: '#10b981' });
+ function parseParticipantsTextForSlip(rawText) {
+   if (!rawText) return [];
+   return String(rawText)
+     .split(',')
+     .map(s => s.trim())
+     .filter(Boolean)
+     .map(item => {
+       const m = item.match(/^([A-Za-z0-9_-]+)\s+(.+)$/);
+       return m ? { code: m[1].toUpperCase(), name: m[2].trim() } : { code: '-', name: item };
+     });
+ }
 
-      const beforeSrcs = (rec.beforePhotos || []).filter(Boolean);
-      const afterSrcs = (rec.afterPhotos || []).filter(Boolean);
-      const [beforeImgs, afterImgs] = await Promise.all([
-        Promise.all(beforeSrcs.map(loadImageForSlip)),
-        Promise.all(afterSrcs.map(loadImageForSlip))
-      ]);
+ function extractSlipPeopleAndDetails(rec) {
+   const wt = rec.workType || '';
+   let participants = [];
 
-      const photoSections = [];
-      if (beforeSrcs.length > 0 && afterSrcs.length > 0) {
-        photoSections.push({ title: `รูปก่อนทำ (${beforeSrcs.length} รูป)`, color: '#d97706', bg: '#fef3c7', imgs: beforeImgs });
-        photoSections.push({ title: `รูปหลังทำ (${afterSrcs.length} รูป)`, color: '#059669', bg: '#d1fae5', imgs: afterImgs });
-      } else if (beforeSrcs.length > 0) {
-        photoSections.push({
-          title: isFiveS ? `รูปก่อนทำ (${beforeSrcs.length} รูป)` : `รูปภาพประกอบ (${beforeSrcs.length} รูป)`,
-          color: theme.text, bg: theme.light, imgs: beforeImgs
-        });
-      } else if (afterSrcs.length > 0) {
-        photoSections.push({ title: `รูปหลังทำ (${afterSrcs.length} รูป)`, color: '#059669', bg: '#d1fae5', imgs: afterImgs });
-      }
+   if (Array.isArray(rec.participants) && rec.participants.length > 0) {
+     participants = rec.participants.map(p => ({
+       code: String(p.code || '-').toUpperCase(),
+       name: String(p.name || '-').trim()
+     }));
+   } else if (wt === '5S Daily') {
+     const m = String(rec.beforeCondition || '').match(/ผู้ร่วมทำ.*?:\s*(.+)/);
+     if (m && m[1]) participants = parseParticipantsTextForSlip(m[1]);
+   } else if (wt === 'ประชุมต่อกะ / รับงาน') {
+     const m = String(rec.actionMethod || '').match(/รายชื่อผู้เข้าประชุม\s*:\s*(.+)/);
+     if (m && m[1]) participants = parseParticipantsTextForSlip(m[1]);
+   } else if (wt === 'ปัญหาพฤติกรรมเพื่อนร่วมงาน') {
+     const m = String(rec.beforeCondition || '').match(/\|\s*พยาน\s*:\s*(.+)$/);
+     if (m && m[1] && !m[1].includes('ไม่มีพยาน')) {
+       participants = parseParticipantsTextForSlip(m[1]);
+     }
+   }
 
-      // วัดความสูงทั้งหมดล่วงหน้า
-      const measureCanvas = document.createElement('canvas');
-      const mCtx = measureCanvas.getContext('2d');
-      mCtx.font = '400 20px Prompt, sans-serif';
-      detailItems.forEach(item => {
-        item.lines = wrapThaiTextForSlip(mCtx, item.val, CONTENT_W - 36);
-      });
+   // กำหนด "ผู้บันทึก"
+   let recorderId = rec.recorderId || '';
+   let recorderName = rec.recorderName || '';
+   if (!recorderId) {
+     if ((wt === '5S Daily' || wt === 'ประชุมต่อกะ / รับงาน') && participants.length > 0) {
+       recorderId = participants[0].code;
+       recorderName = participants[0].name;
+     } else {
+       recorderId = rec.empId || '-';
+       recorderName = rec.empName || '-';
+     }
+   }
 
-      let totalH = 152 + 28 + 44 + 20 + 168 + 26;
-      detailItems.forEach(item => {
-        totalH += 34 + (item.lines.length * 30) + 18;
-      });
-      photoSections.forEach(sec => {
-        sec.spec = getSlipPhotoGridSpec(sec.imgs.length, CONTENT_W);
-        const gridH = sec.spec.rows * sec.spec.cellH + (sec.spec.rows - 1) * sec.spec.gap;
-        totalH += 44 + gridH + 28;
-      });
-      totalH += 108;
+   // สำหรับงานปฏิบัติทั่วไป ให้รวมผู้บันทึกไว้ในตารางผู้ปฏิบัติงานด้วยเสมอ
+   if (wt !== 'ปัญหาพฤติกรรมเพื่อนร่วมงาน') {
+     if (participants.length === 0 && recorderId !== 'ANON') {
+       participants.push({ code: recorderId, name: recorderName });
+     } else if (recorderId && recorderId !== 'ANON' && !participants.some(p => p.code === recorderId)) {
+       participants.unshift({ code: recorderId, name: recorderName });
+     }
+     if (rec.empId && rec.empId !== 'ANON' && !participants.some(p => p.code === rec.empId)) {
+       participants.push({ code: rec.empId, name: rec.empName || rec.empId });
+     }
+   }
 
-      const canvas = document.createElement('canvas');
-      canvas.width = W;
-      canvas.height = totalH;
-      const ctx = canvas.getContext('2d');
+   let tableTitle = `รายชื่อผู้ปฏิบัติงาน (รวมผู้บันทึก • ${participants.length} คน)`;
+   if (wt === 'ประชุมต่อกะ / รับงาน') {
+     tableTitle = `รายชื่อผู้เข้าร่วมประชุม (รวมผู้บันทึก • ${participants.length} คน)`;
+   } else if (wt === 'ปัญหาพฤติกรรมเพื่อนร่วมงาน') {
+     tableTitle = `รายชื่อพยานในเหตุการณ์ (${participants.length} คน)`;
+   } else if (participants.length === 1) {
+     tableTitle = 'รายชื่อผู้ปฏิบัติงาน (1 คน)';
+   }
 
-      // พื้นหลังสีขาวสะอาด
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, W, totalH);
+   // จัดหัวข้อรายละเอียดให้เหมาะกับแต่ละประเภทงาน
+   const detailItems = [];
+   if (wt === 'พื้นที่รับผิดชอบประจำเดือน') {
+     if (rec.beforeCondition) detailItems.push({ title: 'สภาพก่อนทำ', val: rec.beforeCondition, dot: '#f59e0b' });
+     if (rec.actionMethod) detailItems.push({ title: 'วิธีดำเนินการ', val: rec.actionMethod, dot: '#3b82f6' });
+     if (rec.afterCondition) detailItems.push({ title: 'สภาพหลังทำ', val: rec.afterCondition, dot: '#10b981' });
+   } else if (wt === '5S Daily') {
+     if (rec.actionMethod) detailItems.push({ title: 'รายละเอียดการปฏิบัติงาน', val: rec.actionMethod, dot: '#3b82f6' });
+     if (rec.afterCondition) detailItems.push({ title: 'ผลการปฏิบัติงาน', val: rec.afterCondition, dot: '#10b981' });
+   } else if (wt === 'ประชุมต่อกะ / รับงาน') {
+     const cleanTopic = String(rec.beforeCondition || '').replace(/^หัวข้อประชุม\s*:\s*/, '').trim();
+     if (cleanTopic) detailItems.push({ title: 'หัวข้อการประชุม / ข้อเน้นย้ำ', val: cleanTopic, dot: '#0284c7' });
+     if (rec.afterCondition) detailItems.push({ title: 'ผลการประชุม', val: rec.afterCondition, dot: '#10b981' });
+   } else if (wt === 'แจ้งคอยล์เสียหาย') {
+     if (rec.beforeCondition) detailItems.push({ title: 'ตำแหน่งและสาเหตุความเสียหาย', val: rec.beforeCondition, dot: '#f59e0b' });
+     if (rec.actionMethod) detailItems.push({ title: 'ลักษณะและระดับความเสียหาย', val: rec.actionMethod, dot: '#ea580c' });
+     if (rec.afterCondition) detailItems.push({ title: 'สถานะคอยล์และทะเบียนรถ', val: rec.afterCondition, dot: '#3b82f6' });
+   } else if (wt === 'แจ้งจุดรั่ว') {
+     if (rec.beforeCondition) detailItems.push({ title: 'ผลกระทบที่พบ', val: String(rec.beforeCondition).replace(/^ผลกระทบ\s*:\s*/, ''), dot: '#f43f5e' });
+     if (rec.actionMethod) detailItems.push({ title: 'การจัดการเบื้องต้น', val: String(rec.actionMethod).replace(/^การจัดการ\s*:\s*/, ''), dot: '#3b82f6' });
+     if (rec.afterCondition) detailItems.push({ title: 'สถานะการดำเนินงาน', val: rec.afterCondition, dot: '#10b981' });
+   } else if (wt === 'งานพิเศษ') {
+     if (rec.beforeCondition) detailItems.push({ title: 'ขอบเขตงานที่ได้รับมอบหมาย', val: String(rec.beforeCondition).replace(/^ขอบเขตงาน\s*:\s*/, ''), dot: '#9333ea' });
+     if (rec.actionMethod) detailItems.push({ title: 'รายละเอียดการปฏิบัติงาน', val: rec.actionMethod, dot: '#3b82f6' });
+     if (rec.afterCondition) detailItems.push({ title: 'ผลการดำเนินงาน', val: rec.afterCondition, dot: '#10b981' });
+   } else if (wt === 'ปัญหาพฤติกรรมเพื่อนร่วมงาน') {
+     const factOnly = String(rec.beforeCondition || '').replace(/\|\s*พยาน\s*:.+$/, '').replace(/^ข้อเท็จจริง\s*:\s*/, '').trim();
+     if (factOnly) detailItems.push({ title: 'ข้อเท็จจริงที่เกิดขึ้น', val: factOnly, dot: '#6366f1' });
+     if (rec.actionMethod) detailItems.push({ title: 'ผลกระทบและการแก้ไขเบื้องต้น', val: rec.actionMethod, dot: '#f59e0b' });
+     if (rec.afterCondition) detailItems.push({ title: 'สิ่งที่คาดหวังและหลักฐานอ้างอิง', val: rec.afterCondition, dot: '#10b981' });
+   } else {
+     if (rec.beforeCondition) detailItems.push({ title: 'ปัญหา / รายละเอียดที่พบ', val: rec.beforeCondition, dot: '#f59e0b' });
+     if (rec.actionMethod && rec.actionMethod !== '-') detailItems.push({ title: 'แนวทางปรับปรุง / การดำเนินการ', val: rec.actionMethod, dot: '#3b82f6' });
+     if (rec.afterCondition) detailItems.push({ title: 'สถานะการติดตาม', val: rec.afterCondition, dot: '#10b981' });
+   }
 
-      // แถบหัวบัตรไล่สีตามประเภทงาน
-      const headGrad = ctx.createLinearGradient(0, 0, W, 152);
-      headGrad.addColorStop(0, theme.c1);
-      headGrad.addColorStop(1, theme.c2);
-      ctx.fillStyle = headGrad;
-      ctx.fillRect(0, 0, W, 152);
+   return { recorderId, recorderName, participants, tableTitle, detailItems };
+ }
 
-      // วงกลมลายน้ำเบาๆ มุมขวาบน
-      ctx.fillStyle = 'rgba(255,255,255,0.10)';
-      ctx.beginPath();
-      ctx.arc(W - 60, 30, 110, 0, Math.PI * 2);
-      ctx.fill();
+ async function generateWorkSlipCanvas(rec) {
+   const themes = {
+     'พื้นที่รับผิดชอบประจำเดือน': { c1: '#059669', c2: '#0d9488', light: '#ecfdf5', border: '#a7f3d0', text: '#065f46' },
+     '5S Daily': { c1: '#0d9488', c2: '#0891b2', light: '#f0fdfa', border: '#99f6e4', text: '#115e59' },
+     'ประชุมต่อกะ / รับงาน': { c1: '#0284c7', c2: '#2563eb', light: '#f0f9ff', border: '#bae6fd', text: '#075985' },
+     'แจ้งคอยล์เสียหาย': { c1: '#ea580c', c2: '#dc2626', light: '#fff7ed', border: '#fed7aa', text: '#9a3412' },
+     'ข้อเสนอแนะ': { c1: '#2563eb', c2: '#4f46e5', light: '#eff6ff', border: '#bfdbfe', text: '#1e40af' },
+     'ค้นหาจุดเสี่ยง': { c1: '#d97706', c2: '#ea580c', light: '#fffbeb', border: '#fde68a', text: '#92400e' },
+     'แจ้งจุดรั่ว': { c1: '#e11d48', c2: '#db2777', light: '#fff1f2', border: '#fecdd3', text: '#9f1239' },
+     'งานพิเศษ': { c1: '#7c3aed', c2: '#9333ea', light: '#faf5ff', border: '#e9d5ff', text: '#6b21a8' },
+     'ปัญหาพฤติกรรมเพื่อนร่วมงาน': { c1: '#4338ca', c2: '#312e81', light: '#eef2ff', border: '#c7d2fe', text: '#3730a3' }
+   };
+   const theme = themes[rec.workType] || themes['พื้นที่รับผิดชอบประจำเดือน'];
 
-      // ไอคอนติ๊กถูกในหัวบัตร
-      ctx.fillStyle = 'rgba(255,255,255,0.22)';
-      ctx.beginPath();
-      ctx.arc(PAD + 28, 76, 28, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 28px Prompt, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('✓', PAD + 28, 86);
-      ctx.textAlign = 'left';
+   const W = 900;
+   const PAD = 48;
+   const CONTENT_W = W - PAD * 2;
+   const isFiveS = rec.workType === 'พื้นที่รับผิดชอบประจำเดือน' || rec.workType === '5S Daily';
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 28px Prompt, sans-serif';
-      ctx.fillText('บันทึกผลการปฏิบัติงานสำเร็จ', PAD + 74, 72);
-      ctx.fillStyle = 'rgba(255,255,255,0.88)';
-      ctx.font = '500 17px Prompt, sans-serif';
-      ctx.fillText('YARD MANAGEMENT 2027 • หลักฐานอ้างอิงส่วนบุคคล', PAD + 74, 102);
+   const { recorderId, recorderName, participants, tableTitle, detailItems } = extractSlipPeopleAndDetails(rec);
 
-      // ป้าย ID มุมขวาบน
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
-      ctx.beginPath();
-      ctx.roundRect(W - PAD - 190, 52, 190, 48, 12);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
-      ctx.font = '500 12px Prompt, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('RECORD ID', W - PAD - 95, 70);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 17px Inter, monospace';
-      ctx.fillText(rec.id || '-', W - PAD - 95, 91);
-      ctx.textAlign = 'left';
+   const beforeSrcs = (rec.beforePhotos || []).filter(Boolean);
+   const afterSrcs = (rec.afterPhotos || []).filter(Boolean);
+   const [beforeImgs, afterImgs] = await Promise.all([
+     Promise.all(beforeSrcs.map(loadImageForSlip)),
+     Promise.all(afterSrcs.map(loadImageForSlip))
+   ]);
 
-      let y = 180;
+   const photoSections = [];
+   if (beforeSrcs.length > 0 && afterSrcs.length > 0) {
+     photoSections.push({ title: `รูปก่อนทำ (${beforeSrcs.length} รูป)`, color: '#d97706', bg: '#fef3c7', imgs: beforeImgs });
+     photoSections.push({ title: `รูปหลังทำ (${afterSrcs.length} รูป)`, color: '#059669', bg: '#d1fae5', imgs: afterImgs });
+   } else if (beforeSrcs.length > 0) {
+     photoSections.push({
+       title: isFiveS ? `รูปก่อนทำ (${beforeSrcs.length} รูป)` : `รูปภาพประกอบ (${beforeSrcs.length} รูป)`,
+       color: theme.text, bg: theme.light, imgs: beforeImgs
+     });
+   } else if (afterSrcs.length > 0) {
+     photoSections.push({ title: `รูปหลังทำ (${afterSrcs.length} รูป)`, color: '#059669', bg: '#d1fae5', imgs: afterImgs });
+   }
 
-      // ป้ายหมวดหมู่ประเภทงาน
-      ctx.fillStyle = theme.light;
-      ctx.beginPath();
-      ctx.roundRect(PAD, y, CONTENT_W, 44, 12);
-      ctx.fill();
-      ctx.fillStyle = theme.text;
-      ctx.font = 'bold 20px Prompt, sans-serif';
-      ctx.fillText(`ประเภทงาน:  ${rec.workType || '-'}`, PAD + 18, y + 29);
-      y += 64;
+   // คำนวณขนาดตารางรายชื่อ
+   const useTwoColTable = participants.length >= 4;
+   const tableHeaderH = 38;
+   const tableRowH = useTwoColTable ? 38 : 42;
+   const tableRowCount = useTwoColTable ? Math.ceil(participants.length / 2) : participants.length;
+   const tableBoxH = participants.length > 0 ? (tableHeaderH + tableRowCount * tableRowH) : 0;
 
-      // กล่องข้อมูลพนักงาน & พื้นที่
-      const empObj = getAllEffectiveEmployees().find(e => e.code === rec.empId);
-      const teamZoneLabel = empObj ? ` (${empObj.team} • ${getZoneThaiLabel(empObj.zone)})` : '';
-      const timeText = (rec.startTime && rec.startTime !== '-')
-        ? `${rec.startTime} - ${rec.endTime || '-'} น.${rec.totalMinutes ? ` (${rec.totalMinutes} นาที)` : ''}`
-        : (rec.totalMinutes ? `${rec.totalMinutes} นาที` : '-');
-      const areaText = `${rec.mainArea || '-'}${rec.subArea ? ` • ${rec.subArea}` : ''}`;
+   // วัดความสูงข้อความล่วงหน้า
+   const measureCanvas = document.createElement('canvas');
+   const mCtx = measureCanvas.getContext('2d');
+   mCtx.font = '400 20px Prompt, sans-serif';
+   detailItems.forEach(item => {
+     item.lines = wrapThaiTextForSlip(mCtx, item.val, CONTENT_W - 36);
+   });
 
-      ctx.fillStyle = '#f8fafc';
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(PAD, y, CONTENT_W, 168, 16);
-      ctx.fill();
-      ctx.stroke();
+   let totalH = 152 + 28 + 64 + 192;
+   if (participants.length > 0) {
+     totalH += 44 + tableBoxH + 26;
+   }
+   detailItems.forEach(item => {
+     totalH += 34 + (item.lines.length * 30) + 18;
+   });
+   photoSections.forEach(sec => {
+     sec.spec = getSlipPhotoGridSpec(sec.imgs.length, CONTENT_W);
+     const gridH = sec.spec.rows * sec.spec.cellH + (sec.spec.rows - 1) * sec.spec.gap;
+     totalH += 44 + gridH + 28;
+   });
+   totalH += 108;
 
-      const infoRows = [
-        { label: 'ผู้ปฏิบัติงาน', val: `${rec.empId || ''} - ${rec.empName || '-'}${teamZoneLabel}` },
-        { label: 'วันที่ / เวลา', val: `${rec.date || '-'}   |   เวลา: ${timeText}` },
-        { label: 'พื้นที่ / จุดงาน', val: areaText }
-      ];
-      infoRows.forEach((row, idx) => {
-        const ry = y + 40 + idx * 48;
-        ctx.fillStyle = '#64748b';
-        ctx.font = '600 18px Prompt, sans-serif';
-        ctx.fillText(row.label, PAD + 22, ry);
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 19px Prompt, sans-serif';
-        const clipped = row.val.length > 52 ? row.val.slice(0, 51) + '…' : row.val;
-        ctx.fillText(clipped, PAD + 168, ry);
-        if (idx < infoRows.length - 1) {
-          ctx.strokeStyle = '#e2e8f0';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(PAD + 20, ry + 16);
-          ctx.lineTo(W - PAD - 20, ry + 16);
-          ctx.stroke();
-        }
-      });
-      y += 194;
+   const canvas = document.createElement('canvas');
+   canvas.width = W;
+   canvas.height = totalH;
+   const ctx = canvas.getContext('2d');
 
-      // รายละเอียดการปฏิบัติงาน (ก่อนทำ / วิธีทำ / หลังทำ)
-      detailItems.forEach(item => {
-        ctx.fillStyle = item.dot;
-        ctx.beginPath();
-        ctx.arc(PAD + 8, y + 12, 6, 0, Math.PI * 2);
-        ctx.fill();
+   // พื้นหลังสีขาวสะอาด
+   ctx.fillStyle = '#ffffff';
+   ctx.fillRect(0, 0, W, totalH);
 
-        ctx.fillStyle = '#334155';
-        ctx.font = 'bold 19px Prompt, sans-serif';
-        ctx.fillText(item.title, PAD + 24, y + 19);
-        y += 34;
+   // แถบหัวบัตรไล่สีตามประเภทงาน
+   const headGrad = ctx.createLinearGradient(0, 0, W, 152);
+   headGrad.addColorStop(0, theme.c1);
+   headGrad.addColorStop(1, theme.c2);
+   ctx.fillStyle = headGrad;
+   ctx.fillRect(0, 0, W, 152);
 
-        ctx.fillStyle = '#1e293b';
-        ctx.font = '400 20px Prompt, sans-serif';
-        item.lines.forEach(line => {
-          ctx.fillText(line, PAD + 24, y + 18);
-          y += 30;
-        });
-        y += 18;
-      });
+   ctx.fillStyle = 'rgba(255,255,255,0.10)';
+   ctx.beginPath();
+   ctx.arc(W - 60, 30, 110, 0, Math.PI * 2);
+   ctx.fill();
 
-      // จัดเรียงรูปภาพอัตโนมัติตามจำนวน
-      photoSections.forEach(sec => {
-        ctx.fillStyle = sec.bg;
-        ctx.beginPath();
-        ctx.roundRect(PAD, y, 250, 32, 10);
-        ctx.fill();
-        ctx.fillStyle = sec.color;
-        ctx.font = 'bold 16px Prompt, sans-serif';
-        ctx.fillText(`📷  ${sec.title}`, PAD + 14, y + 22);
-        y += 44;
+   // ไอคอนติ๊กถูกในหัวบัตร
+   ctx.fillStyle = 'rgba(255,255,255,0.22)';
+   ctx.beginPath();
+   ctx.arc(PAD + 28, 76, 28, 0, Math.PI * 2);
+   ctx.fill();
+   ctx.fillStyle = '#ffffff';
+   ctx.font = 'bold 28px Prompt, sans-serif';
+   ctx.textAlign = 'center';
+   ctx.fillText('✓', PAD + 28, 86);
+   ctx.textAlign = 'left';
 
-        const spec = sec.spec;
-        const count = sec.imgs.length;
-        sec.imgs.forEach((img, idx) => {
-          const rowIdx = Math.floor(idx / spec.cols);
-          const colIdx = idx % spec.cols;
-          const itemsInRow = (rowIdx === spec.rows - 1 && count % spec.cols !== 0)
-            ? (count % spec.cols)
-            : spec.cols;
-          const rowW = itemsInRow * spec.cellW + (itemsInRow - 1) * spec.gap;
-          const startX = PAD + (CONTENT_W - rowW) / 2;
-          const px = startX + colIdx * (spec.cellW + spec.gap);
-          const py = y + rowIdx * (spec.cellH + spec.gap);
-          drawSlipPhotoCover(ctx, img, px, py, spec.cellW, spec.cellH, `#${idx + 1}`);
-        });
+   ctx.fillStyle = '#ffffff';
+   ctx.font = 'bold 28px Prompt, sans-serif';
+   ctx.fillText('บันทึกผลการปฏิบัติงานสำเร็จ', PAD + 74, 72);
+   ctx.fillStyle = 'rgba(255,255,255,0.88)';
+   ctx.font = '500 17px Prompt, sans-serif';
+   ctx.fillText('YARD MANAGEMENT 2027 • หลักฐานอ้างอิงส่วนบุคคล', PAD + 74, 102);
 
-        y += spec.rows * spec.cellH + (spec.rows - 1) * spec.gap + 28;
-      });
+   // ป้าย ID มุมขวาบน
+   ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+   ctx.beginPath();
+   ctx.roundRect(W - PAD - 190, 52, 190, 48, 12);
+   ctx.fill();
+   ctx.fillStyle = 'rgba(255,255,255,0.75)';
+   ctx.font = '500 12px Prompt, sans-serif';
+   ctx.textAlign = 'center';
+   ctx.fillText('RECORD ID', W - PAD - 95, 70);
+   ctx.fillStyle = '#ffffff';
+   ctx.font = 'bold 17px Inter, monospace';
+   ctx.fillText(rec.id || '-', W - PAD - 95, 91);
+   ctx.textAlign = 'left';
 
-      // เส้นประท้ายบัตร + ตราประทับ
-      ctx.save();
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([8, 6]);
-      ctx.beginPath();
-      ctx.moveTo(PAD, y + 6);
-      ctx.lineTo(W - PAD, y + 6);
-      ctx.stroke();
-      ctx.restore();
+   let y = 180;
 
-      const now = new Date();
-      const stampTime = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear() + 543} เวลา ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
+   // ป้ายหมวดหมู่ประเภทงาน
+   ctx.fillStyle = theme.light;
+   ctx.beginPath();
+   ctx.roundRect(PAD, y, CONTENT_W, 44, 12);
+   ctx.fill();
+   ctx.fillStyle = theme.text;
+   ctx.font = 'bold 20px Prompt, sans-serif';
+   ctx.fillText(`ประเภทงาน:  ${rec.workType || '-'}`, PAD + 18, y + 29);
+   y += 64;
 
-      ctx.fillStyle = '#475569';
-      ctx.font = '600 16px Prompt, sans-serif';
-      ctx.fillText('บันทึกเป็นหลักฐานอ้างอิงส่วนบุคคล (Yard Management 2027)', PAD, y + 44);
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '400 15px Prompt, sans-serif';
-      ctx.fillText(`ออกบัตรเมื่อ: ${stampTime}`, PAD, y + 70);
+   // กล่องข้อมูลหลัก (ช่องแรกแสดง "ผู้บันทึก")
+   const allEmps = getAllEffectiveEmployees();
+   const recorderObj = allEmps.find(e => e.code === recorderId);
+   const teamZoneLabel = formatEmpTeamZoneForSlip(recorderObj);
+   const timeText = (rec.startTime && rec.startTime !== '-')
+     ? `${rec.startTime} - ${rec.endTime || '-'} น.${rec.totalMinutes ? ` (${rec.totalMinutes} นาที)` : ''}`
+     : (rec.totalMinutes ? `${rec.totalMinutes} นาที` : '-');
+   const areaLabel = rec.workType === 'ประชุมต่อกะ / รับงาน' ? 'จุดประชุม' : 'พื้นที่ / จุดงาน';
+   const areaText = `${rec.mainArea || '-'}${rec.subArea ? ` • ${rec.subArea}` : ''}`;
 
-      // ป้าย VERIFIED มุมขวาล่าง
-      const statusLabel = rec.approvalStatus === 'approved' ? '✓ APPROVED' : '✓ RECORDED';
-      ctx.fillStyle = rec.approvalStatus === 'approved' ? '#dcfce7' : '#e0f2fe';
-      ctx.strokeStyle = rec.approvalStatus === 'approved' ? '#16a34a' : '#0284c7';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(W - PAD - 160, y + 26, 160, 44, 12);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = rec.approvalStatus === 'approved' ? '#15803d' : '#0369a1';
-      ctx.font = 'bold 17px Inter, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(statusLabel, W - PAD - 80, y + 54);
-      ctx.textAlign = 'left';
+   ctx.fillStyle = '#f8fafc';
+   ctx.strokeStyle = '#e2e8f0';
+   ctx.lineWidth = 1.5;
+   ctx.beginPath();
+   ctx.roundRect(PAD, y, CONTENT_W, 168, 16);
+   ctx.fill();
+   ctx.stroke();
 
-      try {
-        return canvas.toDataURL('image/png');
-      } catch (e) {
-        return '';
-      }
-    }
+   const infoRows = [
+     { label: 'ผู้บันทึก', val: recorderId === 'ANON' ? 'ปกปิดชื่อผู้แจ้ง (Anonymous)' : `${recorderId} - ${recorderName}${teamZoneLabel}` },
+     { label: 'วันที่ / เวลา', val: `${rec.date || '-'}   |   เวลา: ${timeText}` },
+     { label: areaLabel, val: areaText }
+   ];
+   infoRows.forEach((row, idx) => {
+     const ry = y + 40 + idx * 48;
+     ctx.fillStyle = '#64748b';
+     ctx.font = '600 18px Prompt, sans-serif';
+     ctx.fillText(row.label, PAD + 22, ry);
+     ctx.fillStyle = '#0f172a';
+     ctx.font = 'bold 19px Prompt, sans-serif';
+     ctx.fillText(fitSlipText(ctx, row.val, CONTENT_W - 190), PAD + 162, ry);
+     if (idx < infoRows.length - 1) {
+       ctx.strokeStyle = '#e2e8f0';
+       ctx.lineWidth = 1;
+       ctx.beginPath();
+       ctx.moveTo(PAD + 20, ry + 16);
+       ctx.lineTo(W - PAD - 20, ry + 16);
+       ctx.stroke();
+     }
+   });
+   y += 192;
+
+   // ตารางรายชื่อผู้ปฏิบัติงาน / ผู้เข้าร่วมประชุม (เรียงลำดับ 1, 2, 3, ...)
+   if (participants.length > 0) {
+     ctx.fillStyle = theme.c1;
+     ctx.beginPath();
+     ctx.arc(PAD + 8, y + 14, 6, 0, Math.PI * 2);
+     ctx.fill();
+     ctx.fillStyle = '#0f172a';
+     ctx.font = 'bold 19px Prompt, sans-serif';
+     ctx.fillText(tableTitle, PAD + 24, y + 21);
+     y += 36 + 8;
+
+     ctx.save();
+     ctx.beginPath();
+     ctx.roundRect(PAD, y, CONTENT_W, tableBoxH, 14);
+     ctx.clip();
+
+     // หัวตาราง
+     ctx.fillStyle = theme.light;
+     ctx.fillRect(PAD, y, CONTENT_W, tableHeaderH);
+     ctx.fillStyle = theme.text;
+     ctx.font = 'bold 15px Prompt, sans-serif';
+
+     if (!useTwoColTable) {
+       // ตารางแบบเต็มความกว้าง (1–3 คน)
+       ctx.textAlign = 'center';
+       ctx.fillText('ลำดับ', PAD + 36, y + 24);
+       ctx.fillText('รหัสพนักงาน', PAD + 138, y + 24);
+       ctx.textAlign = 'left';
+       ctx.fillText('ชื่อ - นามสกุล', PAD + 222, y + 24);
+       ctx.textAlign = 'center';
+       ctx.fillText('กะ / โซน', PAD + 694, y + 24);
+       ctx.textAlign = 'left';
+
+       participants.forEach((p, idx) => {
+         const ry = y + tableHeaderH + idx * tableRowH;
+         ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+         ctx.fillRect(PAD, ry, CONTENT_W, tableRowH);
+
+         ctx.strokeStyle = '#e2e8f0';
+         ctx.lineWidth = 1;
+         ctx.beginPath();
+         ctx.moveTo(PAD, ry);
+         ctx.lineTo(PAD + CONTENT_W, ry);
+         ctx.stroke();
+
+         // วงกลมเลขลำดับ
+         ctx.fillStyle = theme.c1;
+         ctx.beginPath();
+         ctx.arc(PAD + 36, ry + tableRowH / 2, 12, 0, Math.PI * 2);
+         ctx.fill();
+         ctx.fillStyle = '#ffffff';
+         ctx.font = 'bold 13px Inter, sans-serif';
+         ctx.textAlign = 'center';
+         ctx.fillText(String(idx + 1), PAD + 36, ry + tableRowH / 2 + 5);
+
+         // รหัส
+         ctx.fillStyle = '#334155';
+         ctx.font = 'bold 15px Inter, monospace';
+         ctx.fillText(p.code, PAD + 138, ry + 26);
+
+         // ชื่อ
+         const isRec = p.code === recorderId && rec.workType !== 'ปัญหาพฤติกรรมเพื่อนร่วมงาน';
+         const displayName = isRec ? `${p.name} (ผู้บันทึก)` : p.name;
+         ctx.textAlign = 'left';
+         ctx.fillStyle = '#0f172a';
+         ctx.font = isRec ? 'bold 16px Prompt, sans-serif' : '500 16px Prompt, sans-serif';
+         ctx.fillText(fitSlipText(ctx, displayName, 350), PAD + 222, ry + 26);
+
+         // กะ / โซน
+         const pObj = allEmps.find(e => e.code === p.code);
+         const pZone = pObj ? formatEmpTeamZoneForSlip(pObj).replace(/^\s*\(|\)\s*$/g, '') : '-';
+         ctx.textAlign = 'center';
+         ctx.fillStyle = '#475569';
+         ctx.font = '500 14px Prompt, sans-serif';
+         ctx.fillText(fitSlipText(ctx, pZone, 200), PAD + 694, ry + 26);
+         ctx.textAlign = 'left';
+       });
+     } else {
+       // ตารางแบบ 2 คอลัมน์ซ้าย-ขวา (4 คนขึ้นไป)
+       const halfW = CONTENT_W / 2;
+       [0, halfW].forEach(offset => {
+         ctx.textAlign = 'center';
+         ctx.fillText('ลำดับ', PAD + offset + 28, y + 24);
+         ctx.textAlign = 'left';
+         ctx.fillText('รหัสพนักงาน - ชื่อ-นามสกุล', PAD + offset + 62, y + 24);
+       });
+
+       for (let rIdx = 0; rIdx < tableRowCount; rIdx++) {
+         const ry = y + tableHeaderH + rIdx * tableRowH;
+         ctx.fillStyle = rIdx % 2 === 0 ? '#ffffff' : '#f8fafc';
+         ctx.fillRect(PAD, ry, CONTENT_W, tableRowH);
+
+         ctx.strokeStyle = '#e2e8f0';
+         ctx.lineWidth = 1;
+         ctx.beginPath();
+         ctx.moveTo(PAD, ry);
+         ctx.lineTo(PAD + CONTENT_W, ry);
+         ctx.stroke();
+
+         [0, 1].forEach(col => {
+           const pIdx = rIdx * 2 + col;
+           if (pIdx >= participants.length) return;
+           const p = participants[pIdx];
+           const baseX = PAD + col * halfW;
+
+           // วงกลมเลขลำดับ
+           ctx.fillStyle = theme.c1;
+           ctx.beginPath();
+           ctx.arc(baseX + 28, ry + tableRowH / 2, 11, 0, Math.PI * 2);
+           ctx.fill();
+           ctx.fillStyle = '#ffffff';
+           ctx.font = 'bold 12px Inter, sans-serif';
+           ctx.textAlign = 'center';
+           ctx.fillText(String(pIdx + 1), baseX + 28, ry + tableRowH / 2 + 4);
+
+           const isRec = p.code === recorderId && rec.workType !== 'ปัญหาพฤติกรรมเพื่อนร่วมงาน';
+           const fullLabel = `${p.code} ${p.name}${isRec ? ' (ผู้บันทึก)' : ''}`;
+           ctx.textAlign = 'left';
+           ctx.fillStyle = isRec ? theme.text : '#0f172a';
+           ctx.font = isRec ? 'bold 15px Prompt, sans-serif' : '500 15px Prompt, sans-serif';
+           ctx.fillText(fitSlipText(ctx, fullLabel, halfW - 72), baseX + 52, ry + 24);
+         });
+       }
+
+       // เส้นแบ่งกลางคอลัมน์ซ้าย-ขวา
+       ctx.strokeStyle = '#cbd5e1';
+       ctx.lineWidth = 1;
+       ctx.beginPath();
+       ctx.moveTo(PAD + halfW, y);
+       ctx.lineTo(PAD + halfW, y + tableBoxH);
+       ctx.stroke();
+     }
+     ctx.restore();
+
+     // กรอบนอกตาราง
+     ctx.strokeStyle = theme.border || '#cbd5e1';
+     ctx.lineWidth = 1.5;
+     ctx.beginPath();
+     ctx.roundRect(PAD, y, CONTENT_W, tableBoxH, 14);
+     ctx.stroke();
+
+     y += tableBoxH + 26;
+   }
+
+   // รายละเอียดการปฏิบัติงาน
+   detailItems.forEach(item => {
+     ctx.fillStyle = item.dot;
+     ctx.beginPath();
+     ctx.arc(PAD + 8, y + 12, 6, 0, Math.PI * 2);
+     ctx.fill();
+
+     ctx.fillStyle = '#334155';
+     ctx.font = 'bold 19px Prompt, sans-serif';
+     ctx.fillText(item.title, PAD + 24, y + 19);
+     y += 34;
+
+     ctx.fillStyle = '#1e293b';
+     ctx.font = '400 20px Prompt, sans-serif';
+     item.lines.forEach(line => {
+       ctx.fillText(line, PAD + 24, y + 18);
+       y += 30;
+     });
+     y += 18;
+   });
+
+   // จัดเรียงรูปภาพอัตโนมัติตามจำนวน
+   photoSections.forEach(sec => {
+     ctx.fillStyle = sec.bg;
+     ctx.beginPath();
+     ctx.roundRect(PAD, y, 250, 32, 10);
+     ctx.fill();
+     ctx.fillStyle = sec.color;
+     ctx.font = 'bold 16px Prompt, sans-serif';
+     ctx.fillText(`📷  ${sec.title}`, PAD + 14, y + 22);
+     y += 44;
+
+     const spec = sec.spec;
+     const count = sec.imgs.length;
+     sec.imgs.forEach((img, idx) => {
+       const rowIdx = Math.floor(idx / spec.cols);
+       const colIdx = idx % spec.cols;
+       const itemsInRow = (rowIdx === spec.rows - 1 && count % spec.cols !== 0)
+         ? (count % spec.cols)
+         : spec.cols;
+       const rowW = itemsInRow * spec.cellW + (itemsInRow - 1) * spec.gap;
+       const startX = PAD + (CONTENT_W - rowW) / 2;
+       const px = startX + colIdx * (spec.cellW + spec.gap);
+       const py = y + rowIdx * (spec.cellH + spec.gap);
+       drawSlipPhotoCover(ctx, img, px, py, spec.cellW, spec.cellH, `#${idx + 1}`);
+     });
+
+     y += spec.rows * spec.cellH + (spec.rows - 1) * spec.gap + 28;
+   });
+
+   // เส้นประท้ายบัตร + ตราประทับ
+   ctx.save();
+   ctx.strokeStyle = '#cbd5e1';
+   ctx.lineWidth = 2;
+   ctx.setLineDash([8, 6]);
+   ctx.beginPath();
+   ctx.moveTo(PAD, y + 6);
+   ctx.lineTo(W - PAD, y + 6);
+   ctx.stroke();
+   ctx.restore();
+
+   const now = new Date();
+   const stampTime = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear() + 543} เวลา ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} น.`;
+
+   ctx.fillStyle = '#475569';
+   ctx.font = '600 16px Prompt, sans-serif';
+   ctx.fillText('บันทึกเป็นหลักฐานอ้างอิงส่วนบุคคล (Yard Management 2027)', PAD, y + 44);
+   ctx.fillStyle = '#94a3b8';
+   ctx.font = '400 15px Prompt, sans-serif';
+   ctx.fillText(`ออกบัตรเมื่อ: ${stampTime}`, PAD, y + 70);
+
+   // ป้าย VERIFIED มุมขวาล่าง
+   const statusLabel = rec.approvalStatus === 'approved' ? '✓ APPROVED' : '✓ RECORDED';
+   ctx.fillStyle = rec.approvalStatus === 'approved' ? '#dcfce7' : '#e0f2fe';
+   ctx.strokeStyle = rec.approvalStatus === 'approved' ? '#16a34a' : '#0284c7';
+   ctx.lineWidth = 2;
+   ctx.beginPath();
+   ctx.roundRect(W - PAD - 160, y + 26, 160, 44, 12);
+   ctx.fill();
+   ctx.stroke();
+   ctx.fillStyle = rec.approvalStatus === 'approved' ? '#15803d' : '#0369a1';
+   ctx.font = 'bold 17px Inter, sans-serif';
+   ctx.textAlign = 'center';
+   ctx.fillText(statusLabel, W - PAD - 80, y + 54);
+   ctx.textAlign = 'left';
+
+   try {
+     return canvas.toDataURL('image/png');
+   } catch (e) {
+     return '';
+   }
+ }
     // ==================== LIGHTBOX, TOAST & ESCAPE HELPERS ====================
     function openImageLightbox(src, caption) {
       document.getElementById('lightboxImg').src = src;
