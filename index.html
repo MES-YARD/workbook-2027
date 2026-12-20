@@ -303,32 +303,19 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
-            <div class="md:col-span-6">
-              <label for="empSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                เลือกรหัส / รายชื่อพนักงาน <span class="text-rose-500">*</span>
-              </label>
-              <select id="empSelect" onchange="handleEmployeeSelect(this.value)"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm font-medium text-slate-800">
-                <option value="">-- เลือกพนักงาน (เรียงตามกะและโซน) --</option>
-              </select>
-            </div>
-
-            <div class="md:col-span-2">
-              <label for="empId" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                รหัสพนักงาน <span class="text-rose-500">*</span>
-              </label>
-              <input type="text" id="empId" required oninput="handleEmpIdInput(this.value)" placeholder="เช่น W15182"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm font-mono uppercase">
-            </div>
-
-            <div class="md:col-span-4">
-              <label for="empName" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                ชื่อ-นามสกุล <span class="text-rose-500">*</span>
-              </label>
-              <input type="text" id="empName" required placeholder="ชื่อ-นามสกุลผู้ปฏิบัติงาน"
-                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm">
-            </div>
-          </div>
+         <div class="md:col-span-12">
+           <label for="empSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+             เลือกรหัส / ชื่อเล่นพนักงาน <span class="text-rose-500">*</span>
+           </label>
+           <select id="empSelect" required onchange="handleEmployeeSelect(this.value)"
+             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm font-medium text-slate-800">
+             <option value="">-- เลือกพนักงาน (รหัส - ชื่อเล่น) --</option>
+           </select>
+         </div>
+         <!-- ซ่อนช่องรหัสและชื่อจริงไว้เบื้องหลังเพื่อไม่ให้โค้ดเดิมเสียหาย -->
+         <input type="hidden" id="empId">
+         <input type="hidden" id="empName">
+       </div>
 
           <!-- กล่องแสดงข้อมูลปัจจุบันและประวัติของพนักงาน -->
           <div id="employeeCurrentPanel" class="hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 text-white border-2 border-indigo-400/40 p-4 sm:p-5 space-y-3.5 shadow-xl shadow-slate-900/20 fade-in">
@@ -1948,20 +1935,56 @@
         </div>
 
         <div id="notifySettingsBody" class="hidden space-y-4">
-          <!-- ส่วนที่ 1: จัดกะและตำแหน่งพนักงาน -->
-          <div class="rounded-2xl border-2 border-purple-200 bg-purple-50/40 p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100 pb-2">
-              <div>
-                <div class="font-extrabold text-purple-950 text-sm">👷 1. กำหนดกะและโซนปฏิบัติงานรายบุคคล (Material / Product / Office)</div>
-                <p class="text-[11px] text-slate-600">ปรับกะและโซนของพนักงานได้ทันที (สำหรับหัวหน้างาน/ส่วนกลางสามารถกำหนดเป็น <strong>ออฟฟิศ (Office)</strong> ได้)</p>
-              </div>
-              <button type="button" id="btnSaveRosterConfig" onclick="saveEmployeeRosterToSheet()"
-                class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-2xs transition">
-                💾 บันทึกการจัดกะ/โซนลงชีท
-              </button>
-            </div>
-            <div id="employeeRosterEditorList" class="grid grid-cols-1 gap-2 max-h-72 overflow-y-auto pr-1"></div>
-          </div>
+         <!-- ส่วนที่ 1: จัดกะ ตำแหน่ง และรายชื่อพนักงาน -->
+       <div class="rounded-2xl border-2 border-purple-200 bg-purple-50/40 p-4 space-y-3">
+         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100 pb-2">
+           <div>
+             <div class="font-extrabold text-purple-950 text-sm">👷 1. จัดการรายชื่อ รหัส ชื่อเล่น กะ และโซนพนักงาน</div>
+             <p class="text-[11px] text-slate-600">แก้ไขได้ทุกช่อง • กด <strong>"ปิดใช้งาน"</strong> เพื่อซ่อนคนที่ลาออกโดยไม่ลบประวัติเดิม • แก้เสร็จอย่าลืมกดปุ่มบันทึกสีม่วง</p>
+           </div>
+           <button type="button" id="btnSaveRosterConfig" onclick="saveEmployeeRosterToSheet()"
+             class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-2xs transition">
+             💾 บันทึกการจัดกะ/โซน/รายชื่อลงชีท
+           </button>
+         </div>
+
+         <!-- กล่องเพิ่มพนักงานใหม่ -->
+         <div class="rounded-xl bg-white border border-purple-200 p-3 space-y-2">
+           <div class="text-xs font-bold text-purple-900">➕ เพิ่มพนักงานใหม่</div>
+           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+             <input type="text" id="newEmpCode" placeholder="รหัส เช่น W27001"
+               class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-mono uppercase outline-none focus:ring-2 focus:ring-purple-500">
+             <input type="text" id="newEmpName" placeholder="ชื่อ-นามสกุลจริง"
+               class="sm:col-span-3 px-2.5 py-2 rounded-lg border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-purple-500">
+             <input type="text" id="newEmpNickname" placeholder="ชื่อเล่น"
+               class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-slate-300 text-xs outline-none focus:ring-2 focus:ring-purple-500">
+             <select id="newEmpTeam"
+               class="sm:col-span-2 px-2 py-2 rounded-lg border border-slate-300 bg-slate-50 text-xs font-semibold">
+               <option value="ทีม A">กะ A</option>
+               <option value="ทีม B">กะ B</option>
+               <option value="ทีม C">กะ C</option>
+               <option value="หัวหน้างาน / ออฟฟิศ">ออฟฟิศ / หัวหน้างาน</option>
+             </select>
+             <select id="newEmpZone"
+               class="sm:col-span-2 px-2 py-2 rounded-lg border border-slate-300 bg-slate-50 text-xs font-semibold">
+               <option value="Material">เมท (Material)</option>
+               <option value="Product">โปรดักส์ (Product)</option>
+               <option value="Office">ออฟฟิศ (Office)</option>
+             </select>
+             <button type="button" onclick="addNewEmployeeToRoster()"
+               class="sm:col-span-1 px-2.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+               เพิ่ม
+             </button>
+           </div>
+         </div>
+
+         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+           <span id="rosterCountBadge" class="font-bold text-purple-900">กำลังโหลด...</span>
+           <span>* พนักงานที่ปิดใช้งานจะถูกซ่อนจาก Dropdown หน้าบันทึก แต่ยังค้นหาประวัติเก่าได้</span>
+         </div>
+
+         <div id="employeeRosterEditorList" class="grid grid-cols-1 gap-2 max-h-80 overflow-y-auto pr-1"></div>
+       </div>
 
           <!-- ส่วนที่ 2: ตั้งค่าอีเมลบริษัท -->
           <div class="rounded-2xl border-2 border-blue-200 bg-blue-50/40 p-4 space-y-3">
@@ -2191,42 +2214,135 @@
     ];
 
     const ROSTER_STORAGE_KEY = 'emp_shift_roster_v1';
-    let employeeRosterMap = {};
+ let employeeRosterMap = {};
+ let employeeRosterList = [];
 
-    function loadEmployeeRosterFromStorage() {
-      try {
-        const raw = localStorage.getItem(ROSTER_STORAGE_KEY);
-        employeeRosterMap = raw ? JSON.parse(raw) : {};
-      } catch (e) {
-        employeeRosterMap = {};
-      }
-    }
+ function getShortFirstName(fullName) {
+   const cleaned = String(fullName || '').trim().replace(/^(นาย|นางสาว|น\.ส\.|นาง)\s*/, '');
+   return cleaned.split(/\s+/)[0] || cleaned;
+ }
 
-    function saveEmployeeRosterToStorage() {
-      try {
-        localStorage.setItem(ROSTER_STORAGE_KEY, JSON.stringify(employeeRosterMap));
-      } catch (e) {}
-    }
+ function getEmpShortDisplay(emp) {
+   const nick = String(emp.nickname || '').trim();
+   const shortName = nick || getShortFirstName(emp.name) || emp.name || '';
+   return `${emp.code} - ${shortName}`;
+ }
 
-    function getEffectiveEmployee(emp) {
-      const override = employeeRosterMap[emp.code] || {};
-      return {
-        ...emp,
-        team: override.team || emp.team,
-        zone: override.zone || emp.zone
-      };
-    }
+ function buildDefaultRosterList() {
+   return EMPLOYEES.map(emp => ({
+     uid: 'E_' + emp.code,
+     code: emp.code,
+     name: emp.name,
+     nickname: emp.nickname || '',
+     team: emp.team || 'ทีม A',
+     zone: emp.zone || 'Material',
+     role: emp.role || 'พนักงาน',
+     phone: emp.phone || '-',
+     active: true
+   }));
+ }
 
-    function getAllEffectiveEmployees() {
-      return EMPLOYEES.map(getEffectiveEmployee);
-    }
+ function normalizeRosterData(rawInput) {
+   let parsed = rawInput;
+   if (typeof rawInput === 'string') {
+     try {
+       parsed = JSON.parse(rawInput);
+     } catch (e) {
+       return buildDefaultRosterList();
+     }
+   }
 
-    function getZoneThaiLabel(zone) {
-      if (zone === 'Material') return 'เมท';
-      if (zone === 'Product') return 'โปรดักส์';
-      if (zone === 'Office') return 'ออฟฟิศ';
-      return zone || 'เมท';
-    }
+   // รูปแบบใหม่ (เก็บเป็น Array รายการพนักงานเต็ม)
+   if (Array.isArray(parsed) && parsed.length > 0) {
+     return parsed.map((item, idx) => ({
+       uid: item.uid || ('E_' + (item.code || idx) + '_' + idx),
+       code: String(item.code || '').trim().toUpperCase(),
+       name: String(item.name || '').trim(),
+       nickname: String(item.nickname || '').trim(),
+       team: item.team || 'ทีม A',
+       zone: item.zone || 'Material',
+       role: item.role || (item.zone === 'Office' ? 'หัวหน้างาน (ออฟฟิศ)' : 'พนักงาน'),
+       phone: item.phone || '-',
+       active: item.active !== false
+     })).filter(e => e.code && e.name);
+   }
+
+   // รองรับรูปแบบเก่า ({ "W16188": { team, zone } }) โดยไม่ทำให้กะที่เคยจัดไว้หาย
+   if (parsed && typeof parsed === 'object') {
+     return buildDefaultRosterList().map(emp => {
+       const ov = parsed[emp.code] || {};
+       return {
+         ...emp,
+         team: ov.team || emp.team,
+         zone: ov.zone || emp.zone,
+         nickname: ov.nickname !== undefined ? ov.nickname : emp.nickname,
+         active: ov.active !== undefined ? ov.active : true
+       };
+     });
+   }
+
+   return buildDefaultRosterList();
+ }
+
+ function loadEmployeeRosterFromStorage() {
+   try {
+     const raw = localStorage.getItem(ROSTER_STORAGE_KEY);
+     employeeRosterList = raw ? normalizeRosterData(raw) : buildDefaultRosterList();
+   } catch (e) {
+     employeeRosterList = buildDefaultRosterList();
+   }
+   syncLegacyRosterMap();
+ }
+
+ function syncLegacyRosterMap() {
+   employeeRosterMap = {};
+   employeeRosterList.forEach(emp => {
+     employeeRosterMap[emp.code] = {
+       team: emp.team,
+       zone: emp.zone,
+       name: emp.name,
+       nickname: emp.nickname || '',
+       active: emp.active !== false
+     };
+   });
+ }
+
+ function saveEmployeeRosterToStorage() {
+   syncLegacyRosterMap();
+   try {
+     localStorage.setItem(ROSTER_STORAGE_KEY, JSON.stringify(employeeRosterList));
+   } catch (e) {}
+ }
+
+ function applyRosterFromSheet(rawJson) {
+   if (!rawJson) return;
+   employeeRosterList = normalizeRosterData(rawJson);
+   saveEmployeeRosterToStorage();
+   initEmployeeDropdowns();
+   if (isNotifyUnlocked) renderEmployeeRosterEditor();
+ }
+
+ function getEffectiveEmployee(emp) {
+   return emp;
+ }
+
+ // ถ้าไม่ส่งค่า (ค่าเริ่มต้น false) จะดึงเฉพาะพนักงานที่เปิดใช้งานอยู่เท่านั้น
+ function getAllEffectiveEmployees(includeInactive = false) {
+   if (!employeeRosterList || employeeRosterList.length === 0) {
+     employeeRosterList = buildDefaultRosterList();
+     syncLegacyRosterMap();
+   }
+   return includeInactive
+     ? [...employeeRosterList]
+     : employeeRosterList.filter(e => e.active !== false);
+ }
+
+ function getZoneThaiLabel(zone) {
+   if (zone === 'Material') return 'เมท';
+   if (zone === 'Product') return 'โปรดักส์';
+   if (zone === 'Office') return 'ออฟฟิศ';
+   return zone || 'เมท';
+ }
 
     const WORK_TYPES = [
       { id: 'พื้นที่รับผิดชอบประจำเดือน', label: 'พื้นที่รับผิดชอบประจำเดือน', desc: '5 ส โซนรับผิดชอบเฉพาะบุคคล', color: 'emerald', icon: '✨' },
@@ -2417,184 +2533,374 @@
 
     // ==================== EMPLOYEE SELECTION & ROSTER ====================
     function initEmployeeDropdowns() {
-      const empSelect = document.getElementById('empSelect');
-      const historyEmpFilter = document.getElementById('historyEmpFilter');
-      const behTargetSelect = document.getElementById('behTargetSelect');
-      const behWitnessSelect = document.getElementById('behWitnessSelect');
-      const dailyEmpPicker = document.getElementById('dailyEmpPicker');
-      const meetingEmpPicker = document.getElementById('meetingEmpPicker');
-      if (!empSelect || !historyEmpFilter) return;
+   const empSelect = document.getElementById('empSelect');
+   const historyEmpFilter = document.getElementById('historyEmpFilter');
+   const behTargetSelect = document.getElementById('behTargetSelect');
+   const behWitnessSelect = document.getElementById('behWitnessSelect');
+   const dailyEmpPicker = document.getElementById('dailyEmpPicker');
+   const meetingEmpPicker = document.getElementById('meetingEmpPicker');
+   if (!empSelect || !historyEmpFilter) return;
 
-      const allEmps = getAllEffectiveEmployees();
-      empSelect.innerHTML = '<option value="">-- เลือกพนักงาน (เรียงตามกะและโซน) --</option>';
-      historyEmpFilter.innerHTML = '<option value="ALL">พนักงานทุกคน</option>';
-      if (behTargetSelect) behTargetSelect.innerHTML = '<option value="">-- เลือกรายชื่อพนักงานที่ถูกร้องเรียน --</option>';
-      if (behWitnessSelect) behWitnessSelect.innerHTML = '<option value="">-- เลือกรายชื่อพยาน (เลือกได้หลายคน) --</option>';
-      if (dailyEmpPicker) dailyEmpPicker.innerHTML = '<option value="">-- เลือกผู้ร่วมทำกิจกรรม 5 ส เพิ่มเติม --</option>';
-      if (meetingEmpPicker) meetingEmpPicker.innerHTML = '<option value="">-- เลือกรายชื่อพนักงานที่เข้าร่วมประชุมเพิ่ม --</option>';
+   // จำค่าที่เลือกค้างไว้ก่อนรีเฟรชรายการ
+   const prevEmpVal = empSelect.value;
+   const prevHistoryVal = historyEmpFilter.value;
+   const prevTargetVal = behTargetSelect ? behTargetSelect.value : '';
 
-      const teams = ['ทีม A', 'ทีม B', 'ทีม C', 'หัวหน้างาน / ออฟฟิศ'];
+   const activeEmps = getAllEffectiveEmployees(false); // เฉพาะคนที่ยังใช้งาน
+   const allEmps = getAllEffectiveEmployees(true);     // รวมคนที่ปิดใช้งาน (ไว้ค้นประวัติเก่า)
 
-      teams.forEach(teamName => {
-        const teamEmps = allEmps.filter(e => {
-          if (teamName === 'หัวหน้างาน / ออฟฟิศ') {
-            return e.team === 'หัวหน้างาน / ออฟฟิศ' || e.team === 'หัวหน้างาน / ส่วนกลาง';
-          }
-          return e.team === teamName;
-        }).sort((a, b) => {
-          if (a.zone === b.zone) return 0;
-          if (a.zone === 'Office') return -1;
-          if (b.zone === 'Office') return 1;
-          return a.zone === 'Product' ? -1 : 1;
-        });
+   empSelect.innerHTML = '<option value="">-- เลือกพนักงาน (รหัส - ชื่อเล่น) --</option>';
+   historyEmpFilter.innerHTML = '<option value="ALL">พนักงานทุกคน</option>';
+   if (behTargetSelect) behTargetSelect.innerHTML = '<option value="">-- เลือกรายชื่อพนักงานที่ถูกร้องเรียน --</option>';
+   if (behWitnessSelect) behWitnessSelect.innerHTML = '<option value="">-- เลือกรายชื่อพยาน (เลือกได้หลายคน) --</option>';
+   if (dailyEmpPicker) dailyEmpPicker.innerHTML = '<option value="">-- เลือกผู้ร่วมทำกิจกรรม 5 ส เพิ่มเติม --</option>';
+   if (meetingEmpPicker) meetingEmpPicker.innerHTML = '<option value="">-- เลือกรายชื่อพนักงานที่เข้าร่วมประชุมเพิ่ม --</option>';
 
-        const group = document.createElement('optgroup');
-        group.label = teamName;
-        const targetGroup = behTargetSelect ? document.createElement('optgroup') : null;
-        if (targetGroup) targetGroup.label = teamName;
-        const witnessGroup = behWitnessSelect ? document.createElement('optgroup') : null;
-        if (witnessGroup) witnessGroup.label = teamName;
-        const dailyGroup = dailyEmpPicker ? document.createElement('optgroup') : null;
-        if (dailyGroup) dailyGroup.label = teamName;
-        const meetingGroup = meetingEmpPicker ? document.createElement('optgroup') : null;
-        if (meetingGroup) meetingGroup.label = teamName;
+   const teams = ['ทีม A', 'ทีม B', 'ทีม C', 'หัวหน้างาน / ออฟฟิศ'];
 
-        teamEmps.forEach(emp => {
-          const zoneShort = getZoneThaiLabel(emp.zone);
-          const labelWithZone = `${emp.code} - ${emp.name} [${zoneShort}]`;
+   teams.forEach(teamName => {
+     const teamEmps = activeEmps.filter(e => {
+       if (teamName === 'หัวหน้างาน / ออฟฟิศ') {
+         return e.team === 'หัวหน้างาน / ออฟฟิศ' || e.team === 'หัวหน้างาน / ส่วนกลาง';
+       }
+       return e.team === teamName;
+     }).sort((a, b) => {
+       if (a.zone === b.zone) return 0;
+       if (a.zone === 'Office') return -1;
+       if (b.zone === 'Office') return 1;
+       return a.zone === 'Product' ? -1 : 1;
+     });
 
-          const opt = document.createElement('option');
-          opt.value = emp.code;
-          opt.textContent = labelWithZone;
-          group.appendChild(opt);
+     if (teamEmps.length === 0) return;
 
-          if (targetGroup) {
-            const tOpt = document.createElement('option');
-            tOpt.value = `${emp.code} - ${emp.name}`;
-            tOpt.textContent = labelWithZone;
-            targetGroup.appendChild(tOpt);
-          }
-          if (witnessGroup) {
-            const wOpt = document.createElement('option');
-            wOpt.value = emp.code;
-            wOpt.textContent = labelWithZone;
-            witnessGroup.appendChild(wOpt);
-          }
-          if (dailyGroup) {
-            const dOpt = document.createElement('option');
-            dOpt.value = emp.code;
-            dOpt.textContent = labelWithZone;
-            dailyGroup.appendChild(dOpt);
-          }
-          if (meetingGroup) {
-            const mOpt = document.createElement('option');
-            mOpt.value = emp.code;
-            mOpt.textContent = labelWithZone;
-            meetingGroup.appendChild(mOpt);
-          }
-        });
-        empSelect.appendChild(group);
-        if (behTargetSelect && targetGroup) behTargetSelect.appendChild(targetGroup);
-        if (behWitnessSelect && witnessGroup) behWitnessSelect.appendChild(witnessGroup);
-        if (dailyEmpPicker && dailyGroup) dailyEmpPicker.appendChild(dailyGroup);
-        if (meetingEmpPicker && meetingGroup) meetingEmpPicker.appendChild(meetingGroup);
-      });
+     const group = document.createElement('optgroup');
+     group.label = teamName;
+     const targetGroup = behTargetSelect ? document.createElement('optgroup') : null;
+     if (targetGroup) targetGroup.label = teamName;
+     const witnessGroup = behWitnessSelect ? document.createElement('optgroup') : null;
+     if (witnessGroup) witnessGroup.label = teamName;
+     const dailyGroup = dailyEmpPicker ? document.createElement('optgroup') : null;
+     if (dailyGroup) dailyGroup.label = teamName;
+     const meetingGroup = meetingEmpPicker ? document.createElement('optgroup') : null;
+     if (meetingGroup) meetingGroup.label = teamName;
 
-      allEmps.forEach(emp => {
-        const opt = document.createElement('option');
-        opt.value = emp.code;
-        opt.textContent = `${emp.code} - ${emp.name}`;
-        historyEmpFilter.appendChild(opt);
-      });
-    }
+     teamEmps.forEach(emp => {
+       // แสดงแค่ "รหัส - ชื่อเล่น" (ถ้ายังไม่ได้กรอกชื่อเล่น จะแสดงชื่อจริงคำแรกแทนชั่วคราว)
+       const shortLabel = getEmpShortDisplay(emp);
 
-    function renderEmployeeRosterEditor() {
-      const container = document.getElementById('employeeRosterEditorList');
-      if (!container) return;
-      const allEmps = getAllEffectiveEmployees();
-      container.innerHTML = allEmps.map(emp => {
-        const isOffice = emp.zone === 'Office';
-        const isProduct = emp.zone === 'Product';
-        const zoneSelectClass = isOffice
-          ? 'border-indigo-300 bg-indigo-50 text-indigo-900'
-          : (isProduct ? 'border-sky-300 bg-sky-50 text-sky-900' : 'border-amber-300 bg-amber-50 text-amber-900');
+       const opt = document.createElement('option');
+       opt.value = emp.code;
+       opt.textContent = shortLabel;
+       group.appendChild(opt);
 
-        return `
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-3 py-2.5 rounded-xl border border-purple-200/90 shadow-2xs">
-            <div class="flex items-center gap-2.5 min-w-[200px]">
-              <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white font-mono text-[11px] font-bold shrink-0">${escapeHtml(emp.code)}</span>
-              <div>
-                <div class="font-bold text-slate-900 text-xs sm:text-sm">${escapeHtml(emp.name)}</div>
-                <div class="text-[11px] text-slate-500">${escapeHtml(emp.role || 'พนักงาน')}</div>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0 ml-auto">
-              <select onchange="updateEmployeeRosterField('${emp.code}', 'team', this.value)"
-                class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800">
-                <option value="ทีม A" ${emp.team === 'ทีม A' ? 'selected' : ''}>กะ A</option>
-                <option value="ทีม B" ${emp.team === 'ทีม B' ? 'selected' : ''}>กะ B</option>
-                <option value="ทีม C" ${emp.team === 'ทีม C' ? 'selected' : ''}>กะ C</option>
-                <option value="หัวหน้างาน / ออฟฟิศ" ${(emp.team === 'หัวหน้างาน / ออฟฟิศ' || emp.team === 'หัวหน้างาน / ส่วนกลาง') ? 'selected' : ''}>ออฟฟิศ / หัวหน้างาน</option>
-              </select>
-              <select onchange="updateEmployeeRosterField('${emp.code}', 'zone', this.value)"
-                class="px-2.5 py-1.5 rounded-lg border ${zoneSelectClass} text-xs font-bold">
-                <option value="Material" ${emp.zone === 'Material' ? 'selected' : ''}>เมท (Material)</option>
-                <option value="Product" ${emp.zone === 'Product' ? 'selected' : ''}>โปรดักส์ (Product)</option>
-                <option value="Office" ${emp.zone === 'Office' ? 'selected' : ''}>ออฟฟิศ (Office)</option>
-              </select>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
+       if (targetGroup) {
+         const tOpt = document.createElement('option');
+         tOpt.value = `${emp.code} - ${emp.name}`;
+         tOpt.textContent = shortLabel;
+         targetGroup.appendChild(tOpt);
+       }
+       if (witnessGroup) {
+         const wOpt = document.createElement('option');
+         wOpt.value = emp.code;
+         wOpt.textContent = shortLabel;
+         witnessGroup.appendChild(wOpt);
+       }
+       if (dailyGroup) {
+         const dOpt = document.createElement('option');
+         dOpt.value = emp.code;
+         dOpt.textContent = shortLabel;
+         dailyGroup.appendChild(dOpt);
+       }
+       if (meetingGroup) {
+         const mOpt = document.createElement('option');
+         mOpt.value = emp.code;
+         mOpt.textContent = shortLabel;
+         meetingGroup.appendChild(mOpt);
+       }
+     });
 
-    function updateEmployeeRosterField(code, field, value) {
-      const baseEmp = EMPLOYEES.find(e => e.code === code) || { team: 'ทีม A', zone: 'Material' };
-      const cur = employeeRosterMap[code] || { team: baseEmp.team, zone: baseEmp.zone };
-      cur[field] = value;
-      if (field === 'zone' && value === 'Office') {
-        cur.team = 'หัวหน้างาน / ออฟฟิศ';
-      }
-      employeeRosterMap[code] = cur;
-      saveEmployeeRosterToStorage();
-      initEmployeeDropdowns();
-      renderEmployeeRosterEditor();
-      const curEmpId = document.getElementById('empId')?.value.trim().toUpperCase();
-      if (curEmpId === code) renderEmployeeCurrentStatus(code);
-    }
+     empSelect.appendChild(group);
+     if (behTargetSelect && targetGroup) behTargetSelect.appendChild(targetGroup);
+     if (behWitnessSelect && witnessGroup) behWitnessSelect.appendChild(witnessGroup);
+     if (dailyEmpPicker && dailyGroup) dailyEmpPicker.appendChild(dailyGroup);
+     if (meetingEmpPicker && meetingGroup) meetingEmpPicker.appendChild(meetingGroup);
+   });
 
-    async function saveEmployeeRosterToSheet() {
-      saveEmployeeRosterToStorage();
-      const url = getActiveGasUrl();
-      if (!url) {
-        showToast('✅ บันทึกการจัดกะและโซนในเครื่องนี้เรียบร้อยแล้ว');
-        return;
-      }
-      const btn = document.getElementById('btnSaveRosterConfig');
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = '⏳ กำลังบันทึก...';
-      }
-      try {
-        await fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'saveNotifyConfig',
-            config: { employeeRosterJson: JSON.stringify(employeeRosterMap) }
-          })
-        });
-        showToast('✅ บันทึกการจัดกะและโซนพนักงานขึ้น Google Sheet เรียบร้อยแล้ว');
-      } catch (e) {
-        showToast('⚠️ บันทึกขึ้นชีทไม่สำเร็จ');
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = '💾 บันทึกการจัดกะ/โซนลงชีท';
-        }
-      }
-    }
+   // ตัวกรองหน้าประวัติการบันทึกยังคงแสดงทุกคน รวมคนที่ปิดใช้งาน
+   allEmps.forEach(emp => {
+     const opt = document.createElement('option');
+     opt.value = emp.code;
+     opt.textContent = `${emp.code} - ${emp.name}${emp.active === false ? ' [ปิดใช้งาน]' : ''}`;
+     historyEmpFilter.appendChild(opt);
+   });
+
+   // คืนค่าเดิมถ้ายังมีตัวเลือกนั้นอยู่
+   if (prevEmpVal && [...empSelect.options].some(o => o.value === prevEmpVal)) {
+     empSelect.value = prevEmpVal;
+   }
+   if (prevHistoryVal && [...historyEmpFilter.options].some(o => o.value === prevHistoryVal)) {
+     historyEmpFilter.value = prevHistoryVal;
+   }
+   if (behTargetSelect && prevTargetVal && [...behTargetSelect.options].some(o => o.value === prevTargetVal)) {
+     behTargetSelect.value = prevTargetVal;
+   }
+ }
+
+ function renderEmployeeRosterEditor() {
+   const container = document.getElementById('employeeRosterEditorList');
+   const countBadge = document.getElementById('rosterCountBadge');
+   if (!container) return;
+
+   const allEmps = getAllEffectiveEmployees(true);
+   const activeCount = allEmps.filter(e => e.active !== false).length;
+   const inactiveCount = allEmps.length - activeCount;
+   if (countBadge) {
+     countBadge.textContent = `ทั้งหมด ${allEmps.length} คน (ใช้งานอยู่ ${activeCount} คน • ปิดใช้งาน ${inactiveCount} คน)`;
+   }
+
+   // เอาคนที่ใช้งานไว้ด้านบน คนที่ปิดใช้งานเรียงไว้ด้านล่าง
+   const sorted = [...allEmps].sort((a, b) => {
+     const aAct = a.active !== false ? 0 : 1;
+     const bAct = b.active !== false ? 0 : 1;
+     return aAct - bAct;
+   });
+
+   container.innerHTML = sorted.map(emp => {
+     const isActive = emp.active !== false;
+     const isOffice = emp.zone === 'Office';
+     const isProduct = emp.zone === 'Product';
+     const zoneSelectClass = isOffice
+       ? 'border-indigo-300 bg-indigo-50 text-indigo-900'
+       : (isProduct ? 'border-sky-300 bg-sky-50 text-sky-900' : 'border-amber-300 bg-amber-50 text-amber-900');
+
+     return `
+       <div class="p-2.5 rounded-xl border shadow-2xs transition ${isActive ? 'bg-white border-purple-200/90' : 'bg-slate-100 border-slate-300 opacity-75'}">
+         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+           <div class="sm:col-span-2">
+             <label class="block text-[10px] text-slate-400 sm:hidden">รหัสพนักงาน</label>
+             <input type="text" value="${escapeHtml(emp.code)}"
+               onchange="updateEmployeeRosterField('${escapeHtml(emp.uid)}', 'code', this.value)"
+               placeholder="รหัส"
+               class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white font-mono text-xs font-bold uppercase text-slate-900">
+           </div>
+           <div class="sm:col-span-3">
+             <label class="block text-[10px] text-slate-400 sm:hidden">ชื่อ-นามสกุล</label>
+             <input type="text" value="${escapeHtml(emp.name)}"
+               onchange="updateEmployeeRosterField('${escapeHtml(emp.uid)}', 'name', this.value)"
+               placeholder="ชื่อ-นามสกุล"
+               class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-slate-50 focus:bg-white text-xs font-semibold text-slate-900">
+           </div>
+           <div class="sm:col-span-2">
+             <label class="block text-[10px] text-slate-400 sm:hidden">ชื่อเล่น</label>
+             <input type="text" value="${escapeHtml(emp.nickname || '')}"
+               onchange="updateEmployeeRosterField('${escapeHtml(emp.uid)}', 'nickname', this.value)"
+               placeholder="ชื่อเล่น"
+               class="w-full px-2 py-1.5 rounded-lg border border-purple-300 bg-purple-50/40 focus:bg-white text-xs font-semibold text-purple-950">
+           </div>
+           <div class="sm:col-span-2">
+             <label class="block text-[10px] text-slate-400 sm:hidden">ทีม / กะ</label>
+             <select onchange="updateEmployeeRosterField('${escapeHtml(emp.uid)}', 'team', this.value)"
+               class="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800">
+               <option value="ทีม A" ${emp.team === 'ทีม A' ? 'selected' : ''}>กะ A</option>
+               <option value="ทีม B" ${emp.team === 'ทีม B' ? 'selected' : ''}>กะ B</option>
+               <option value="ทีม C" ${emp.team === 'ทีม C' ? 'selected' : ''}>กะ C</option>
+               <option value="หัวหน้างาน / ออฟฟิศ" ${(emp.team === 'หัวหน้างาน / ออฟฟิศ' || emp.team === 'หัวหน้างาน / ส่วนกลาง') ? 'selected' : ''}>ออฟฟิศ / หัวหน้างาน</option>
+             </select>
+           </div>
+           <div class="sm:col-span-2">
+             <label class="block text-[10px] text-slate-400 sm:hidden">โซน</label>
+             <select onchange="updateEmployeeRosterField('${escapeHtml(emp.uid)}', 'zone', this.value)"
+               class="w-full px-2 py-1.5 rounded-lg border ${zoneSelectClass} text-xs font-bold">
+               <option value="Material" ${emp.zone === 'Material' ? 'selected' : ''}>เมท</option>
+               <option value="Product" ${emp.zone === 'Product' ? 'selected' : ''}>โปรดักส์</option>
+               <option value="Office" ${emp.zone === 'Office' ? 'selected' : ''}>ออฟฟิศ</option>
+             </select>
+           </div>
+           <div class="sm:col-span-1 flex justify-end">
+             ${isActive
+               ? `<button type="button" onclick="toggleEmployeeActive('${escapeHtml(emp.uid)}')"
+                   title="ปิดใช้งาน (ซ่อนจากรายการ แต่เก็บประวัติเดิม)"
+                   class="w-full sm:w-auto px-2 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition">
+                   ซ่อน
+                 </button>`
+               : `<button type="button" onclick="toggleEmployeeActive('${escapeHtml(emp.uid)}')"
+                   title="เปิดใช้งานพนักงานคนนี้กลับมา"
+                   class="w-full sm:w-auto px-2 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold transition">
+                   เปิดใช้
+                 </button>`
+             }
+           </div>
+         </div>
+         ${!isActive ? '<div class="mt-1 text-[10px] font-semibold text-rose-600">🚫 ปิดใช้งานแล้ว (ซ่อนจากหน้าฟอร์ม แต่ยังเก็บประวัติเดิมไว้ทั้งหมด)</div>' : ''}
+       </div>
+     `;
+   }).join('');
+ }
+
+ function addNewEmployeeToRoster() {
+   const codeEl = document.getElementById('newEmpCode');
+   const nameEl = document.getElementById('newEmpName');
+   const nickEl = document.getElementById('newEmpNickname');
+   const teamEl = document.getElementById('newEmpTeam');
+   const zoneEl = document.getElementById('newEmpZone');
+
+   const code = (codeEl?.value || '').trim().toUpperCase();
+   const name = (nameEl?.value || '').trim();
+   const nickname = (nickEl?.value || '').trim();
+   const zone = zoneEl?.value || 'Material';
+   const team = zone === 'Office' ? 'หัวหน้างาน / ออฟฟิศ' : (teamEl?.value || 'ทีม A');
+
+   if (!code || !name) {
+     showToast('⚠️ กรุณากรอกรหัสพนักงานและชื่อ-นามสกุลจริงก่อนกดเพิ่ม');
+     return;
+   }
+   if (employeeRosterList.some(e => e.code === code)) {
+     showToast(`⚠️ รหัส ${code} มีอยู่ในระบบแล้ว (หากเคยปิดใช้งาน ให้กดปุ่ม "เปิดใช้" ด้านล่าง)`);
+     return;
+   }
+
+   employeeRosterList.push({
+     uid: 'E_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+     code,
+     name,
+     nickname,
+     team,
+     zone,
+     role: zone === 'Office' ? 'หัวหน้างาน (ออฟฟิศ)' : 'พนักงาน',
+     phone: '-',
+     active: true
+   });
+
+   if (codeEl) codeEl.value = '';
+   if (nameEl) nameEl.value = '';
+   if (nickEl) nickEl.value = '';
+
+   saveEmployeeRosterToStorage();
+   initEmployeeDropdowns();
+   renderEmployeeRosterEditor();
+   showToast(`✅ เพิ่ม ${code} - ${nickname || name} แล้ว (อย่าลืมกดปุ่มบันทึกสีม่วงขึ้นชีท!)`);
+ }
+
+ function updateEmployeeRosterField(uid, field, value) {
+   const emp = employeeRosterList.find(e => e.uid === uid);
+   if (!emp) return;
+
+   const oldCode = emp.code;
+
+   if (field === 'code') {
+     const cleanCode = String(value || '').trim().toUpperCase();
+     if (!cleanCode) {
+       showToast('⚠️ รหัสพนักงานต้องไม่เป็นค่าว่าง');
+       renderEmployeeRosterEditor();
+       return;
+     }
+     if (employeeRosterList.some(e => e.uid !== uid && e.code === cleanCode)) {
+       showToast(`⚠️ รหัส ${cleanCode} ซ้ำกับพนักงานคนอื่นในระบบ`);
+       renderEmployeeRosterEditor();
+       return;
+     }
+     emp.code = cleanCode;
+   } else if (field === 'name') {
+     const cleanName = String(value || '').trim();
+     if (!cleanName) {
+       showToast('⚠️ ชื่อ-นามสกุลต้องไม่เป็นค่าว่าง');
+       renderEmployeeRosterEditor();
+       return;
+     }
+     emp.name = cleanName;
+   } else if (field === 'nickname') {
+     emp.nickname = String(value || '').trim();
+   } else if (field === 'team') {
+     emp.team = value;
+   } else if (field === 'zone') {
+     emp.zone = value;
+     if (value === 'Office') {
+       emp.team = 'หัวหน้างาน / ออฟฟิศ';
+     }
+   }
+
+   saveEmployeeRosterToStorage();
+   initEmployeeDropdowns();
+
+   // รีเฟรชการ์ดรายการเฉพาะตอนเปลี่ยนโซน (ตอนพิมพ์ข้อความจะไม่รีเฟรชเพื่อไม่ให้เคอร์เซอร์หลุด)
+   if (field === 'zone') {
+     renderEmployeeRosterEditor();
+   }
+
+   const curEmpIdEl = document.getElementById('empId');
+   const curEmpNameEl = document.getElementById('empName');
+   const curEmpId = (curEmpIdEl?.value || '').trim().toUpperCase();
+   if (curEmpId === oldCode || curEmpId === emp.code) {
+     if (curEmpIdEl) curEmpIdEl.value = emp.code;
+     if (curEmpNameEl) curEmpNameEl.value = emp.name;
+     const empSelectEl = document.getElementById('empSelect');
+     if (empSelectEl && emp.active !== false) empSelectEl.value = emp.code;
+     renderEmployeeCurrentStatus(emp.code);
+   }
+ }
+
+ function toggleEmployeeActive(uid) {
+   const emp = employeeRosterList.find(e => e.uid === uid);
+   if (!emp) return;
+
+   const isCurrentlyActive = emp.active !== false;
+   if (isCurrentlyActive) {
+     if (!confirm(`ต้องการปิดใช้งานและซ่อน "${emp.code} - ${emp.name}" ออกจาก Dropdown หน้าฟอร์มใช่หรือไม่?\n(ประวัติการทำงานเดิมทั้งหมดจะยังคงอยู่ และกดเปิดใช้งานกลับมาได้ทุกเมื่อ)`)) {
+       return;
+     }
+     emp.active = false;
+     showToast(`🚫 ซ่อน ${emp.code} เรียบร้อย (อย่าลืมกดปุ่มบันทึกสีม่วงขึ้นชีท!)`);
+   } else {
+     emp.active = true;
+     showToast(`✅ เปิดใช้งาน ${emp.code} กลับมาเรียบร้อย (อย่าลืมกดปุ่มบันทึกสีม่วงขึ้นชีท!)`);
+   }
+
+   saveEmployeeRosterToStorage();
+   initEmployeeDropdowns();
+   renderEmployeeRosterEditor();
+
+   // ถ้าคนที่เพิ่งถูกซ่อนถูกเลือกค้างไว้ในหน้าฟอร์ม ให้ล้างค่าออก
+   const curEmpId = (document.getElementById('empId')?.value || '').trim().toUpperCase();
+   if (!emp.active && curEmpId === emp.code) {
+     document.getElementById('empSelect').value = '';
+     document.getElementById('empId').value = '';
+     document.getElementById('empName').value = '';
+     document.getElementById('employeeCurrentPanel')?.classList.add('hidden');
+   }
+ }
+
+ async function saveEmployeeRosterToSheet() {
+   saveEmployeeRosterToStorage();
+   const url = getActiveGasUrl();
+   if (!url) {
+     showToast('✅ บันทึกรายชื่อ กะ และโซนในเครื่องนี้เรียบร้อยแล้ว');
+     return;
+   }
+   const btn = document.getElementById('btnSaveRosterConfig');
+   if (btn) {
+     btn.disabled = true;
+     btn.textContent = '⏳ กำลังบันทึก...';
+   }
+   try {
+     await fetch(url, {
+       method: 'POST',
+       mode: 'no-cors',
+       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+       body: JSON.stringify({
+         action: 'saveNotifyConfig',
+         config: { employeeRosterJson: JSON.stringify(employeeRosterList) }
+       })
+     });
+     showToast('✅ บันทึกรายชื่อ กะ และโซนขึ้น Google Sheet เรียบร้อยแล้ว');
+   } catch (e) {
+     showToast('⚠️ บันทึกขึ้นชีทไม่สำเร็จ');
+   } finally {
+     if (btn) {
+       btn.disabled = false;
+       btn.textContent = '💾 บันทึกการจัดกะ/โซน/รายชื่อลงชีท';
+     }
+   }
+ }
 
     function addBehaviorWitness(code) {
       const selectEl = document.getElementById('behWitnessSelect');
