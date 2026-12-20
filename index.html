@@ -2954,11 +2954,13 @@
         empId.value = 'ANON';
         empName.value = 'ปกปิดชื่อผู้แจ้ง';
         empSelect.disabled = true;
+        empSelect.required = false;
         empId.readOnly = true;
         empName.readOnly = true;
         document.getElementById('employeeCurrentPanel').classList.add('hidden');
       } else {
         empSelect.disabled = false;
+        empSelect.required = true;
         empId.readOnly = false;
         empName.readOnly = false;
         if (empId.value === 'ANON') {
@@ -2981,7 +2983,7 @@
         }
         return;
       }
-      const emp = getAllEffectiveEmployees().find(e => e.code === code);
+      const emp = getAllEffectiveEmployees(true).find(e => e.code === code);
       if (emp) {
         document.getElementById('empId').value = emp.code;
         document.getElementById('empName').value = emp.name;
@@ -3048,7 +3050,7 @@
       const empNameInput = document.getElementById('empName')?.value.trim();
 
       document.getElementById('empCardAvatar').textContent = cleanCode.slice(-3);
-      document.getElementById('empCardName').textContent = emp ? emp.name : (empNameInput || cleanCode);
+      document.getElementById('empCardName').textContent = emp ? (emp.nickname ? `${emp.name} (${emp.nickname})` : emp.name) : (empNameInput || cleanCode);
       document.getElementById('empCardTeamBadge').textContent = emp ? emp.team : 'พนักงาน';
       document.getElementById('empCardZoneBadge').textContent = emp ? getZoneThaiLabel(emp.zone) : '-';
       document.getElementById('empCardCode').textContent = cleanCode;
@@ -4710,6 +4712,7 @@
           : `✅ บันทึกข้อมูลสำเร็จ (${recordsToCommit.length} รายการ)${skippedMsg}`
         );
         if (recordsToCommit[0]) openWorkSlipModal(recordsToCommit[0]);
+        initEmployeeDropdowns();
         resetFormKeepEmployee();
       } finally {
         isSubmitting = false;
@@ -5166,7 +5169,16 @@
 
    document.getElementById('empId').value = r.empId || '';
    document.getElementById('empName').value = r.empName || '';
-   document.getElementById('empSelect').value = r.empId || '';
+   const empSelectEl = document.getElementById('empSelect');
+const hasOption = [...empSelectEl.options].some(o => o.value === r.empId);
+if (r.empId && !hasOption && r.empId !== 'ANON') {
+  const tempOpt = document.createElement('option');
+  tempOpt.value = r.empId;
+  tempOpt.textContent = `${r.empId} - ${r.empName || r.empId} [ปิดใช้งาน/เดิม]`;
+  empSelectEl.appendChild(tempOpt);
+}
+empSelectEl.value = r.empId || '';
+if (r.empId) renderEmployeeCurrentStatus(r.empId);
    const isoDate = displayDateToIso(r.date);
    if (isoDate) {
      document.getElementById('workDate').value = isoDate;
@@ -5252,6 +5264,7 @@
  function cancelEdit() {
    editingId = null;
    document.getElementById('editBanner').classList.add('hidden');
+   initEmployeeDropdowns();
    resetFormKeepEmployee();
  }
 
@@ -6291,11 +6304,9 @@
           }
           saveNotifyConfigToStorage();
 
-          if (data.notifyConfig.employeeRosterJson) {
-            try {
-              employeeRosterMap = JSON.parse(data.notifyConfig.employeeRosterJson);
-              saveEmployeeRosterToStorage();
-              initEmployeeDropdowns();
+          if (data.notifyConfig && data.notifyConfig.employeeRosterJson) {
+  applyRosterFromSheet(data.notifyConfig.employeeRosterJson);
+}
             } catch (e) {}
           }
         }
