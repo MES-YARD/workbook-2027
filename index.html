@@ -3887,18 +3887,40 @@
 
     function formatDisplayDate(rawDate) {
       if (!rawDate) return getCurrentThaiDateString();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
-        const [y, m, d] = rawDate.split('-');
-        return `${d}/${m}/${Number(y) + 543}`;
+      const str = String(rawDate).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+        const [y, m, d] = str.split('-');
+        const yearAD = Number(y) > 2400 ? Number(y) - 543 : Number(y);
+        return `${d}/${m}/${yearAD}`;
       }
-      return rawDate;
+      const dm = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (dm) {
+        const d = String(Number(dm[1])).padStart(2, '0');
+        const m = String(Number(dm[2])).padStart(2, '0');
+        const yearAD = Number(dm[3]) > 2400 ? Number(dm[3]) - 543 : Number(dm[3]);
+        return `${d}/${m}/${yearAD}`;
+      }
+      return str;
+    }
+
+    function displayDateToIso(dateStr) {
+      const str = String(dateStr || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const dm = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (dm) {
+        const d = String(Number(dm[1])).padStart(2, '0');
+        const m = String(Number(dm[2])).padStart(2, '0');
+        const y = Number(dm[3]) > 2400 ? Number(dm[3]) - 543 : Number(dm[3]);
+        return `${y}-${m}-${d}`;
+      }
+      return '';
     }
 
     function getCurrentThaiDateString() {
       const el = document.getElementById('workDate');
       if (el && el.value) return formatDisplayDate(el.value);
       const now = new Date();
-      return `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear() + 543}`;
+      return `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
     }
 
     function updateThaiDatePreview() {
@@ -4414,16 +4436,17 @@
       initPhotoSlots();
       leakPoints = [];
       if (document.getElementById('workType').value === 'แจ้งจุดรั่ว') addLeakPoint();
+      coilDiagramMarks = [];
+      updateCoilDiagramMarkUI();
       selectedSpecialTaskId = null;
       document.getElementById('selectedSpecialTaskBox')?.classList.add('hidden');
       updateSubmitButtonLabel();
-    }
 
     async function cleanupDuplicateRecords() {
       if (!isHistoryAdminUnlocked) {
         const inputPin = prompt('กรอกรหัสผ่านหัวหน้างาน เพื่อตรวจสอบและล้างรายการซ้ำ:');
         if (inputPin === null) return;
-        if (inputPin.trim() !== getSupervisorPin()) {
+        if (!verifySupervisorPin(inputPin)) {
           showToast('⚠️ รหัสผ่านหัวหน้างานไม่ถูกต้อง');
           return;
         }
@@ -4764,6 +4787,11 @@
    document.getElementById('empId').value = r.empId || '';
    document.getElementById('empName').value = r.empName || '';
    document.getElementById('empSelect').value = r.empId || '';
+   const isoDate = displayDateToIso(r.date);
+   if (isoDate) {
+     document.getElementById('workDate').value = isoDate;
+     updateThaiDatePreview();
+   }
    document.getElementById('startTime').value = r.startTime && r.startTime !== '-' ? r.startTime : '';
    document.getElementById('endTime').value = r.endTime && r.endTime !== '-' ? r.endTime : '';
    document.getElementById('totalMinutes').value = r.totalMinutes || 0;
@@ -4819,27 +4847,21 @@
      }];
      renderLeakPoints();
    } else if (r.workType === 'แจ้งคอยล์เสียหาย') {
-     selectCoilType(r.mainArea || 'คอยล์เมททีเรียล (Material Coil)');
-     const subMatch = String(r.subArea || '').match(/Coil:\s*(.*?)\s*\|\s*จุดวาง:\s*(.*)/);
-     if (subMatch) {
-       document.getElementById('coilNoInput').value = subMatch[1] || '';
-       document.getElementById('coilPositionInput').value = subMatch[2] || '';
-     }
-     const befMatch = String(r.beforeCondition || '').match(/ตำแหน่ง:\s*(.*?)\s*\|\s*สาเหตุ:\s*(.*)/);
-     if (befMatch) {
-       document.getElementById('coilDamagePartInput').value = befMatch[1] || '';
-       document.getElementById('coilDamageCauseInput').value = befMatch[2] || '';
-     }
-     const actMatch = String(r.actionMethod || '').match(/ลักษณะเสียหาย:\s*(.*?)\s*\|\s*ระดับ:\s*(.*)/);
-     if (actMatch) {
-       document.getElementById('coilDamageDetailInput').value = actMatch[1] || '';
-       if (actMatch[2]) selectCoilSeverity(actMatch[2].trim());
-     }
-     const aftMatch = String(r.afterCondition || '').match(/Status:\s*(.*?)\s*\|\s*ทะเบียนรถ:\s*(.*)/);
-     if (aftMatch) {
-       if (aftMatch[1]) selectCoilStatus(aftMatch[1].trim());
-       document.getElementById('coilTruckInput').value = aftMatch[2] || '-';
-     }
+     const d = parseCoilRecordData(r);
+     selectCoilType(d.coilType || 'คอยล์เมททีเรียล (Material Coil)');
+     selectCoilWorkType(d.workType || 'Receiving (รับ)');
+     document.getElementById('coilNoInput').value = d.coilNo && d.coilNo !== '-' ? d.coilNo : '';
+     document.getElementById('coilPositionInput').value = d.coilPos && d.coilPos !== '-' ? d.coilPos : '';
+     document.getElementById('coilTruckInput').value = d.coilTruck || '-';
+     if (d.coilStatus && d.coilStatus !== '-') selectCoilStatus(d.coilStatus);
+     document.getElementById('coilDamagePartInput').value = d.coilPart || '';
+     document.getElementById('coilDamageCauseInput').value = d.coilCause || '';
+     if (d.coilSev) selectCoilSeverity(d.coilSev);
+     document.getElementById('coilDamageDetailInput').value = d.coilDetail || '';
+     coilDiagramMarks = Array.isArray(d.diagramMarks)
+       ? d.diagramMarks.map(m => (typeof m === 'object' ? { ...m } : m))
+       : [];
+     updateCoilDiagramMarkUI();
    }
 
    updateSubmitButtonLabel();
@@ -4999,9 +5021,29 @@
    pendingDeleteId = null;
  }
 
+ async function fetchConfidentialRecords(pin) {
+   const url = getActiveGasUrl();
+   if (!url) return;
+   try {
+     const res = await fetch(`${url}?action=getConfidential&pinHash=${encodeURIComponent(hashPin(pin))}&t=${Date.now()}`, {
+       method: 'GET',
+       cache: 'no-store'
+     });
+     if (!res.ok) return;
+     const data = await res.json();
+     if (data && data.status === 'ok' && Array.isArray(data.confidentialRecords)) {
+       confidentialRecords = data.confidentialRecords.map(r => ({
+         ...r,
+         workType: normalizeWorkTypeLabel(r.workType),
+         date: formatDisplayDate(r.date)
+       })).reverse();
+     }
+   } catch (e) {}
+ }
+
  async function confirmDelete() {
    const pin = document.getElementById('adminPinInput').value.trim();
-   if (pin !== getSupervisorPin()) {
+   if (!verifySupervisorPin(pin)) {
      document.getElementById('adminPinError').classList.remove('hidden');
      return;
    }
@@ -5010,7 +5052,6 @@
    const targetId = pendingDeleteId;
    closeDeleteModal();
 
-   // ใส่รหัสผ่านถูกต้อง 1 ครั้ง ให้ปลดล็อกโหมดลบ/อนุมัติต่อเนื่องให้อัตโนมัติ
    isHistoryAdminUnlocked = true;
    updateHistoryAdminUnlockUI();
 
@@ -5023,6 +5064,8 @@
      isConfidentialUnlocked = true;
      document.getElementById('btnConfidentialToggle').innerHTML = '<span>🔒 ซ่อนเรื่องร้องเรียนลับ</span>';
      document.getElementById('optConfidentialBehavior')?.classList.remove('hidden');
+     showToast('⏳ กำลังดึงข้อมูลเรื่องร้องเรียนลับ...');
+     await fetchConfidentialRecords(pin);
      updateHistoryBadge();
      renderHistory();
      showToast('🔓 ปลดล็อกดูเรื่องร้องเรียนลับและโหมดหัวหน้างานเรียบร้อยแล้ว');
@@ -5497,12 +5540,7 @@
             ${item.standard5s ? `<div class="text-teal-900 whitespace-pre-line bg-white/70 p-2 rounded-lg border border-teal-100"><strong>มาตรฐาน 5 ส:</strong> ${escapeHtml(item.standard5s)}</div>` : ''}
             ${(item.photos || []).length > 0 ? `
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-                ${item.photos.map((s, i) => `<img src="${s}" onclick="openImageLightbox('${s}', '${escapeHtml(item.sub)} รูปที่ ${i + 1}')" class="w-full h-24 object-cover rounded-xl border border-slate-200 cursor-pointer">`).join('')}
-              </div>
-            ` : ''}
-          </div>
-        `).join('');
-      }
+                ${item.photos.map((s, i) => `<img src="${fixDriveImgUrl(s)}" onclick="openImageLightbox('${fixDriveImgUrl(s)}', '${escapeHtml(item.sub)} รูปที่ ${i + 1}')" class="w-full h-24 object-cover rounded-xl border border-slate-200 cursor-pointer">`).join('')}
       document.getElementById('allAssignmentsModal').classList.remove('hidden');
     }
 
