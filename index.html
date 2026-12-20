@@ -2097,7 +2097,7 @@
       <div class="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-orange-600 to-slate-900 text-white shrink-0">
         <div class="flex items-center gap-2">
           <span class="text-base">📷</span>
-          <h3 id="barcodeScannerTitle" class="text-xs sm:text-sm font-extrabold">สแกนบาร์โค้ด / QR Code</h3>
+          <h3 id="barcodeScannerTitle" class="text-xs sm:text-sm font-extrabold">สแกนบาร์โค้ด / อ่านป้ายคอยล์</h3>
         </div>
         <button type="button" onclick="closeBarcodeScanner()"
           class="w-8 h-8 rounded-xl bg-white/15 hover:bg-rose-600 text-white font-bold flex items-center justify-center transition">✕</button>
@@ -2106,11 +2106,14 @@
       <div class="p-4 space-y-3 overflow-y-auto">
         <div id="barcodeReaderBox" class="w-full rounded-xl overflow-hidden bg-slate-900 min-h-[240px] border-2 border-orange-300"></div>
         <p id="barcodeScannerStatus" class="text-xs text-center font-medium text-slate-600">
-          เล็งกล้องให้ตรงกับบาร์โค้ดหรือ QR Code บนป้าย
+          เล็งกล้องที่บาร์โค้ด หรือเลือกรูปป้ายคอยล์ด้านล่าง
         </p>
 
-        <!-- กล่องแสดงหมายเลขที่ค้นพบจากบาร์โค้ด / OCR -->
+        <!-- กล่องแสดงหมายเลขที่ค้นพบจากบาร์โค้ด / AI / OCR -->
         <div id="barcodeCandidatesBox" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-2.5 space-y-2"></div>
+
+        <!-- กล่องแสดงข้อความดิบทั้งหมดที่ OCR / AI อ่านได้ -->
+        <div id="barcodeOcrRawBox" class="hidden rounded-xl bg-slate-100 border border-slate-200 p-2.5"></div>
 
         <!-- ปุ่มค้นหาซ้ำแบบละเอียด & เปิดกล้องใหม่ -->
         <div class="flex flex-wrap gap-2">
@@ -2124,16 +2127,21 @@
           </button>
         </div>
 
-        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <label class="cursor-pointer flex-1 py-2.5 px-3 rounded-xl border border-orange-300 bg-orange-50 hover:bg-orange-100 text-orange-900 text-xs font-bold text-center transition">
-            🖼️ ถ่ายรูป / เลือกรูปป้ายคอยล์
+        <div class="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <label class="cursor-pointer py-2.5 px-3 rounded-xl border border-orange-300 bg-orange-50 hover:bg-orange-100 text-orange-900 text-xs font-bold text-center transition">
+            🖼️ สแกนบาร์โค้ดจากรูป
             <input type="file" accept="image/*" capture="environment" class="hidden" onchange="scanBarcodeFromImageFile(this)">
           </label>
-          <button type="button" onclick="closeBarcodeScanner()"
-            class="py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
-            ปิดกล้อง
-          </button>
+          <label class="cursor-pointer py-2.5 px-3 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold text-center transition">
+            🔤 อ่านตัวหนังสือทันที (ไม่มีบาร์โค้ด)
+            <input type="file" accept="image/*" capture="environment" class="hidden" onchange="readTextDirectFromFile(this)">
+          </label>
         </div>
+
+        <button type="button" onclick="closeBarcodeScanner()"
+          class="w-full py-2 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold transition">
+          ปิดหน้าต่าง
+        </button>
       </div>
     </div>
   </div>
@@ -7903,7 +7911,7 @@ if (isCoilReport) {
      return '';
    }
  }
-   // ==================== BARCODE / QR / OCR SCANNER (WITH COIL NO. VALIDATION) ====================
+   // ==================== BARCODE / QR / AI VISION / SMART OCR SCANNER ====================
     let html5QrCodeInstance = null;
     let barcodeTargetInputId = null;
     let isBarcodeHandling = false;
@@ -7914,17 +7922,18 @@ if (isCoilReport) {
     let lastScannedRawBarcodes = [];
     let isScannerBusy = false;
 
-    // กฎตรวจสอบหมายเลขคอยล์ (ปรับจำนวนหลักเพิ่ม/ลดได้ตรงนี้)
+    // กฎตรวจสอบหมายเลขคอยล์ (รองรับ DCAC4086BC, CBL3435, DCAF2564, C2701589 และตัวเลขล้วน ≤ 7 หลัก)
     const COIL_NO_RULES = {
-      dcPattern: /^DC[A-Z0-9]{5,8}$/, // DC***** (เช่น DC12345, DCAF2564)
-      cPattern: /^C[A-Z0-9]{5,8}$/,   // C****** (เช่น C123456, C2701589)
-      numMinDigitsBarcode: 3,         // ตัวเลขล้วนจากบาร์โค้ดอย่างน้อย 3 หลัก
-      numMinDigitsOcr: 4,             // ตัวเลขล้วนจาก OCR อย่างน้อย 4 หลัก (ลดเลขรบกวน)
-      numMaxDigits: 7                 // ตัวเลขล้วนไม่เกิน 7 หลัก
+      dcPattern: /^DC[A-Z0-9]{5,10}$/, // DC + 5 ถึง 10 ตัว (รวม DCAC4086BC = 10 ตัว)
+      cPattern: /^C[A-Z0-9]{5,9}$/,    // C + 5 ถึง 9 ตัว (รวม CBL3435 = 7 ตัว)
+      numMinDigitsBarcode: 3,          // ตัวเลขล้วนจากบาร์โค้ดอย่างน้อย 3 หลัก
+      numMinDigitsOcr: 4,              // ตัวเลขล้วนจาก OCR อย่างน้อย 4 หลัก
+      numMaxDigits: 7                  // ตัวเลขล้วนไม่เกิน 7 หลัก
     };
 
     const COIL_OCR_IGNORE_WORDS = new Set([
-      'COATED', 'COILS', 'CR1-1', 'COLD-ROLLED', 'CENTER', 'CONTROL', 'CUSTOM', 'CONTAIN'
+      'COATED', 'COILS', 'COIL', 'COLD', 'CR1-1', 'CR1', 'COLD-ROLLED',
+      'CENTER', 'CONTROL', 'CUSTOM', 'CONTAIN', 'COMPANY', 'CUSTOMER'
     ]);
 
     const ZXING_FORMATS_1D_2D = [
@@ -7992,6 +8001,43 @@ if (isCoilReport) {
       }
     }
 
+    // แก้ตัวอักษรที่ OCR สับสนบ่อย เช่น OCAC4O86BC -> DCAC4086BC, CBL343S -> CBL3435, C27O1589 -> C2701589
+    function buildOcrRepairVariants(tok) {
+      const t = String(tok || '').toUpperCase().trim();
+      const variants = [t];
+      const pushUnique = (v) => {
+        if (v && !variants.includes(v)) variants.push(v);
+      };
+
+      if (/^[0OQ]C[A-Z0-9]{5,10}$/.test(t)) {
+        pushUnique('D' + t.slice(1));
+      }
+      if (/^[GO0][A-Z]{0,3}[A-Z0-9]{3,8}$/.test(t) && (t.match(/\d/g) || []).length >= 3) {
+        pushUnique('C' + t.slice(1));
+      }
+
+      const snapshot = [...variants];
+      for (const base of snapshot) {
+        const m = base.match(/^(DC[A-Z]{0,3}|C[A-Z]{0,3})([0-9OISLB]{3,7})([A-Z]{0,2})$/);
+        if (!m) continue;
+        const prefix = m[1];
+        const mid = m[2];
+        const tail = m[3];
+
+        // แก้ตัวเลขกลางคำแบบระมัดระวัง (ไม่แปลง B หน้า C อย่าง 4086BC)
+        let fixedMid = mid.replace(/O/g, '0').replace(/[IL]/g, '1').replace(/S/g, '5');
+        fixedMid = fixedMid.replace(/(\d)B(?=\d)/g, '$18');
+        if (fixedMid !== mid) pushUnique(prefix + fixedMid + tail);
+
+        // กรณีตัว S/O/I ท้ายสุดอยู่ติดหลังตัวเลข >= 3 ตัว เช่น CBL343S -> CBL3435
+        if (tail.length === 1 && (fixedMid.match(/\d/g) || []).length >= 3) {
+          const tailFix = tail.replace(/S/g, '5').replace(/O/g, '0').replace(/[IL]/g, '1');
+          if (tailFix !== tail) pushUnique(prefix + fixedMid + tailFix);
+        }
+      }
+      return variants;
+    }
+
     function extractCoilNoCandidates(rawText, sourceLabel = 'OCR', isOcr = true) {
       const text = String(rawText || '').toUpperCase();
       if (!text.trim()) return [];
@@ -8021,74 +8067,112 @@ if (isCoilReport) {
         }
       }
 
-      const rawTokens = text.match(/[A-Z0-9][A-Z0-9.\-/]*[A-Z0-9]|[A-Z0-9]+/g) || [];
-      const foundMap = new Map();
+      // เก็บโครงสร้างบรรทัดเพื่อรวมคำที่เว้นวรรค เช่น "DCAC 4086 BC" -> "DCAC4086BC", "CBL 3435" -> "CBL3435"
+      const lines = text.split(/[\r\n]+/);
+      const tokenPool = [];
+      for (const line of lines) {
+        const parts = line
+          .split(/[\s,:;|()[\]]+/)
+          .map(p => p.replace(/^[.,;:|()[\]]+|[.,;:|()[\]]+$/g, ''))
+          .filter(Boolean);
 
-      function pushCand(val, ruleLabel, score) {
-        const prev = foundMap.get(val);
-        if (!prev || score > prev.score) {
-          foundMap.set(val, { value: val, rule: ruleLabel, source: sourceLabel, score });
+        for (const p of parts) {
+          if (isOcr && (p.includes('.') || /\dX\d/.test(p) || /^(?:TIS|JIS|ASTM|EN|ISO)/.test(p))) {
+            continue;
+          }
+          tokenPool.push({ tok: p, joined: false });
         }
-      }
 
-      for (const rawTok of rawTokens) {
-        if (COIL_OCR_IGNORE_WORDS.has(rawTok)) continue;
-        if (isOcr && (rawTok.includes('.') || /\dX\d/.test(rawTok))) continue;
-        if (isOcr && /^(?:TIS|JIS|ASTM|EN|ISO)/.test(rawTok)) continue;
-        if (isOcr && /^\d{2,4}[./-]\d{1,2}[./-]\d{2,4}$/.test(rawTok)) continue;
-
-        const parts = rawTok.split(/[-/]+/).filter(Boolean);
-        for (const tok of parts) {
-          if (COIL_OCR_IGNORE_WORDS.has(tok)) continue;
-          if (isOcr && /^\d+(?:KG|KGS|LB|LBS|MM|CM)$/.test(tok)) continue;
-
-          // 1. ขึ้นต้นด้วย DC (DC***** — ต้องมีตัวเลขอย่างน้อย 1 ตัว)
-          if (COIL_NO_RULES.dcPattern.test(tok) && /\d/.test(tok)) {
-            const bonus = (tok.length >= 7 && tok.length <= 8) ? 10 : 0;
-            pushCand(tok, 'DC*****', 100 + bonus);
-            continue;
-          }
-
-          // 2. ขึ้นต้นด้วย C (C****** — ต้องมีตัวเลขอย่างน้อย 1 ตัว)
-          if (COIL_NO_RULES.cPattern.test(tok) && /\d/.test(tok)) {
-            const bonus = (tok.length >= 7 && tok.length <= 8) ? 10 : 0;
-            pushCand(tok, 'C******', 90 + bonus);
-            continue;
-          }
-
-          // 3. ตัวเลขล้วนไม่เกิน 7 หลัก
-          if (/^\d+$/.test(tok)) {
-            const minDigits = isOcr ? COIL_NO_RULES.numMinDigitsOcr : COIL_NO_RULES.numMinDigitsBarcode;
-            if (tok.length >= minDigits && tok.length <= COIL_NO_RULES.numMaxDigits) {
-              if (isOcr) {
-                if (ignoredNums.has(tok)) continue;
-                const nVal = Number(tok);
-                if (tok.length === 4 && ((nVal >= 1990 && nVal <= 2099) || (nVal >= 2540 && nVal <= 2580))) {
-                  continue;
-                }
-              }
-              pushCand(tok, 'ตัวเลข ≤7 หลัก', 60 + tok.length);
-              continue;
+        for (let i = 0; i < parts.length; i++) {
+          if (/^(?:DC|C|0C|OC|G)[A-Z0-9]{0,5}$/.test(parts[i])) {
+            if (i + 1 < parts.length && /^[A-Z0-9]{2,8}$/.test(parts[i + 1])) {
+              tokenPool.push({ tok: parts[i] + parts[i + 1], joined: true });
+            }
+            if (
+              i + 2 < parts.length &&
+              /^[A-Z0-9]{2,6}$/.test(parts[i + 1]) &&
+              /^[A-Z0-9]{1,3}$/.test(parts[i + 2])
+            ) {
+              tokenPool.push({ tok: parts[i] + parts[i + 1] + parts[i + 2], joined: true });
             }
           }
+        }
+      }
 
-          // 4. กรณีรหัส DC หรือ C ซ่อนอยู่ในข้อความบาร์โค้ดยาวๆ (เช่น 00DCAF2564 หรือ 01C2701589)
-          let embMatch;
-          const dcEmbRe = /(?:^|[^A-Z])(DC[A-Z0-9]{5,8})(?=$|[^A-Z0-9])/g;
-          while ((embMatch = dcEmbRe.exec(tok)) !== null) {
-            const val = embMatch[1];
-            if (/\d/.test(val)) pushCand(val, 'DC*****', 88);
-          }
+      const foundMap = new Map();
+      function pushCand(val, ruleLabel, score, isRepaired) {
+        const finalScore = score - (isRepaired ? 12 : 0);
+        const prev = foundMap.get(val);
+        if (!prev || finalScore > prev.score) {
+          foundMap.set(val, {
+            value: val,
+            rule: isRepaired ? `${ruleLabel} (แก้คำ)` : ruleLabel,
+            source: sourceLabel,
+            score: finalScore
+          });
+        }
+      }
 
-          const cEmbRe = /(?:^|[^A-Z])(C[A-Z0-9]{5,8})(?=$|[^A-Z0-9])/g;
-          while ((embMatch = cEmbRe.exec(tok)) !== null) {
-            const val = embMatch[1];
-            if (/\d/.test(val) && !val.startsWith('DC')) pushCand(val, 'C******', 80);
+      for (const entry of tokenPool) {
+        const subTokens = entry.tok.split(/[-/]+/).filter(Boolean);
+        for (const rawTok of subTokens) {
+          if (COIL_OCR_IGNORE_WORDS.has(rawTok)) continue;
+          if (isOcr && /^\d+(?:KG|KGS|LB|LBS|MM|CM)$/.test(rawTok)) continue;
+
+          const variants = isOcr ? buildOcrRepairVariants(rawTok) : [rawTok];
+          for (let vIdx = 0; vIdx < variants.length; vIdx++) {
+            const v = variants[vIdx];
+            const isRepaired = vIdx > 0;
+            if (COIL_OCR_IGNORE_WORDS.has(v)) continue;
+
+            if (COIL_NO_RULES.dcPattern.test(v) && /\d/.test(v)) {
+              let bonus = (v.length >= 7 && v.length <= 10) ? 10 : 0;
+              if (v.length >= 9) bonus += 4;
+              if (entry.joined) bonus -= 4;
+              pushCand(v, 'DC*****', 110 + bonus, isRepaired);
+              continue;
+            }
+
+            if (COIL_NO_RULES.cPattern.test(v) && /\d/.test(v) && !v.startsWith('DC')) {
+              let bonus = (v.length >= 7 && v.length <= 9) ? 10 : 0;
+              if (entry.joined) bonus -= 4;
+              pushCand(v, 'C******', 95 + bonus, isRepaired);
+              continue;
+            }
+
+            if (!isRepaired && !entry.joined && /^\d+$/.test(v)) {
+              const minDigits = isOcr ? COIL_NO_RULES.numMinDigitsOcr : COIL_NO_RULES.numMinDigitsBarcode;
+              if (v.length >= minDigits && v.length <= COIL_NO_RULES.numMaxDigits) {
+                if (isOcr) {
+                  if (ignoredNums.has(v)) continue;
+                  const nVal = Number(v);
+                  if (v.length === 4 && ((nVal >= 1990 && nVal <= 2099) || (nVal >= 2540 && nVal <= 2580))) {
+                    continue;
+                  }
+                }
+                pushCand(v, 'ตัวเลข ≤7 หลัก', 60 + v.length, false);
+                continue;
+              }
+            }
+
+            if (!isRepaired) {
+              let embMatch;
+              const dcEmbRe = /(?:^|[^A-Z])(DC[A-Z0-9]{5,10})(?=$|[^A-Z0-9])/g;
+              while ((embMatch = dcEmbRe.exec(v)) !== null) {
+                const val = embMatch[1];
+                if (/\d/.test(val)) pushCand(val, 'DC*****', 98, false);
+              }
+              const cEmbRe = /(?:^|[^A-Z])(C[A-Z0-9]{5,9})(?=$|[^A-Z0-9])/g;
+              while ((embMatch = cEmbRe.exec(v)) !== null) {
+                const val = embMatch[1];
+                if (/\d/.test(val) && !val.startsWith('DC')) pushCand(val, 'C******', 88, false);
+              }
+            }
           }
         }
       }
 
-      return Array.from(foundMap.values()).sort((a, b) => b.score - a.score || a.value.localeCompare(b.value));
+      return Array.from(foundMap.values()).sort((a, b) => b.score - a.score || b.value.length - a.value.length);
     }
 
     function mergeCandidates(targetMap, list) {
@@ -8116,6 +8200,165 @@ if (isCoilReport) {
         osc.start();
         osc.stop(ctx.currentTime + 0.12);
       } catch (e) {}
+    }
+
+    function imageToJpegBase64(img, maxDim = 1600, quality = 0.86) {
+      const natW = img.naturalWidth || img.width;
+      const natH = img.naturalHeight || img.height;
+      const scale = Math.min(1, maxDim / Math.max(natW, natH));
+      const dw = Math.max(1, Math.round(natW * scale));
+      const dh = Math.max(1, Math.round(natH * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = dw;
+      canvas.height = dh;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, dw, dh);
+      ctx.drawImage(img, 0, 0, dw, dh);
+      return canvas.toDataURL('image/jpeg', quality);
+    }
+
+    // เรียก Gemini AI Vision ผ่าน Apps Script (ไม่ใส่ mode: 'no-cors' เพื่ออ่าน JSON กลับ)
+    async function readCoilNoWithAiVision(img, statusEl) {
+      const url = getActiveGasUrl();
+      if (!url) return { ok: false, reason: 'no_url', candidates: [] };
+      try {
+        if (statusEl) statusEl.textContent = '✨ กำลังใช้ AI อ่านหมายเลขคอยล์จากรูปภาพ...';
+        const dataUrl = imageToJpegBase64(img, 1600, 0.86);
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'readCoilAi', imageBase64: dataUrl })
+        });
+        if (!res.ok) return { ok: false, reason: 'http_' + res.status, candidates: [] };
+        const data = await res.json();
+        if (!data || data.status !== 'ok') {
+          return { ok: false, reason: (data && data.message) || 'ai_unavailable', candidates: [] };
+        }
+        const candMap = new Map();
+        const aiList = Array.isArray(data.candidates) ? data.candidates : [];
+        for (const rawItem of aiList) {
+          const cleanItem = String(rawItem || '').trim().toUpperCase();
+          if (!cleanItem) continue;
+          const matched = extractCoilNoCandidates(cleanItem, 'AI Vision', false);
+          if (matched.length > 0) {
+            matched[0].score += 30;
+            mergeCandidates(candMap, matched);
+          } else {
+            mergeCandidates(candMap, [{ value: cleanItem, rule: 'AI แนะนำ', source: 'AI Vision', score: 92 }]);
+          }
+        }
+        if (data.coilNo) {
+          const primary = String(data.coilNo).trim().toUpperCase();
+          const matched = extractCoilNoCandidates(primary, 'AI Vision', false);
+          if (matched.length > 0) {
+            matched[0].score += 40;
+            mergeCandidates(candMap, matched);
+          } else if (primary !== 'NONE') {
+            mergeCandidates(candMap, [{ value: primary, rule: 'AI อ่านได้', source: 'AI Vision', score: 130 }]);
+          }
+        }
+        return {
+          ok: true,
+          candidates: Array.from(candMap.values()).sort((a, b) => b.score - a.score),
+          rawText: data.rawText || ''
+        };
+      } catch (err) {
+        return { ok: false, reason: 'network_or_cors', candidates: [] };
+      }
+    }
+
+    // Local Adaptive Threshold (Integral Image) ช่วยให้อ่านป้ายที่มีเงา/แสงสะท้อนได้ชัดขึ้น
+    function applyAdaptiveThreshold(ctx, w, h, windowRadius = 15, cOffset = 10) {
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const gray = new Uint8Array(w * h);
+      for (let i = 0; i < w * h; i++) {
+        gray[i] = Math.round(0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]);
+      }
+
+      const stride = w + 1;
+      const integral = new Uint32Array((w + 1) * (h + 1));
+      for (let y = 0; y < h; y++) {
+        let rowSum = 0;
+        const intRow = (y + 1) * stride;
+        const prevRow = y * stride;
+        const gRow = y * w;
+        for (let x = 0; x < w; x++) {
+          rowSum += gray[gRow + x];
+          integral[intRow + x + 1] = integral[prevRow + x + 1] + rowSum;
+        }
+      }
+
+      for (let y = 0; y < h; y++) {
+        const y0 = Math.max(0, y - windowRadius);
+        const y1 = Math.min(h - 1, y + windowRadius);
+        for (let x = 0; x < w; x++) {
+          const x0 = Math.max(0, x - windowRadius);
+          const x1 = Math.min(w - 1, x + windowRadius);
+          const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+          const sum =
+            integral[(y1 + 1) * stride + (x1 + 1)] -
+            integral[y0 * stride + (x1 + 1)] -
+            integral[(y1 + 1) * stride + x0] +
+            integral[y0 * stride + x0];
+          const mean = sum / area;
+          const v = gray[y * w + x] < mean - cOffset ? 0 : 255;
+          const idx = (y * w + x) * 4;
+          d[idx] = d[idx + 1] = d[idx + 2] = v;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function createCanvasVariant(img, opts = {}) {
+      const {
+        cropW = 1, cropH = 1, cropXRatio = 0.5, cropYRatio = 0.5,
+        maxDim = 1800, angleDeg = 0, mode = 'raw'
+      } = opts;
+      const natW = img.naturalWidth || img.width;
+      const natH = img.naturalHeight || img.height;
+
+      const sw = Math.max(1, Math.round(natW * cropW));
+      const sh = Math.max(1, Math.round(natH * cropH));
+      const sx = Math.max(0, Math.min(natW - sw, Math.round(natW * cropXRatio - sw / 2)));
+      const sy = Math.max(0, Math.min(natH - sh, Math.round(natH * cropYRatio - sh / 2)));
+
+      const scale = Math.min(2.5, maxDim / Math.max(sw, sh));
+      const dw = Math.max(1, Math.round(sw * scale));
+      const dh = Math.max(1, Math.round(sh * scale));
+
+      const rad = (angleDeg * Math.PI) / 180;
+      const cos = Math.abs(Math.cos(rad));
+      const sin = Math.abs(Math.sin(rad));
+      const outW = Math.max(1, Math.round(dw * cos + dh * sin));
+      const outH = Math.max(1, Math.round(dw * sin + dh * cos));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, outW, outH);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.translate(outW / 2, outH / 2);
+      ctx.rotate(rad);
+      ctx.drawImage(img, sx, sy, sw, sh, -dw / 2, -dh / 2, dw, dh);
+
+      if (mode === 'gray') {
+        const imgData = ctx.getImageData(0, 0, outW, outH);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const g = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+          d[i] = d[i + 1] = d[i + 2] = g;
+        }
+        ctx.putImageData(imgData, 0, 0);
+      } else if (mode === 'adaptive') {
+        const radius = Math.max(11, Math.min(25, Math.round(Math.min(outW, outH) / 55)));
+        applyAdaptiveThreshold(ctx, outW, outH, radius, 10);
+      }
+      return canvas;
     }
 
     async function detectAllWithNativeAPI(sourceCanvas) {
@@ -8155,83 +8398,12 @@ if (isCoilReport) {
       }
     }
 
-    function createCanvasVariant(img, opts = {}) {
-      const {
-        cropW = 1, cropH = 1, cropXRatio = 0.5, cropYRatio = 0.5,
-        maxDim = 1800, angleDeg = 0, enhance = false, binarize = false
-      } = opts;
-      const natW = img.naturalWidth || img.width;
-      const natH = img.naturalHeight || img.height;
-
-      const sw = Math.max(1, Math.round(natW * cropW));
-      const sh = Math.max(1, Math.round(natH * cropH));
-      const sx = Math.max(0, Math.min(natW - sw, Math.round(natW * cropXRatio - sw / 2)));
-      const sy = Math.max(0, Math.min(natH - sh, Math.round(natH * cropYRatio - sh / 2)));
-
-      const scale = Math.min(2.2, maxDim / Math.max(sw, sh));
-      const dw = Math.max(1, Math.round(sw * scale));
-      const dh = Math.max(1, Math.round(sh * scale));
-
-      const rad = (angleDeg * Math.PI) / 180;
-      const cos = Math.abs(Math.cos(rad));
-      const sin = Math.abs(Math.sin(rad));
-      const outW = Math.max(1, Math.round(dw * cos + dh * sin));
-      const outH = Math.max(1, Math.round(dw * sin + dh * cos));
-
-      const canvas = document.createElement('canvas');
-      canvas.width = outW;
-      canvas.height = outH;
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, outW, outH);
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.translate(outW / 2, outH / 2);
-      ctx.rotate(rad);
-      ctx.drawImage(img, sx, sy, sw, sh, -dw / 2, -dh / 2, dw, dh);
-
-      if (enhance || binarize) {
-        const imgData = ctx.getImageData(0, 0, outW, outH);
-        const d = imgData.data;
-        let minL = 255, maxL = 0, sumL = 0;
-        const count = d.length / 4;
-        for (let i = 0; i < d.length; i += 4) {
-          const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          if (l < minL) minL = l;
-          if (l > maxL) maxL = l;
-          sumL += l;
-        }
-        const range = Math.max(1, maxL - minL);
-        const avgNorm = (((sumL / Math.max(1, count)) - minL) / range) * 255;
-        const thresh = Math.max(95, Math.min(175, avgNorm * 0.92));
-
-        for (let i = 0; i < d.length; i += 4) {
-          const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          let v = ((l - minL) / range) * 255;
-          if (binarize) {
-            v = v < thresh ? 0 : 255;
-          } else {
-            v = v < 128 ? v * 0.82 : Math.min(255, 128 + (v - 128) * 1.3);
-          }
-          d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, v));
-        }
-        ctx.putImageData(imgData, 0, 0);
-      }
-      return canvas;
-    }
-
     function loadImageFileForScan(file) {
       return new Promise((resolve, reject) => {
         const objectUrl = URL.createObjectURL(file);
         const img = new Image();
-        img.onload = () => {
-          URL.revokeObjectURL(objectUrl);
-          resolve(img);
-        };
-        img.onerror = (err) => {
-          URL.revokeObjectURL(objectUrl);
-          reject(err);
-        };
+        img.onload = () => { URL.revokeObjectURL(objectUrl); resolve(img); };
+        img.onerror = (err) => { URL.revokeObjectURL(objectUrl); reject(err); };
         img.src = objectUrl;
       });
     }
@@ -8240,64 +8412,77 @@ if (isCoilReport) {
       const box = document.getElementById('barcodeCandidatesBox');
       const retryBtn = document.getElementById('barcodeRescanBtn');
       const camBtn = document.getElementById('barcodeReopenCamBtn');
-      if (box) {
-        box.innerHTML = '';
-        box.classList.add('hidden');
-      }
+      const ocrRawBox = document.getElementById('barcodeOcrRawBox');
+      if (box) { box.innerHTML = ''; box.classList.add('hidden'); }
+      if (ocrRawBox) { ocrRawBox.innerHTML = ''; ocrRawBox.classList.add('hidden'); }
       if (retryBtn) retryBtn.classList.add('hidden');
       if (camBtn) camBtn.classList.add('hidden');
     }
 
-    function renderBarcodeCandidatesUI(candidates, rawNonMatching) {
+    function renderBarcodeCandidatesUI(candidates, rawNonMatching, rawOcrText = '') {
       const box = document.getElementById('barcodeCandidatesBox');
       const retryBtn = document.getElementById('barcodeRescanBtn');
       const camBtn = document.getElementById('barcodeReopenCamBtn');
+      const ocrRawBox = document.getElementById('barcodeOcrRawBox');
       if (retryBtn && lastScannedImageEl) retryBtn.classList.remove('hidden');
       if (camBtn) camBtn.classList.remove('hidden');
-      if (!box) return;
 
-      const hasCands = candidates && candidates.length > 0;
-      const hasRaw = rawNonMatching && rawNonMatching.length > 0;
-      if (!hasCands && !hasRaw) {
-        box.innerHTML = '';
-        box.classList.add('hidden');
-        return;
+      if (box) {
+        const hasCands = candidates && candidates.length > 0;
+        const hasRaw = rawNonMatching && rawNonMatching.length > 0;
+        if (!hasCands && !hasRaw) {
+          box.innerHTML = '';
+          box.classList.add('hidden');
+        } else {
+          let html = '';
+          if (hasCands) {
+            html += '<div class="text-[11px] font-bold text-emerald-900">🎯 พบหมายเลขที่ตรงรูปแบบ (แตะเพื่อเลือกใช้):</div>';
+            html += '<div class="grid grid-cols-1 gap-1.5">';
+            candidates.slice(0, 6).forEach((c) => {
+              const safeVal = escapeHtml(c.value);
+              html += `
+                <button type="button" data-val="${safeVal}" onclick="applyScannedValue(this.dataset.val, true)"
+                  class="w-full px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 hover:bg-emerald-100 text-left flex items-center justify-between gap-2 transition">
+                  <span class="font-mono font-extrabold text-sm text-emerald-950">${safeVal}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white shrink-0">${escapeHtml(c.rule)} • ${escapeHtml(c.source)}</span>
+                </button>
+              `;
+            });
+            html += '</div>';
+          }
+          if (hasRaw) {
+            html += '<div class="text-[11px] font-semibold text-amber-900 pt-1.5 border-t border-slate-200">ค่าบาร์โค้ดเดิมที่ไม่ตรงเงื่อนไข (เผื่อต้องการใช้แทน):</div>';
+            html += '<div class="flex flex-wrap gap-1.5">';
+            rawNonMatching.slice(0, 4).forEach((rv) => {
+              const safeVal = escapeHtml(rv);
+              html += `
+                <button type="button" data-val="${safeVal}" onclick="applyScannedValue(this.dataset.val, false)"
+                  class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 font-mono text-xs font-bold transition">
+                  ใช้ค่าดิบ: ${safeVal}
+                </button>
+              `;
+            });
+            html += '</div>';
+          }
+          box.innerHTML = html;
+          box.classList.remove('hidden');
+        }
       }
 
-      let html = '';
-      if (hasCands) {
-        html += '<div class="text-[11px] font-bold text-emerald-900">🎯 พบหมายเลขที่ตรงรูปแบบ (แตะเพื่อเลือกใช้):</div>';
-        html += '<div class="grid grid-cols-1 gap-1.5">';
-        candidates.slice(0, 6).forEach((c) => {
-          const safeVal = escapeHtml(c.value);
-          html += `
-            <button type="button" data-val="${safeVal}" onclick="applyScannedValue(this.dataset.val, true)"
-              class="w-full px-3 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 hover:bg-emerald-100 text-left flex items-center justify-between gap-2 transition">
-              <span class="font-mono font-extrabold text-sm text-emerald-950">${safeVal}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white shrink-0">${escapeHtml(c.rule)} • ${escapeHtml(c.source)}</span>
-            </button>
+      if (ocrRawBox) {
+        const cleanOcr = String(rawOcrText || '').replace(/\s+/g, ' ').trim();
+        if (cleanOcr) {
+          const shortText = cleanOcr.length > 260 ? cleanOcr.slice(0, 260) + '…' : cleanOcr;
+          ocrRawBox.innerHTML = `
+            <div class="text-[10px] font-bold text-slate-600 mb-1">📝 ข้อความทั้งหมดที่ระบบอ่านได้จากรูป (ตรวจสอบเพิ่มเติม):</div>
+            <div class="font-mono text-[11px] text-slate-700 break-words bg-white p-2 rounded-lg border border-slate-200 max-h-24 overflow-y-auto">${escapeHtml(shortText)}</div>
           `;
-        });
-        html += '</div>';
+          ocrRawBox.classList.remove('hidden');
+        } else {
+          ocrRawBox.innerHTML = '';
+          ocrRawBox.classList.add('hidden');
+        }
       }
-
-      if (hasRaw) {
-        html += '<div class="text-[11px] font-semibold text-amber-900 pt-1.5 border-t border-slate-200">ค่าบาร์โค้ดเดิมที่ไม่ตรงเงื่อนไข (เผื่อต้องการใช้แทน):</div>';
-        html += '<div class="flex flex-wrap gap-1.5">';
-        rawNonMatching.slice(0, 4).forEach((rv) => {
-          const safeVal = escapeHtml(rv);
-          html += `
-            <button type="button" data-val="${safeVal}" onclick="applyScannedValue(this.dataset.val, false)"
-              class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 font-mono text-xs font-bold transition">
-              ใช้ค่าดิบ: ${safeVal}
-            </button>
-          `;
-        });
-        html += '</div>';
-      }
-
-      box.innerHTML = html;
-      box.classList.remove('hidden');
     }
 
     async function applyScannedValue(val, strictFormat) {
@@ -8319,13 +8504,11 @@ if (isCoilReport) {
 
     async function detectBarcodesMultiPass(img, statusEl) {
       const passes = [
-        { label: 'ต้นฉบับ', opts: { cropW: 1, cropH: 1, maxDim: 1800, angleDeg: 0, enhance: false } },
-        { label: 'เพิ่มคอนทราสต์', opts: { cropW: 1, cropH: 1, maxDim: 1800, angleDeg: 0, enhance: true } },
-        { label: 'ซูมกลางภาพ 70%', opts: { cropW: 0.7, cropH: 0.7, maxDim: 1500, angleDeg: 0, enhance: true } },
-        { label: 'ซูมกลางภาพ 50%', opts: { cropW: 0.5, cropH: 0.5, maxDim: 1400, angleDeg: 0, enhance: true } },
-        { label: 'แก้เอียง -8°', opts: { cropW: 0.85, cropH: 0.85, maxDim: 1500, angleDeg: -8, enhance: true } },
-        { label: 'แก้เอียง +8°', opts: { cropW: 0.85, cropH: 0.85, maxDim: 1500, angleDeg: 8, enhance: true } },
-        { label: 'หมุน 90°', opts: { cropW: 1, cropH: 1, maxDim: 1600, angleDeg: 90, enhance: true } }
+        { label: 'ต้นฉบับ', opts: { cropW: 1, cropH: 1, maxDim: 1800, angleDeg: 0, mode: 'raw' } },
+        { label: 'ขาวดำเฉพาะจุด', opts: { cropW: 1, cropH: 1, maxDim: 1800, angleDeg: 0, mode: 'adaptive' } },
+        { label: 'ซูมกลาง 70%', opts: { cropW: 0.7, cropH: 0.7, maxDim: 1500, angleDeg: 0, mode: 'gray' } },
+        { label: 'แก้เอียง -8°', opts: { cropW: 0.85, cropH: 0.85, maxDim: 1500, angleDeg: -8, mode: 'adaptive' } },
+        { label: 'แก้เอียง +8°', opts: { cropW: 0.85, cropH: 0.85, maxDim: 1500, angleDeg: 8, mode: 'adaptive' } }
       ];
 
       const rawSet = new Set();
@@ -8359,7 +8542,7 @@ if (isCoilReport) {
     async function searchCoilNoByOcr(img, statusEl, deepMode = false) {
       if (typeof Tesseract === 'undefined') {
         if (statusEl) statusEl.textContent = '⚠️ โหลดระบบอ่านข้อความ (OCR) ไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่';
-        return [];
+        return { candidates: [], rawText: '' };
       }
 
       if (statusEl) statusEl.textContent = '⏳ กำลังเตรียมระบบค้นหาตัวอักษรจากรูปภาพ (OCR)...';
@@ -8368,44 +8551,110 @@ if (isCoilReport) {
         worker = await getTesseractWorker();
       } catch (e) {
         if (statusEl) statusEl.textContent = '⚠️ เริ่มต้นระบบ OCR ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต';
-        return [];
+        return { candidates: [], rawText: '' };
       }
 
+      // ใช้ PSM 11 (Sparse Text) และ PSM 6 (Single Block) เพื่อจับรหัสโดดๆ อย่าง CBL3435 / DCAC4086BC
       const ocrPasses = deepMode ? [
-        { label: 'ทั้งภาพ (คมชัดสูง)', opts: { cropW: 1, cropH: 1, maxDim: 1800, angleDeg: 0, enhance: true } },
-        { label: 'ขาวดำตัดแสง', opts: { cropW: 1, cropH: 1, maxDim: 1800, angleDeg: 0, binarize: true } },
-        { label: 'โซนครึ่งบน', opts: { cropW: 0.95, cropH: 0.55, cropYRatio: 0.30, maxDim: 1600, angleDeg: 0, enhance: true } },
-        { label: 'โซนกลางป้าย', opts: { cropW: 0.95, cropH: 0.5, cropYRatio: 0.52, maxDim: 1600, angleDeg: 0, enhance: true } },
-        { label: 'โซนครึ่งล่าง', opts: { cropW: 0.95, cropH: 0.5, cropYRatio: 0.72, maxDim: 1600, angleDeg: 0, enhance: true } },
-        { label: 'แก้เอียง -8°', opts: { cropW: 0.95, cropH: 0.95, maxDim: 1600, angleDeg: -8, enhance: true } },
-        { label: 'แก้เอียง +8°', opts: { cropW: 0.95, cropH: 0.95, maxDim: 1600, angleDeg: 8, enhance: true } },
-        { label: 'หมุน 90°', opts: { cropW: 1, cropH: 1, maxDim: 1600, angleDeg: 90, enhance: true } },
-        { label: 'หมุน 270°', opts: { cropW: 1, cropH: 1, maxDim: 1600, angleDeg: 270, enhance: true } }
+        { label: 'ภาพดิบ (Sparse Text)', psm: '11', opts: { cropW: 1, cropH: 1, maxDim: 1900, angleDeg: 0, mode: 'raw' } },
+        { label: 'ปรับแสงเฉพาะจุด (Sparse)', psm: '11', opts: { cropW: 1, cropH: 1, maxDim: 1900, angleDeg: 0, mode: 'adaptive' } },
+        { label: 'โซนครึ่งบน', psm: '11', opts: { cropW: 0.96, cropH: 0.55, cropYRatio: 0.28, maxDim: 1700, angleDeg: 0, mode: 'adaptive' } },
+        { label: 'โซนกลางป้าย', psm: '11', opts: { cropW: 0.96, cropH: 0.55, cropYRatio: 0.52, maxDim: 1700, angleDeg: 0, mode: 'adaptive' } },
+        { label: 'โซนครึ่งล่าง', psm: '11', opts: { cropW: 0.96, cropH: 0.55, cropYRatio: 0.74, maxDim: 1700, angleDeg: 0, mode: 'adaptive' } },
+        { label: 'โหมดบล็อกข้อความ', psm: '6', opts: { cropW: 1, cropH: 1, maxDim: 1800, angleDeg: 0, mode: 'gray' } },
+        { label: 'แก้เอียง -8°', psm: '11', opts: { cropW: 0.95, cropH: 0.95, maxDim: 1600, angleDeg: -8, mode: 'adaptive' } },
+        { label: 'แก้เอียง +8°', psm: '11', opts: { cropW: 0.95, cropH: 0.95, maxDim: 1600, angleDeg: 8, mode: 'adaptive' } },
+        { label: 'หมุน 90°', psm: '11', opts: { cropW: 1, cropH: 1, maxDim: 1700, angleDeg: 90, mode: 'adaptive' } },
+        { label: 'หมุน 270°', psm: '11', opts: { cropW: 1, cropH: 1, maxDim: 1700, angleDeg: 270, mode: 'adaptive' } }
       ] : [
-        { label: 'อ่านทั้งป้าย', opts: { cropW: 1, cropH: 1, maxDim: 1600, angleDeg: 0, enhance: true } },
-        { label: 'อ่านโซนกลางป้าย', opts: { cropW: 0.9, cropH: 0.65, cropYRatio: 0.45, maxDim: 1600, angleDeg: 0, enhance: true } },
-        { label: 'อ่านแบบขาวดำตัดแสง', opts: { cropW: 1, cropH: 1, maxDim: 1600, angleDeg: 0, binarize: true } }
+        { label: 'ภาพดิบ (Sparse Text)', psm: '11', opts: { cropW: 1, cropH: 1, maxDim: 1900, angleDeg: 0, mode: 'raw' } },
+        { label: 'ปรับแสงเฉพาะจุด', psm: '11', opts: { cropW: 1, cropH: 1, maxDim: 1900, angleDeg: 0, mode: 'adaptive' } },
+        { label: 'โหมดบล็อกข้อความ', psm: '6', opts: { cropW: 0.92, cropH: 0.72, cropYRatio: 0.48, maxDim: 1700, angleDeg: 0, mode: 'gray' } }
       ];
 
       const candMap = new Map();
+      const rawChunks = [];
       for (let i = 0; i < ocrPasses.length; i++) {
         const p = ocrPasses[i];
         if (statusEl) statusEl.textContent = `🔍 ค้นหาตัวอักษรในภาพ (${i + 1}/${ocrPasses.length}: ${p.label})...`;
         await new Promise(r => setTimeout(r, 0));
         const canvas = createCanvasVariant(img, p.opts);
         try {
+          await worker.setParameters({ tessedit_pageseg_mode: p.psm });
           const ret = await worker.recognize(canvas);
           const text = (ret && ret.data && ret.data.text) ? ret.data.text : '';
-          const found = extractCoilNoCandidates(text, 'ข้อความในรูป', true);
+          if (text.trim()) rawChunks.push(text.trim());
+          const found = extractCoilNoCandidates(text, 'OCR', true);
           mergeCandidates(candMap, found);
 
-          if (!deepMode && Array.from(candMap.values()).some(c => c.score >= 90)) {
+          if (!deepMode && Array.from(candMap.values()).some(c => c.score >= 95 && !c.rule.includes('แก้คำ'))) {
             break;
           }
         } catch (err) {}
       }
 
-      return Array.from(candMap.values()).sort((a, b) => b.score - a.score || a.value.localeCompare(b.value));
+      return {
+        candidates: Array.from(candMap.values()).sort((a, b) => b.score - a.score || b.value.length - a.value.length),
+        rawText: rawChunks.join(' | ')
+      };
+    }
+
+    async function readTextDirectFromFile(fileInput) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file || isScannerBusy) return;
+      isScannerBusy = true;
+      clearBarcodeCandidatesUI();
+
+      const statusEl = document.getElementById('barcodeScannerStatus');
+      const readerBox = document.getElementById('barcodeReaderBox');
+
+      try {
+        if (html5QrCodeInstance) {
+          try { await html5QrCodeInstance.stop(); } catch (e) {}
+          try { html5QrCodeInstance.clear(); } catch (e) {}
+          html5QrCodeInstance = null;
+        }
+        if (lastScanPreviewUrl) URL.revokeObjectURL(lastScanPreviewUrl);
+        lastScanPreviewUrl = URL.createObjectURL(file);
+        if (readerBox) {
+          readerBox.innerHTML = `<img src="${lastScanPreviewUrl}" alt="ภาพป้ายคอยล์" class="w-full max-h-[260px] object-contain mx-auto">`;
+        }
+
+        const img = await loadImageFileForScan(file);
+        lastScannedImageEl = img;
+        lastScannedRawBarcodes = [];
+        fileInput.value = '';
+
+        await runSmartCoilTextFallback(img, statusEl, false);
+      } catch (err) {
+        fileInput.value = '';
+        if (statusEl) statusEl.textContent = '⚠️ อ่านไฟล์รูปไม่สำเร็จ กรุณาลองใหม่';
+      } finally {
+        isScannerBusy = false;
+      }
+    }
+
+    async function runSmartCoilTextFallback(img, statusEl, deepOcr = false) {
+      // 1) ลองใช้ Gemini AI Vision ผ่าน Apps Script ก่อน (แม่นสุดสำหรับป้ายไม่มีบาร์โค้ด/ยับ/เอียง)
+      const aiRes = await readCoilNoWithAiVision(img, statusEl);
+      if (aiRes.ok && aiRes.candidates.length > 0) {
+        renderBarcodeCandidatesUI(aiRes.candidates, lastScannedRawBarcodes, aiRes.rawText);
+        if (statusEl) statusEl.textContent = `✨ AI อ่านหมายเลขคอยล์พบ ${aiRes.candidates.length} รายการ — แตะเพื่อเลือกใช้ได้เลยครับ`;
+        return;
+      }
+
+      // 2) หากยังไม่ได้ตั้งค่า AI Vision ใน Apps Script หรือเรียกไม่ติด -> ใช้ Tesseract OCR ที่อัปเกรดแล้ว
+      const ocrRes = await searchCoilNoByOcr(img, statusEl, deepOcr);
+      renderBarcodeCandidatesUI(ocrRes.candidates, lastScannedRawBarcodes, ocrRes.rawText);
+      if (ocrRes.candidates.length > 0) {
+        if (statusEl) statusEl.textContent = `✅ พบหมายเลขที่ตรงรูปแบบ ${ocrRes.candidates.length} รายการ — แตะเลือกใช้ได้เลยครับ`;
+      } else {
+        if (statusEl) {
+          statusEl.textContent = aiRes.ok
+            ? '⚠️ AI และ OCR ยังไม่พบหมายเลข C / DC / ตัวเลข ≤7 หลัก — ลองถ่ายให้เห็นตัวเลขตรงๆ ชัดๆ ครับ'
+            : '⚠️ ยังไม่พบหมายเลขที่ตรงรูปแบบ — กด "🔍 ค้นหาจากรูปภาพอีกครั้ง (โหมดละเอียด)" หรือดูข้อความดิบด้านล่างครับ';
+        }
+      }
     }
 
     async function rescanFromLastImageDeep() {
@@ -8414,15 +8663,8 @@ if (isCoilReport) {
       const statusEl = document.getElementById('barcodeScannerStatus');
       const retryBtn = document.getElementById('barcodeRescanBtn');
       if (retryBtn) retryBtn.disabled = true;
-
       try {
-        const candidates = await searchCoilNoByOcr(lastScannedImageEl, statusEl, true);
-        renderBarcodeCandidatesUI(candidates, lastScannedRawBarcodes);
-        if (candidates.length > 0) {
-          if (statusEl) statusEl.textContent = `✅ พบหมายเลขที่ตรงรูปแบบ ${candidates.length} รายการ — แตะเลือกรหัสที่ถูกต้องได้เลยครับ`;
-        } else {
-          if (statusEl) statusEl.textContent = '⚠️ ค้นหาแบบละเอียดแล้วยังไม่พบ C / DC / ตัวเลข ≤7 หลัก — ลองถ่ายใกล้ขึ้นให้เห็นตัวหนังสือชัดๆ';
-        }
+        await runSmartCoilTextFallback(lastScannedImageEl, statusEl, true);
       } finally {
         isScannerBusy = false;
         if (retryBtn) retryBtn.disabled = false;
@@ -8430,7 +8672,7 @@ if (isCoilReport) {
     }
 
     function reopenLiveCamera() {
-      const title = document.getElementById('barcodeScannerTitle')?.textContent || 'สแกนบาร์โค้ด / QR Code';
+      const title = document.getElementById('barcodeScannerTitle')?.textContent || 'สแกนบาร์โค้ด / อ่านป้ายคอยล์';
       openBarcodeScanner(barcodeTargetInputId, title);
     }
 
@@ -8456,7 +8698,7 @@ if (isCoilReport) {
 
       if (!snapshotDataUrl) {
         renderBarcodeCandidatesUI([], rawText ? [rawText] : []);
-        if (statusEl) statusEl.textContent = `⚠️ บาร์โค้ด "${rawText}" ไม่ตรงรูปแบบ C / DC / ตัวเลข ≤7 หลัก — ลองกดถ่ายรูปหรือเลือกภาพจากเครื่อง`;
+        if (statusEl) statusEl.textContent = `⚠️ บาร์โค้ด "${rawText}" ไม่ตรงรูปแบบ C / DC / ตัวเลข ≤7 หลัก`;
         return;
       }
 
@@ -8476,14 +8718,7 @@ if (isCoilReport) {
       if (statusEl) {
         statusEl.textContent = `⚠️ บาร์โค้ด "${rawText}" ไม่ตรงเงื่อนไข — กำลังค้นหา C / DC / ตัวเลข ≤7 หลัก จากภาพ...`;
       }
-
-      const cands = await searchCoilNoByOcr(img, statusEl, false);
-      renderBarcodeCandidatesUI(cands, lastScannedRawBarcodes);
-      if (cands.length > 0) {
-        if (statusEl) statusEl.textContent = `✅ พบหมายเลขที่ตรงรูปแบบ ${cands.length} รายการ — แตะเลือกใช้ได้เลยครับ`;
-      } else {
-        if (statusEl) statusEl.textContent = '⚠️ ยังไม่พบหมายเลขที่ตรงรูปแบบ — กด "🔍 ค้นหาจากรูปภาพอีกครั้ง" หรือ "📷 เปิดกล้องใหม่"';
-      }
+      await runSmartCoilTextFallback(img, statusEl, false);
     }
 
     async function openBarcodeScanner(targetInputId, modalTitle) {
@@ -8502,13 +8737,13 @@ if (isCoilReport) {
         URL.revokeObjectURL(lastScanPreviewUrl);
         lastScanPreviewUrl = '';
       }
-      if (titleEl) titleEl.textContent = modalTitle || 'สแกนบาร์โค้ด / QR Code';
+      if (titleEl) titleEl.textContent = modalTitle || 'สแกนบาร์โค้ด / อ่านป้ายคอยล์';
       if (readerBox) readerBox.innerHTML = '';
       if (statusEl) statusEl.textContent = '⏳ กำลังเปิดกล้องหลัง กรุณากด "อนุญาต (Allow)" หากระบบถามสิทธิ์กล้อง...';
       modal?.classList.remove('hidden');
 
       if (typeof Html5Qrcode === 'undefined') {
-        if (statusEl) statusEl.textContent = '⚠️ ไม่สามารถโหลดตัวสแกนกล้องได้ ใช้ปุ่ม "🖼️ ถ่ายรูป / เลือกรูปป้ายคอยล์" ด้านล่างได้ครับ';
+        if (statusEl) statusEl.textContent = '⚠️ ไม่สามารถโหลดตัวสแกนกล้องได้ ใช้ปุ่มเลือกรูปด้านล่างแทนครับ';
         return;
       }
 
@@ -8525,24 +8760,18 @@ if (isCoilReport) {
         html5QrCodeInstance = new Html5Qrcode('barcodeReaderBox', instanceConfig);
         await html5QrCodeInstance.start(
           { facingMode: 'environment' },
-          {
-            fps: 12,
-            qrbox: { width: 270, height: 140 },
-            aspectRatio: 1.333
-          },
-          (decodedText) => {
-            onBarcodeScanSuccess(decodedText);
-          },
+          { fps: 12, qrbox: { width: 270, height: 140 }, aspectRatio: 1.333 },
+          (decodedText) => { onBarcodeScanSuccess(decodedText); },
           () => {}
         );
         if (statusEl) {
           statusEl.textContent = isCoilNoTarget()
-            ? '📷 เล็งบาร์โค้ด/ป้ายคอยล์ (รองรับ C******, DC***** หรือตัวเลข ≤7 หลัก)'
+            ? '📷 เล็งบาร์โค้ด หรือกด "🔤 อ่านตัวหนังสือทันที" ด้านล่างสำหรับป้ายที่ไม่มีบาร์โค้ด'
             : '📷 เล็งกรอบสี่เหลี่ยมให้ตรงกับแท่งบาร์โค้ดหรือ QR Code บนป้าย';
         }
       } catch (err) {
         if (statusEl) {
-          statusEl.textContent = '⚠️ เปิดกล้องสดไม่สำเร็จ — กดปุ่ม "🖼️ ถ่ายรูป / เลือกรูปป้ายคอยล์" ด้านล่างแทนได้ครับ';
+          statusEl.textContent = '⚠️ เปิดกล้องสดไม่สำเร็จ — กดปุ่มเลือกรูปป้ายคอยล์ด้านล่างแทนได้ครับ';
         }
       }
     }
@@ -8566,14 +8795,12 @@ if (isCoilReport) {
         }
         return;
       }
-
       await applyScannedValue(cleanVal, true);
     }
 
     async function scanBarcodeFromImageFile(fileInput) {
       const file = fileInput.files && fileInput.files[0];
-      if (!file) return;
-      if (isScannerBusy) return;
+      if (!file || isScannerBusy) return;
       isScannerBusy = true;
       clearBarcodeCandidatesUI();
 
@@ -8586,7 +8813,6 @@ if (isCoilReport) {
           try { html5QrCodeInstance.clear(); } catch (e) {}
           html5QrCodeInstance = null;
         }
-
         if (lastScanPreviewUrl) URL.revokeObjectURL(lastScanPreviewUrl);
         lastScanPreviewUrl = URL.createObjectURL(file);
         if (readerBox) {
@@ -8607,56 +8833,9 @@ if (isCoilReport) {
           return;
         }
 
-        if (lastScannedRawBarcodes.length === 0 && typeof Html5Qrcode !== 'undefined') {
-          if (statusEl) statusEl.textContent = '⏳ กำลังลองสแกนบาร์โค้ดโหมดสำรอง...';
-          await new Promise(r => setTimeout(r, 0));
-          const fallbackDivId = 'barcodeFallbackHidden';
-          let hiddenDiv = document.getElementById(fallbackDivId);
-          if (!hiddenDiv) {
-            hiddenDiv = document.createElement('div');
-            hiddenDiv.id = fallbackDivId;
-            hiddenDiv.className = 'hidden';
-            document.body.appendChild(hiddenDiv);
-          }
-          try {
-            const fbConfig = HTML5_QR_FORMATS ? { formatsToSupport: HTML5_QR_FORMATS } : undefined;
-            const tempScanner = new Html5Qrcode(fallbackDivId, fbConfig);
-            const fbText = await tempScanner.scanFile(file, false);
-            tempScanner.clear();
-            if (fbText) {
-              const cleanFb = String(fbText).trim();
-              if (!isCoilNoTarget()) {
-                fileInput.value = '';
-                await applyScannedValue(cleanFb, true);
-                return;
-              }
-              lastScannedRawBarcodes.push(cleanFb);
-              const fbMatched = extractCoilNoCandidates(cleanFb, 'บาร์โค้ด', false);
-              if (fbMatched.length > 0) {
-                fileInput.value = '';
-                await applyScannedValue(fbMatched[0].value, true);
-                return;
-              }
-            }
-          } catch (fbErr) {}
-        }
-
         fileInput.value = '';
-
         if (isCoilNoTarget()) {
-          const reasonMsg = lastScannedRawBarcodes.length > 0
-            ? `⚠️ บาร์โค้ด "${lastScannedRawBarcodes[0]}" ไม่ตรงรูปแบบ C / DC / ตัวเลข ≤7 หลัก — กำลังค้นหาจากรูปภาพอีกครั้ง...`
-            : '⚠️ ไม่พบบาร์โค้ดที่ตรงเงื่อนไข — กำลังค้นหาหมายเลขคอยล์จากข้อความในรูป...';
-          if (statusEl) statusEl.textContent = reasonMsg;
-          await new Promise(r => setTimeout(r, 0));
-
-          const ocrCands = await searchCoilNoByOcr(img, statusEl, false);
-          renderBarcodeCandidatesUI(ocrCands, lastScannedRawBarcodes);
-          if (ocrCands.length > 0) {
-            if (statusEl) statusEl.textContent = `✅ พบหมายเลขที่ตรงรูปแบบ ${ocrCands.length} รายการ — แตะเลือกรหัสที่ถูกต้องได้เลยครับ`;
-          } else {
-            if (statusEl) statusEl.textContent = '⚠️ ยังไม่พบหมายเลขที่ตรงรูปแบบ — กด "🔍 ค้นหาจากรูปภาพอีกครั้ง" เพื่อสแกนแบบละเอียด หรือถ่ายใกล้ขึ้นครับ';
-          }
+          await runSmartCoilTextFallback(img, statusEl, false);
         } else {
           if (statusEl) statusEl.textContent = '⚠️ ไม่พบบาร์โค้ดในภาพนี้ กรุณาถ่ายให้เห็นแท่งบาร์โค้ดชัดๆ แล้วลองใหม่';
           showToast('⚠️ อ่านบาร์โค้ดไม่สำเร็จ');
