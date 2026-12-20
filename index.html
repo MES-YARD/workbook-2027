@@ -7144,7 +7144,7 @@ if (isCoilReport) {
 
    ctx.fillStyle = '#0f172a';
    ctx.font = 'bold 20px Prompt, sans-serif';
-   ctx.fillText('6. Disposition & Follow-up (การพิจารณาแนวทางดำเนินการและสรุปปิดเคส — โดย Sr. Part Leader)', PAD + 18, dispY + 27);
+   ctx.fillText('6. Disposition & Follow-up (แนวทางดำเนินการและติดตามปิดประเด็น — โดย Sr. Part Leader)', PAD + 18, dispY + 27);
 
    // ตัวเลือกการตัดสินใจดำเนินการต่อ
    drawFormCheckbox(ctx, PAD + 22, dispY + 54, false, 'Use as is (ใช้งานได้ปกติ)');
@@ -7165,21 +7165,41 @@ if (isCoilReport) {
    ctx.lineTo(PAD + CW - 22, dispY + 152);
    ctx.stroke();
 
+   // แถวสถานะ (จัดระยะอัตโนมัติไม่ให้ตัวหนังสือทับกันหรือล้นขอบขวา)
    ctx.fillStyle = '#0f172a';
-   ctx.font = 'bold 19px Prompt, sans-serif';
-   ctx.fillText('Case Status (สถานะเคส):', PAD + 22, dispY + 186);
-   drawFormCheckbox(ctx, PAD + 260, dispY + 166, false, 'Open (กำลังติดตาม)');
-   drawFormCheckbox(ctx, PAD + 515, dispY + 166, false, 'Closed (ปิดเคสแล้ว)');
+   ctx.font = 'bold 17px Prompt, sans-serif';
+   let stX = PAD + 22;
+   ctx.fillText('Status (สถานะ):', stX, dispY + 185);
+   stX += ctx.measureText('Status (สถานะ):').width + 18;
+
+   const drawStatusOpt = (xPos, text) => {
+     const boxSz = 20;
+     ctx.fillStyle = '#ffffff';
+     ctx.strokeStyle = '#1e293b';
+     ctx.lineWidth = 2;
+     ctx.fillRect(xPos, dispY + 168, boxSz, boxSz);
+     ctx.strokeRect(xPos, dispY + 168, boxSz, boxSz);
+     ctx.fillStyle = '#0f172a';
+     ctx.font = '500 17px Prompt, sans-serif';
+     ctx.fillText(text, xPos + boxSz + 8, dispY + 185);
+     return boxSz + 8 + ctx.measureText(text).width;
+   };
+
+   stX += drawStatusOpt(stX, 'Open (กำลังติดตาม)') + 20;
+   drawStatusOpt(stX, 'Closed (ดำเนินการแล้วเสร็จ)');
+
+   ctx.textAlign = 'right';
    ctx.fillStyle = '#0f172a';
-   ctx.font = '600 18px Prompt, sans-serif';
-   ctx.fillText('Closed Date:  _____ / _____ / ________', PAD + 775, dispY + 186);
+   ctx.font = '600 16px Prompt, sans-serif';
+   ctx.fillText('Closed Date (วันที่เสร็จสิ้น):  ___ / ___ / ____', PAD + CW - 20, dispY + 185);
+   ctx.textAlign = 'left';
 
    // 5. ตารางช่องเซ็นอนุมัติ 4 ระดับ (ระบุบทบาทชัดเจนสำหรับ Audit)
    const sigY = dispY + dispH + 14;
    const sigH = 162;
    const sigHeadH = 58;
    const sigCols = [
-     { title: 'Sr. Part Leader', role: '(ผู้สรุปผล / ติดตามปิดเคส)' },
+     { title: 'Sr. Part Leader', role: '(ผู้ดำเนินการ / ติดตามผล)' },
      { title: 'Section Leader', role: '(ตรวจสอบ / อนุมัติ)' },
      { title: 'Jr. Section (Inspection)', role: '(รับทราบ / ประเมินผล)' },
      { title: 'Jr. Section (Quality)', role: '(รับทราบ / ยืนยันผล)' }
