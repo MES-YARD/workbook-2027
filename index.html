@@ -4439,10 +4439,11 @@
       coilDiagramMarks = [];
       updateCoilDiagramMarkUI();
       selectedSpecialTaskId = null;
-      document.getElementById('selectedSpecialTaskBox')?.classList.add('hidden');
-      updateSubmitButtonLabel();
+   document.getElementById('selectedSpecialTaskBox')?.classList.add('hidden');
+   updateSubmitButtonLabel();
+ }
 
-    async function cleanupDuplicateRecords() {
+ async function cleanupDuplicateRecords() {
       if (!isHistoryAdminUnlocked) {
         const inputPin = prompt('กรอกรหัสผ่านหัวหน้างาน เพื่อตรวจสอบและล้างรายการซ้ำ:');
         if (inputPin === null) return;
@@ -5539,9 +5540,14 @@
             <div class="text-slate-700 whitespace-pre-line"><strong>ขอบเขตงาน:</strong> ${escapeHtml(item.scope)}</div>
             ${item.standard5s ? `<div class="text-teal-900 whitespace-pre-line bg-white/70 p-2 rounded-lg border border-teal-100"><strong>มาตรฐาน 5 ส:</strong> ${escapeHtml(item.standard5s)}</div>` : ''}
             ${(item.photos || []).length > 0 ? `
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-                ${item.photos.map((s, i) => `<img src="${fixDriveImgUrl(s)}" onclick="openImageLightbox('${fixDriveImgUrl(s)}', '${escapeHtml(item.sub)} รูปที่ ${i + 1}')" class="w-full h-24 object-cover rounded-xl border border-slate-200 cursor-pointer">`).join('')}
-      document.getElementById('allAssignmentsModal').classList.remove('hidden');
+           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+             ${item.photos.map((s, i) => `<img src="${fixDriveImgUrl(s)}" onclick="openImageLightbox('${fixDriveImgUrl(s)}', '${escapeHtml(item.sub)} รูปที่ ${i + 1}')" class="w-full h-24 object-cover rounded-xl border border-slate-200 cursor-pointer">`).join('')}
+           </div>
+         ` : ''}
+       </div>
+     `).join('');
+   }
+   document.getElementById('allAssignmentsModal').classList.remove('hidden');
     }
 
     function closeAllAssignmentsModal() {
