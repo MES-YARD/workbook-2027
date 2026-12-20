@@ -1368,6 +1368,10 @@
            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold shadow-xs transition">
            <span>🔓 ปลดล็อกลบ/อนุมัติ (ใส่รหัสครั้งเดียว)</span>
          </button>
+            <button type="button" onclick="cleanupDuplicateRecords()" id="btnCleanupDuplicates"
+           class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-bold shadow-xs transition">
+           <span>🧹 ล้างรายการซ้ำอัตโนมัติ</span>
+         </button>
           </div>
         </div>
 
@@ -3832,13 +3836,21 @@
     }
 
     // ==================== DATE, TIME & RECORD ID HELPERS ====================
-    function generateRecordId() {
+    function generateRecordId(usedIds = null) {
       const now = new Date();
       const y = String(now.getFullYear()).slice(-2);
       const m = String(now.getMonth() + 1).padStart(2, '0');
       const d = String(now.getDate()).padStart(2, '0');
-      const rand = Math.floor(1000 + Math.random() * 9000);
-      return `W${y}${m}${d}-${rand}`;
+      let id = '';
+      do {
+        const rand = Math.floor(1000 + Math.random() * 9000);
+        id = `W${y}${m}${d}-${rand}`;
+      } while (
+        records.some(r => String(r.id) === id) ||
+        (usedIds && usedIds.has(id))
+      );
+      if (usedIds) usedIds.add(id);
+      return id;
     }
 
     function setDefaultDate() {
@@ -3892,8 +3904,69 @@
     }
 
     // ==================== MAIN FORM SUBMISSION ====================
+    let isSubmitting = false;
+
+    function buildDuplicateKey(r) {
+      const norm = v => String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const base = [
+        norm(r.empId),
+        norm(r.workType),
+        norm(r.date),
+        norm(r.mainArea)
+      ];
+      if (r.workType === 'ประชุมต่อกะ / รับงาน') {
+        base.push(norm(r.beforeCondition), norm(r.startTime));
+      } else if (r.workType === '5S Daily') {
+        base.push(norm(r.subArea), norm(r.startTime));
+      } else {
+        base.push(norm(r.subArea), norm(r.startTime), norm(r.beforeCondition), norm(r.actionMethod));
+      }
+      return base.join('||');
+    }
+
+    function filterOutDuplicateRecords(candidates, excludeId = null) {
+      const existingKeys = new Set(
+        records
+          .filter(r => !excludeId || String(r.id) !== String(excludeId))
+          .map(buildDuplicateKey)
+      );
+      const seenBatchKeys = new Set();
+      const unique = [];
+      const skipped = [];
+
+      candidates.forEach(item => {
+        const key = buildDuplicateKey(item);
+        if (existingKeys.has(key) || seenBatchKeys.has(key)) {
+          skipped.push(item);
+        } else {
+          seenBatchKeys.add(key);
+          unique.push(item);
+        }
+      });
+
+      if (unique.length > 0 && candidates[0] && unique[0].id !== candidates[0].id) {
+        const firstHasPhotos = (unique[0].beforePhotos && unique[0].beforePhotos.length > 0) ||
+                               (unique[0].afterPhotos && unique[0].afterPhotos.length > 0);
+        if (!firstHasPhotos) {
+          unique[0].beforePhotos = candidates[0].beforePhotos || [];
+          unique[0].afterPhotos = candidates[0].afterPhotos || [];
+          unique[0].photoRefId = '';
+          unique.slice(1).forEach(u => {
+            if (u.photoRefId === candidates[0].id) u.photoRefId = unique[0].id;
+          });
+        }
+      }
+
+      return { unique, skipped };
+    }
+
     async function handleFormSubmit(event) {
       event.preventDefault();
+      if (isSubmitting) {
+        showToast('⏳ ระบบกำลังบันทึกข้อมูลอยู่ กรุณารอสักครู่ (ไม่ต้องกดซ้ำ)');
+        return;
+      }
+
       const workType = document.getElementById('workType').value;
       const isAnon = workType === 'ปัญหาพฤติกรรมเพื่อนร่วมงาน' && document.getElementById('anonymousReportCheck')?.checked;
       const empId = isAnon ? 'ANON' : document.getElementById('empId').value.trim().toUpperCase();
@@ -3909,6 +3982,7 @@
       const endTime = document.getElementById('endTime').value || '-';
       const totalMinutes = Number(document.getElementById('totalMinutes').value) || 0;
       const newRecordsToSave = [];
+      const batchUsedIds = new Set();
 
       if (workType === 'พื้นที่รับผิดชอบประจำเดือน') {
         const mainArea = document.getElementById('mainArea').value.trim();
@@ -3920,7 +3994,7 @@
         const beforePhotos = [1, 2, 3, 4, 5, 6].map(i => currentPhotos[`before_${i}`]).filter(Boolean);
         const afterPhotos = [1, 2, 3, 4, 5, 6].map(i => currentPhotos[`after_${i}`]).filter(Boolean);
         newRecordsToSave.push({
-          id: editingId || generateRecordId(),
+          id: editingId || generateRecordId(batchUsedIds),
           empId, empName, date: dateStr, startTime, endTime, totalMinutes,
           workType, mainArea, subArea,
           beforeCondition: document.getElementById('beforeCondition').value.trim(),
@@ -3928,7 +4002,7 @@
           afterCondition: document.getElementById('afterCondition').value.trim(),
           beforePhotos, afterPhotos, approvalStatus: 'pending'
         });
-     } else if (workType === '5S Daily') {
+      } else if (workType === '5S Daily') {
         const dailyArea = document.getElementById('dailyAreaInput').value;
         const dailyDay = document.getElementById('dailyDayInput').value;
         const participants = getAllDailyParticipants();
@@ -3941,11 +4015,11 @@
         const note = document.getElementById('dailyNoteInput').value.trim();
         const teamNames = participants.map(p => `${p.code} ${p.name}`).join(', ');
         const participantList = participants.map(p => ({ code: p.code, name: p.name }));
-        const primaryRecordId = editingId || generateRecordId();
+        const primaryRecordId = editingId || generateRecordId(batchUsedIds);
 
         participants.forEach((p, idx) => {
           newRecordsToSave.push({
-            id: idx === 0 ? primaryRecordId : generateRecordId(),
+            id: idx === 0 ? primaryRecordId : generateRecordId(batchUsedIds),
             empId: p.code, empName: p.name,
             recorderId: empId, recorderName: empName,
             participants: participantList,
@@ -3971,11 +4045,11 @@
         const topic = document.getElementById('meetingTopicInput').value.trim() || 'ประชุมต่อกะ / รับงานประจำวัน';
         const namesSummary = participants.map(p => `${p.code} ${p.name}`).join(', ');
         const participantList = participants.map(p => ({ code: p.code, name: p.name }));
-        const primaryRecordId = editingId || generateRecordId();
+        const primaryRecordId = editingId || generateRecordId(batchUsedIds);
 
         participants.forEach((p, idx) => {
           newRecordsToSave.push({
-            id: idx === 0 ? primaryRecordId : generateRecordId(),
+            id: idx === 0 ? primaryRecordId : generateRecordId(batchUsedIds),
             empId: p.code, empName: p.name,
             recorderId: empId, recorderName: empName,
             participants: participantList,
@@ -4008,39 +4082,29 @@
         }
         const photos = [1, 2, 3, 4].map(i => currentPhotos[`improve_${i}`]).filter(Boolean);
         const marksToSave = [...coilDiagramMarks];
-     const existingEditRec = editingId ? records.find(r => String(r.id) === String(editingId)) : null;
-     const coilReportNo = (existingEditRec && existingEditRec.workType === 'แจ้งคอยล์เสียหาย' && getCoilYearSuffix(existingEditRec.date) === getCoilYearSuffix(dateStr))
-       ? getCoilRunningNo(existingEditRec)
-       : getNextCoilReportNo(dateStr, editingId);
+        const existingEditRec = editingId ? records.find(r => String(r.id) === String(editingId)) : null;
+        const coilReportNo = (existingEditRec && existingEditRec.workType === 'แจ้งคอยล์เสียหาย' && getCoilYearSuffix(existingEditRec.date) === getCoilYearSuffix(dateStr))
+          ? getCoilRunningNo(existingEditRec)
+          : getNextCoilReportNo(dateStr, editingId);
 
-     newRecordsToSave.push({
-       id: editingId || generateRecordId(),
-       coilReportNo,
-       empId, empName, date: dateStr, startTime, endTime, totalMinutes,
-       workType,
-       mainArea: coilType,
-       subArea: `Coil: ${coilNo} | จุดวาง: ${coilPos}`,
-       beforeCondition: `ตำแหน่ง: ${coilPart} | สาเหตุ: ${coilCause}`,
-       actionMethod: `ลักษณะเสียหาย: ${coilDetail} | ระดับ: ${coilSev}`,
-       afterCondition: `Status: ${coilStatus} | งาน: ${coilWorkType} | ทะเบียนรถ: ${coilTruck}`,
-       coilData: {
-         reportNo: coilReportNo,
-         coilType,
-         workType: coilWorkType,
-         coilNo,
-         coilPos,
-         coilTruck,
-         coilStatus,
-         coilPart,
-         coilCause,
-         coilSev,
-         coilDetail,
-         diagramMarks: marksToSave
-       },
-       beforePhotos: photos,
-       afterPhotos: [],
-       approvalStatus: 'pending'
-     });
+        newRecordsToSave.push({
+          id: editingId || generateRecordId(batchUsedIds),
+          coilReportNo,
+          empId, empName, date: dateStr, startTime, endTime, totalMinutes,
+          workType,
+          mainArea: coilType,
+          subArea: `Coil: ${coilNo} | จุดวาง: ${coilPos}`,
+          beforeCondition: `ตำแหน่ง: ${coilPart} | สาเหตุ: ${coilCause}`,
+          actionMethod: `ลักษณะเสียหาย: ${coilDetail} | ระดับ: ${coilSev}`,
+          afterCondition: `Status: ${coilStatus} | งาน: ${coilWorkType} | ทะเบียนรถ: ${coilTruck}`,
+          coilData: {
+            reportNo: coilReportNo, coilType, workType: coilWorkType, coilNo, coilPos,
+            coilTruck, coilStatus, coilPart, coilCause, coilSev, coilDetail, diagramMarks: marksToSave
+          },
+          beforePhotos: photos,
+          afterPhotos: [],
+          approvalStatus: 'pending'
+        });
         coilDiagramMarks = [];
         updateCoilDiagramMarkUI();
       } else if (workType === 'ข้อเสนอแนะ') {
@@ -4054,7 +4118,7 @@
         }
         const photos = [1, 2, 3, 4].map(i => currentPhotos[`improve_${i}`]).filter(Boolean);
         newRecordsToSave.push({
-          id: editingId || generateRecordId(),
+          id: editingId || generateRecordId(batchUsedIds),
           empId, empName, date: dateStr, startTime, endTime, totalMinutes,
           workType, mainArea: cat, subArea: spot,
           beforeCondition: prob,
@@ -4077,7 +4141,7 @@
           return;
         }
         newRecordsToSave.push({
-          id: editingId || generateRecordId(),
+          id: editingId || generateRecordId(batchUsedIds),
           empId, empName, date: dateStr, startTime, endTime, totalMinutes,
           workType, mainArea: cat, subArea: spot,
           beforeCondition: 'แนบแบบฟอร์มเขียนส่งกะ (ดูรายละเอียดในรูปภาพ)',
@@ -4099,7 +4163,7 @@
             return;
           }
           newRecordsToSave.push({
-            id: i === 0 ? (editingId || generateRecordId()) : generateRecordId(),
+            id: i === 0 ? (editingId || generateRecordId(batchUsedIds)) : generateRecordId(batchUsedIds),
             empId, empName, date: dateStr, startTime, endTime, totalMinutes,
             workType, mainArea: pt.location.trim(), subArea: pt.severity,
             beforeCondition: `ผลกระทบ: ${pt.impact.trim()}`,
@@ -4128,7 +4192,7 @@
         saveSpecialTasksToStorage();
 
         newRecordsToSave.push({
-          id: editingId || generateRecordId(),
+          id: editingId || generateRecordId(batchUsedIds),
           empId, empName, date: dateStr, startTime, endTime, totalMinutes,
           workType, mainArea: task.location, subArea: `${task.id} (ผู้กำหนด: ${task.assigner})`,
           beforeCondition: `ขอบเขตงาน: ${task.scope}`,
@@ -4157,7 +4221,7 @@
           : 'ไม่มีพยานระบุ';
         const photos = [1, 2, 3, 4].map(i => currentPhotos[`improve_${i}`]).filter(Boolean);
         newRecordsToSave.push({
-          id: editingId || generateRecordId(),
+          id: editingId || generateRecordId(batchUsedIds),
           empId, empName, date: dateStr, startTime, endTime, totalMinutes,
           workType, mainArea: `ผู้ถูกร้องเรียน: ${target}`, subArea: `${loc} (${freq})`,
           beforeCondition: `ข้อเท็จจริง: ${fact} | พยาน: ${witnessStr}`,
@@ -4169,38 +4233,69 @@
         });
       }
 
-      if (editingId) {
-        records = records.filter(r => r.id !== editingId);
-        editingId = null;
-        document.getElementById('editBanner').classList.add('hidden');
+      const { unique: recordsToCommit, skipped } = filterOutDuplicateRecords(newRecordsToSave, editingId);
+      if (recordsToCommit.length === 0) {
+        showToast('⚠️ เหตุการณ์นี้ถูกบันทึกไปแล้วทั้งหมด ระบบป้องกันไม่ให้นับซ้ำ');
+        return;
       }
 
-      newRecordsToSave.reverse().forEach(r => records.unshift(r));
-      saveRecordsToStorage();
-      renderHistory();
-      renderDashboard();
-      renderEmployeeCurrentStatus(empId);
+      isSubmitting = true;
+      syncCooldownUntil = Date.now() + 25000;
+      const submitBtn = document.getElementById('submitBtn');
+      const submitBtnText = document.getElementById('submitBtnText');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
+      }
 
-      const url = getActiveGasUrl();
-      if (url) {
-        for (const r of newRecordsToSave) {
-          try {
-            await fetch(url, {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'saveRecord', record: r })
-            });
-          } catch (e) {}
+      try {
+        if (editingId) {
+          records = records.filter(r => r.id !== editingId);
+          editingId = null;
+          document.getElementById('editBanner').classList.add('hidden');
         }
-      }
 
-     showToast(workType === 'แจ้งคอยล์เสียหาย'
-        ? '🚨 บันทึกแจ้งคอยล์เสียหายและส่งแจ้งเตือนเข้ากลุ่ม LINE เรียบร้อยแล้ว!'
-        : `✅ บันทึกข้อมูลสำเร็จ (${newRecordsToSave.length} รายการ)`
-      );
-      if (records[0]) openWorkSlipModal(records[0]);
-      resetFormKeepEmployee();
+        [...recordsToCommit].reverse().forEach(r => records.unshift(r));
+        saveRecordsToStorage();
+        renderHistory();
+        renderDashboard();
+        renderEmployeeCurrentStatus(empId);
+
+        const url = getActiveGasUrl();
+        if (url) {
+          for (let i = 0; i < recordsToCommit.length; i++) {
+            syncCooldownUntil = Date.now() + 15000;
+            const r = recordsToCommit[i];
+            if (submitBtnText) {
+              submitBtnText.textContent = `⏳ กำลังบันทึกเข้าชีท (${i + 1}/${recordsToCommit.length})...`;
+            }
+            try {
+              await fetch(url, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'saveRecord', record: r })
+              });
+            } catch (e) {}
+          }
+        }
+
+        const skippedMsg = skipped.length > 0 ? ` (ข้ามรายการซ้ำ ${skipped.length} คน)` : '';
+        showToast(workType === 'แจ้งคอยล์เสียหาย'
+          ? '🚨 บันทึกแจ้งคอยล์เสียหายและส่งแจ้งเตือนเข้ากลุ่ม LINE เรียบร้อยแล้ว!'
+          : `✅ บันทึกข้อมูลสำเร็จ (${recordsToCommit.length} รายการ)${skippedMsg}`
+        );
+        if (recordsToCommit[0]) openWorkSlipModal(recordsToCommit[0]);
+        resetFormKeepEmployee();
+      } finally {
+        isSubmitting = false;
+        syncCooldownUntil = Date.now() + 5000;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+        }
+        updateSubmitButtonLabel();
+      }
     }
 
     function coilSeverityBadgeText(sev) {
@@ -4285,6 +4380,13 @@
         if (el) el.value = '';
       });
 
+      dailySelectedMembers = [];
+      meetingSelectedMembers = [];
+      behSelectedWitnesses = [];
+      renderDailySelectedMembers();
+      renderMeetingSelectedMembers();
+      renderBehaviorWitnesses();
+
       currentPhotos = {};
       initPhotoSlots();
       leakPoints = [];
@@ -4292,6 +4394,86 @@
       selectedSpecialTaskId = null;
       document.getElementById('selectedSpecialTaskBox')?.classList.add('hidden');
       updateSubmitButtonLabel();
+    }
+
+    async function cleanupDuplicateRecords() {
+      if (!isHistoryAdminUnlocked) {
+        const inputPin = prompt('กรอกรหัสผ่านหัวหน้างาน เพื่อตรวจสอบและล้างรายการซ้ำ:');
+        if (inputPin === null) return;
+        if (inputPin.trim() !== getSupervisorPin()) {
+          showToast('⚠️ รหัสผ่านหัวหน้างานไม่ถูกต้อง');
+          return;
+        }
+        isHistoryAdminUnlocked = true;
+        updateHistoryAdminUnlockUI();
+      }
+
+      const groups = new Map();
+      records.forEach((r, idx) => {
+        const key = buildDuplicateKey(r);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push({ rec: r, idx });
+      });
+
+      const toDeleteIds = [];
+      groups.forEach(items => {
+        if (items.length <= 1) return;
+        items.sort((a, b) => {
+          const aApp = a.rec.approvalStatus === 'approved' ? 1 : 0;
+          const bApp = b.rec.approvalStatus === 'approved' ? 1 : 0;
+          if (aApp !== bApp) return bApp - aApp;
+          const aPhoto = ((a.rec.beforePhotos || []).length + (a.rec.afterPhotos || []).length) > 0 ? 1 : 0;
+          const bPhoto = ((b.rec.beforePhotos || []).length + (b.rec.afterPhotos || []).length) > 0 ? 1 : 0;
+          if (aPhoto !== bPhoto) return bPhoto - aPhoto;
+          return b.idx - a.idx;
+        });
+        items.slice(1).forEach(x => toDeleteIds.push(x.rec.id));
+      });
+
+      if (toDeleteIds.length === 0) {
+        showToast('✅ ไม่พบรายการซ้ำในระบบ');
+        return;
+      }
+
+      if (!confirm(`ตรวจพบรายการซ้ำทั้งหมด ${toDeleteIds.length} รายการ\nต้องการลบรายการที่ซ้ำออกให้เหลือเหตุการณ์ละ 1 ครั้งต่อคน (ทั้งในหน้าเว็บและ Google Sheet) ใช่หรือไม่?`)) {
+        return;
+      }
+
+      const btn = document.getElementById('btnCleanupDuplicates');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = `⏳ กำลังลบรายการซ้ำ (${toDeleteIds.length})...`;
+      }
+      syncCooldownUntil = Date.now() + 25000;
+
+      const deleteSet = new Set(toDeleteIds.map(String));
+      records = records.filter(r => !deleteSet.has(String(r.id)));
+      saveRecordsToStorage();
+      renderHistory();
+      renderDashboard();
+
+      const url = getActiveGasUrl();
+      if (url) {
+        for (let i = 0; i < toDeleteIds.length; i++) {
+          syncCooldownUntil = Date.now() + 15000;
+          if (btn) btn.textContent = `⏳ กำลังลบในชีท (${i + 1}/${toDeleteIds.length})...`;
+          try {
+            await fetch(url, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'deleteRecord', id: toDeleteIds[i], keepPhotos: true })
+            });
+          } catch (e) {}
+        }
+      }
+
+      syncCooldownUntil = Date.now() + 5000;
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🧹 ล้างรายการซ้ำอัตโนมัติ</span>';
+      }
+      showToast(`🧹 ล้างรายการซ้ำออก ${toDeleteIds.length} รายการเรียบร้อยแล้ว`);
     }
 
     function resetForm() {
