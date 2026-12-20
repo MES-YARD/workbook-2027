@@ -2226,8 +2226,31 @@
     let latestSummaryCardDataUrl = '';
     let autoSyncTimer = null;
 
+    const ADMIN_PIN_HASH_KEY = 'emp_supervisor_pin_hash_v1';
+    let currentAdminPinHash = localStorage.getItem(ADMIN_PIN_HASH_KEY) || '';
+
+    function hashPin(str) {
+      var s = 'YARD2027_SEC_' + String(str || '').trim();
+      var h1 = 5381, h2 = 52711;
+      for (var i = 0; i < s.length; i++) {
+        var c = s.charCodeAt(i);
+        h1 = ((h1 * 33) ^ c) >>> 0;
+        h2 = ((h2 * 31) ^ c) >>> 0;
+      }
+      return h1.toString(16) + '_' + h2.toString(16);
+    }
+
     function getSupervisorPin() {
       return (currentAdminPin || DEFAULT_ADMIN_PIN).trim();
+    }
+
+    function verifySupervisorPin(inputPin) {
+      const clean = String(inputPin || '').trim();
+      if (!clean) return false;
+      if (currentAdminPinHash) {
+        return hashPin(clean) === currentAdminPinHash;
+      }
+      return clean === getSupervisorPin();
     }
 
     // ==================== INITIALIZATION ====================
