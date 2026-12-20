@@ -3362,7 +3362,7 @@
       }
 
       const photosHtml = (guide.photos || []).length > 0
-        ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5">${guide.photos.map((src, i) => `<img src="${src}" onclick="openImageLightbox('${src}', '${escapeHtml(sub)} รูปตัวอย่าง ${i + 1}')" class="w-full h-24 object-cover rounded-xl border border-emerald-200 cursor-pointer hover:opacity-90">`).join('')}</div>`
+        ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5">${guide.photos.map((src, i) => `<img src="${fixDriveImgUrl(src)}" onclick="openImageLightbox('${fixDriveImgUrl(src)}', '${escapeHtml(sub)} รูปตัวอย่าง ${i + 1}')" class="w-full h-24 object-cover rounded-xl border border-emerald-200 cursor-pointer hover:opacity-90">`).join('')}</div>`
         : '';
 
       const std5sHtml = guide.standard5s
@@ -3471,7 +3471,7 @@
         return `
           <div class="relative rounded-xl border-2 border-dashed ${src ? 'border-sky-500 bg-white' : 'border-slate-300 bg-slate-50 hover:bg-sky-50/40'} h-24 overflow-hidden flex items-center justify-center transition">
             ${src ? `
-              <img src="${src}" onclick="openImageLightbox('${src}', '${labelPrefix} ${i + 1}')" class="w-full h-full object-cover cursor-pointer">
+             <img src="${fixDriveImgUrl(src)}" onclick="openImageLightbox('${fixDriveImgUrl(src)}', '${labelPrefix} ${i + 1}')" class="w-full h-full object-cover cursor-pointer">
               <button type="button" onclick="removeSinglePhoto('${key}', '${containerId}', '${prefix}', ${count}, '${labelPrefix}')"
                 class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold shadow-sm flex items-center justify-center">✕</button>
             ` : `
@@ -3813,7 +3813,7 @@
 
       container.innerHTML = filtered.map(t => {
         const isDone = t.status === 'completed';
-        const thumb = (t.beforePhotos && t.beforePhotos[0]) || '';
+        const thumb = fixDriveImgUrl((t.beforePhotos && t.beforePhotos[0]) || '');
         return `
           <div class="rounded-2xl border ${selectedSpecialTaskId === t.id ? 'border-emerald-500 ring-2 ring-emerald-200 bg-emerald-50/30' : 'border-purple-200 bg-white'} p-3.5 shadow-2xs flex gap-3 items-start">
             ${thumb ? `<img src="${thumb}" onclick="openImageLightbox('${thumb}', '${escapeHtml(t.location)}')" class="w-20 h-20 object-cover rounded-xl border border-slate-200 shrink-0 cursor-pointer">` : ''}
@@ -3845,7 +3845,7 @@
       document.getElementById('selSpAssigner').textContent = `ผู้กำหนด: ${task.assigner} (วันที่ ${task.createdDate || '-'})`;
       document.getElementById('selSpScope').textContent = task.scope;
       const beforeGrid = document.getElementById('selSpBeforePhotos');
-      beforeGrid.innerHTML = (task.beforePhotos || []).map((s, i) => `<img src="${s}" onclick="openImageLightbox('${s}', 'ก่อนทำ ${i + 1}')" class="w-full h-24 object-cover rounded-xl border border-slate-200 cursor-pointer">`).join('');
+      beforeGrid.innerHTML = (task.beforePhotos || []).map((s, i) => `<img src="${fixDriveImgUrl(s)}" onclick="openImageLightbox('${fixDriveImgUrl(s)}', 'ก่อนทำ ${i + 1}')" class="w-full h-24 object-cover rounded-xl border border-slate-200 cursor-pointer">`).join('');
       specialDonePhotos = {};
       renderSpecialDonePhotoSlots();
       document.getElementById('selectedSpecialTaskBox').classList.remove('hidden');
@@ -5413,7 +5413,7 @@
         return `
           <div class="relative rounded-xl border-2 border-dashed ${src ? 'border-indigo-500' : 'border-slate-300 bg-slate-50'} h-20 overflow-hidden flex items-center justify-center">
             ${src ? `
-              <img src="${src}" class="w-full h-full object-cover">
+              <img src="${fixDriveImgUrl(src)}" class="w-full h-full object-cover">
               <button type="button" onclick="delete areaGuideEditorPhotos['${k}']; renderAreaGuideEditorSlots();" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold">✕</button>
             ` : `
               <label class="cursor-pointer w-full h-full flex flex-col items-center justify-center text-[10px] text-slate-500">
