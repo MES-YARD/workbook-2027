@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/iife/reader/index.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -7886,10 +7887,51 @@ if (isCoilReport) {
      return '';
    }
  }
-   // ==================== BARCODE / QR SCANNER ====================
+   // ==================== BARCODE / QR SCANNER (PRO 1D/2D MULTI-PASS) ====================
     let html5QrCodeInstance = null;
     let barcodeTargetInputId = null;
     let isBarcodeHandling = false;
+    let zxingWasmReady = false;
+    let lastScanPreviewUrl = '';
+
+    const ZXING_FORMATS_1D_2D = [
+      'Code128', 'Code39', 'Code93', 'ITF', 'Codabar',
+      'EAN13', 'EAN8', 'UPCA', 'UPCE', 'QRCode', 'DataMatrix', 'PDF417'
+    ];
+
+    const HTML5_QR_FORMATS = (typeof Html5QrcodeSupportedFormats !== 'undefined') ? [
+      Html5QrcodeSupportedFormats.CODE_128,
+      Html5QrcodeSupportedFormats.CODE_39,
+      Html5QrcodeSupportedFormats.CODE_93,
+      Html5QrcodeSupportedFormats.ITF,
+      Html5QrcodeSupportedFormats.CODABAR,
+      Html5QrcodeSupportedFormats.EAN_13,
+      Html5QrcodeSupportedFormats.EAN_8,
+      Html5QrcodeSupportedFormats.UPC_A,
+      Html5QrcodeSupportedFormats.UPC_E,
+      Html5QrcodeSupportedFormats.QR_CODE,
+      Html5QrcodeSupportedFormats.DATA_MATRIX,
+      Html5QrcodeSupportedFormats.PDF_417
+    ] : undefined;
+
+    function ensureZxingWasmConfig() {
+      if (zxingWasmReady || typeof ZXingWASM === 'undefined') return;
+      try {
+        if (typeof ZXingWASM.prepareZXingModule === 'function') {
+          ZXingWASM.prepareZXingModule({
+            overrides: {
+              locateFile: (path, prefix) => {
+                if (path.endsWith('.wasm')) {
+                  return 'https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.8/dist/reader/' + path;
+                }
+                return prefix + path;
+              }
+            }
+          });
+        }
+        zxingWasmReady = true;
+      } catch (e) {}
+    }
 
     function playScanBeep() {
       try {
@@ -7909,6 +7951,141 @@ if (isCoilReport) {
       } catch (e) {}
     }
 
+    async function detectWithNativeAPI(sourceCanvas) {
+      if (!('BarcodeDetector' in window)) return '';
+      try {
+        const supported = typeof BarcodeDetector.getSupportedFormats === 'function'
+          ? await BarcodeDetector.getSupportedFormats()
+          : ['code_128', 'code_39', 'code_93', 'codabar', 'itf', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'qr_code', 'data_matrix', 'pdf417'];
+        const detector = new BarcodeDetector({ formats: supported });
+        const found = await detector.detect(sourceCanvas);
+        if (Array.isArray(found) && found.length > 0 && found[0].rawValue) {
+          return String(found[0].rawValue).trim();
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    async function detectWithZxingWasm(sourceCanvas) {
+      if (typeof ZXingWASM === 'undefined' || typeof ZXingWASM.readBarcodes !== 'function') return '';
+      try {
+        ensureZxingWasmConfig();
+        const ctx = sourceCanvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return '';
+        const imgData = ctx.getImageData(0, 0, sourceCanvas.width, sourceCanvas.height);
+        const results = await ZXingWASM.readBarcodes(imgData, {
+          formats: ZXING_FORMATS_1D_2D,
+          tryHarder: true,
+          tryRotate: true,
+          tryInvert: true,
+          tryDownscale: true,
+          maxNumberOfSymbols: 1
+        });
+        const valid = Array.isArray(results) ? results.find(r => r && r.isValid && r.text) : null;
+        return valid ? String(valid.text).trim() : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function createCanvasVariant(img, opts = {}) {
+      const { cropRatio = 1, maxDim = 1600, angleDeg = 0, enhance = false, cropYRatio = 0.5 } = opts;
+      const natW = img.naturalWidth || img.width;
+      const natH = img.naturalHeight || img.height;
+
+      const sw = Math.round(natW * cropRatio);
+      const sh = Math.round(natH * cropRatio);
+      const sx = Math.round((natW - sw) / 2);
+      const sy = Math.max(0, Math.min(natH - sh, Math.round(natH * cropYRatio - sh / 2)));
+
+      const scale = Math.min(2, maxDim / Math.max(sw, sh));
+      const dw = Math.max(1, Math.round(sw * scale));
+      const dh = Math.max(1, Math.round(sh * scale));
+
+      const rad = (angleDeg * Math.PI) / 180;
+      const cos = Math.abs(Math.cos(rad));
+      const sin = Math.abs(Math.sin(rad));
+      const outW = Math.max(1, Math.round(dw * cos + dh * sin));
+      const outH = Math.max(1, Math.round(dw * sin + dh * cos));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, outW, outH);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.translate(outW / 2, outH / 2);
+      ctx.rotate(rad);
+      ctx.drawImage(img, sx, sy, sw, sh, -dw / 2, -dh / 2, dw, dh);
+
+      if (enhance) {
+        const imgData = ctx.getImageData(0, 0, outW, outH);
+        const d = imgData.data;
+        let minL = 255, maxL = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          if (l < minL) minL = l;
+          if (l > maxL) maxL = l;
+        }
+        const range = Math.max(1, maxL - minL);
+        for (let i = 0; i < d.length; i += 4) {
+          const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          let v = ((l - minL) / range) * 255;
+          v = v < 128 ? v * 0.85 : Math.min(255, 128 + (v - 128) * 1.25);
+          d[i] = d[i + 1] = d[i + 2] = Math.max(0, Math.min(255, v));
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+      return canvas;
+    }
+
+    function loadImageFileForScan(file) {
+      return new Promise((resolve, reject) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          resolve(img);
+        };
+        img.onerror = (err) => {
+          URL.revokeObjectURL(objectUrl);
+          reject(err);
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    async function decodeBarcodeSmartFromImage(img, statusEl) {
+      const passes = [
+        { label: 'ต้นฉบับ', opts: { cropRatio: 1, maxDim: 1800, angleDeg: 0, enhance: false } },
+        { label: 'เพิ่มคอนทราสต์', opts: { cropRatio: 1, maxDim: 1800, angleDeg: 0, enhance: true } },
+        { label: 'ซูมกลางภาพ 70%', opts: { cropRatio: 0.7, maxDim: 1400, angleDeg: 0, enhance: false } },
+        { label: 'ซูมกลางภาพ + คอนทราสต์', opts: { cropRatio: 0.7, maxDim: 1400, angleDeg: 0, enhance: true } },
+        { label: 'ซูมกลางภาพ 50%', opts: { cropRatio: 0.5, maxDim: 1400, angleDeg: 0, enhance: true } },
+        { label: 'แก้เอียง -8°', opts: { cropRatio: 0.75, maxDim: 1400, angleDeg: -8, enhance: true } },
+        { label: 'แก้เอียง +8°', opts: { cropRatio: 0.75, maxDim: 1400, angleDeg: 8, enhance: true } },
+        { label: 'แก้เอียง -16°', opts: { cropRatio: 0.8, maxDim: 1400, angleDeg: -16, enhance: true } },
+        { label: 'แก้เอียง +16°', opts: { cropRatio: 0.8, maxDim: 1400, angleDeg: 16, enhance: true } },
+        { label: 'หมุน 90°', opts: { cropRatio: 1, maxDim: 1600, angleDeg: 90, enhance: true } }
+      ];
+
+      for (let i = 0; i < passes.length; i++) {
+        const p = passes[i];
+        if (statusEl) statusEl.textContent = `⏳ กำลังวิเคราะห์บาร์โค้ด (${i + 1}/${passes.length}: ${p.label})...`;
+        await new Promise(r => setTimeout(r, 0));
+        const c = createCanvasVariant(img, p.opts);
+
+        let code = await detectWithNativeAPI(c);
+        if (code) return code;
+
+        code = await detectWithZxingWasm(c);
+        if (code) return code;
+      }
+      return '';
+    }
+
     async function openBarcodeScanner(targetInputId, modalTitle) {
       barcodeTargetInputId = targetInputId;
       isBarcodeHandling = false;
@@ -7916,12 +8093,18 @@ if (isCoilReport) {
       const modal = document.getElementById('barcodeScannerModal');
       const titleEl = document.getElementById('barcodeScannerTitle');
       const statusEl = document.getElementById('barcodeScannerStatus');
+      const readerBox = document.getElementById('barcodeReaderBox');
+      if (lastScanPreviewUrl) {
+        URL.revokeObjectURL(lastScanPreviewUrl);
+        lastScanPreviewUrl = '';
+      }
       if (titleEl) titleEl.textContent = modalTitle || 'สแกนบาร์โค้ด / QR Code';
+      if (readerBox) readerBox.innerHTML = '';
       if (statusEl) statusEl.textContent = '⏳ กำลังเปิดกล้องหลัง กรุณากด "อนุญาต (Allow)" หากระบบถามสิทธิ์กล้อง...';
       modal?.classList.remove('hidden');
 
       if (typeof Html5Qrcode === 'undefined') {
-        if (statusEl) statusEl.textContent = '⚠️ ไม่สามารถโหลดตัวสแกนกล้องได้ กรุณาตรวจสอบอินเทอร์เน็ต';
+        if (statusEl) statusEl.textContent = '⚠️ ไม่สามารถโหลดตัวสแกนกล้องได้ ใช้ปุ่ม "🖼️ ถ่ายรูป / เลือกรูปบาร์โค้ด" ด้านล่างได้ครับ';
         return;
       }
 
@@ -7930,21 +8113,25 @@ if (isCoilReport) {
           try { await html5QrCodeInstance.stop(); } catch (e) {}
           try { html5QrCodeInstance.clear(); } catch (e) {}
         }
-        html5QrCodeInstance = new Html5Qrcode('barcodeReaderBox');
+        const instanceConfig = {
+          experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+        };
+        if (HTML5_QR_FORMATS) instanceConfig.formatsToSupport = HTML5_QR_FORMATS;
+
+        html5QrCodeInstance = new Html5Qrcode('barcodeReaderBox', instanceConfig);
         await html5QrCodeInstance.start(
           { facingMode: 'environment' },
           {
             fps: 12,
-            qrbox: { width: 260, height: 140 },
-            aspectRatio: 1.333,
-            experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+            qrbox: { width: 270, height: 140 },
+            aspectRatio: 1.333
           },
           (decodedText) => {
             onBarcodeScanSuccess(decodedText);
           },
           () => {}
         );
-        if (statusEl) statusEl.textContent = '📷 เล็งกรอบสี่เหลี่ยมให้ตรงกับบาร์โค้ดหรือ QR Code บนป้าย';
+        if (statusEl) statusEl.textContent = '📷 เล็งกรอบสี่เหลี่ยมให้ตรงกับแท่งบาร์โค้ดหรือ QR Code บนป้าย';
       } catch (err) {
         if (statusEl) {
           statusEl.textContent = '⚠️ เปิดกล้องสดไม่สำเร็จ — กดปุ่ม "🖼️ ถ่ายรูป / เลือกรูปบาร์โค้ด" ด้านล่างแทนได้ครับ';
@@ -7973,26 +8160,60 @@ if (isCoilReport) {
       const file = fileInput.files && fileInput.files[0];
       if (!file) return;
       const statusEl = document.getElementById('barcodeScannerStatus');
-      if (typeof Html5Qrcode === 'undefined') {
-        showToast('⚠️ ระบบสแกนยังไม่พร้อมใช้งาน');
-        return;
-      }
+      const readerBox = document.getElementById('barcodeReaderBox');
 
       try {
-        if (statusEl) statusEl.textContent = '⏳ กำลังอ่านบาร์โค้ดจากรูปภาพ...';
         if (html5QrCodeInstance) {
           try { await html5QrCodeInstance.stop(); } catch (e) {}
           try { html5QrCodeInstance.clear(); } catch (e) {}
+          html5QrCodeInstance = null;
         }
-        const tempScanner = new Html5Qrcode('barcodeReaderBox');
-        const resultText = await tempScanner.scanFile(file, true);
-        tempScanner.clear();
+
+        if (lastScanPreviewUrl) {
+          URL.revokeObjectURL(lastScanPreviewUrl);
+        }
+        lastScanPreviewUrl = URL.createObjectURL(file);
+        if (readerBox) {
+          readerBox.innerHTML = `<img src="${lastScanPreviewUrl}" alt="ภาพบาร์โค้ด" class="w-full max-h-[280px] object-contain mx-auto">`;
+        }
+        if (statusEl) statusEl.textContent = '⏳ กำลังเตรียมภาพสำหรับสแกนบาร์โค้ด...';
+
+        const img = await loadImageFileForScan(file);
+        let resultText = await decodeBarcodeSmartFromImage(img, statusEl);
+
+        if (!resultText && typeof Html5Qrcode !== 'undefined') {
+          if (statusEl) statusEl.textContent = '⏳ กำลังลองสแกนด้วยโหมดสำรอง...';
+          await new Promise(r => setTimeout(r, 0));
+          const fallbackDivId = 'barcodeFallbackHidden';
+          let hiddenDiv = document.getElementById(fallbackDivId);
+          if (!hiddenDiv) {
+            hiddenDiv = document.createElement('div');
+            hiddenDiv.id = fallbackDivId;
+            hiddenDiv.className = 'hidden';
+            document.body.appendChild(hiddenDiv);
+          }
+          try {
+            const fbConfig = HTML5_QR_FORMATS ? { formatsToSupport: HTML5_QR_FORMATS } : undefined;
+            const tempScanner = new Html5Qrcode(fallbackDivId, fbConfig);
+            resultText = await tempScanner.scanFile(file, false);
+            tempScanner.clear();
+          } catch (fbErr) {}
+        }
+
         fileInput.value = '';
-        await onBarcodeScanSuccess(resultText);
+
+        if (resultText) {
+          await onBarcodeScanSuccess(resultText);
+        } else {
+          if (statusEl) {
+            statusEl.textContent = '⚠️ ไม่พบบาร์โค้ด — แนะนำถ่ายใกล้ๆ ให้เห็นเฉพาะแท่งบาร์โค้ดตรงแนวนอน ไม่เอียง/ไม่ยับ แล้วลองใหม่ครับ';
+          }
+          showToast('⚠️ อ่านบาร์โค้ดไม่สำเร็จ ลองถ่ายใกล้ขึ้นให้บาร์โค้ดตรงแนวนอน');
+        }
       } catch (err) {
         fileInput.value = '';
-        if (statusEl) statusEl.textContent = '⚠️ ไม่พบบาร์โค้ดในภาพนี้ กรุณาถ่ายให้เห็นแท่งบาร์โค้ดชัดๆ แล้วลองใหม่';
-        showToast('⚠️ ไม่พบบาร์โค้ดในภาพที่เลือก');
+        if (statusEl) statusEl.textContent = '⚠️ อ่านไฟล์รูปไม่สำเร็จ กรุณาลองเลือกรูปใหม่อีกครั้ง';
+        showToast('⚠️ อ่านไฟล์รูปไม่สำเร็จ');
       }
     }
 
@@ -8002,6 +8223,10 @@ if (isCoilReport) {
         try { await html5QrCodeInstance.stop(); } catch (e) {}
         try { html5QrCodeInstance.clear(); } catch (e) {}
         html5QrCodeInstance = null;
+      }
+      if (lastScanPreviewUrl) {
+        URL.revokeObjectURL(lastScanPreviewUrl);
+        lastScanPreviewUrl = '';
       }
       modal?.classList.add('hidden');
       isBarcodeHandling = false;
