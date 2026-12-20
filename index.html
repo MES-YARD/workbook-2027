@@ -3046,7 +3046,7 @@
         panel.classList.add('hidden');
         return;
       }
-      const emp = getAllEffectiveEmployees().find(e => e.code === cleanCode);
+      const emp = getAllEffectiveEmployees(true).find(e => e.code === cleanCode);
       const empNameInput = document.getElementById('empName')?.value.trim();
 
       document.getElementById('empCardAvatar').textContent = cleanCode.slice(-3);
@@ -4916,6 +4916,7 @@
       renderDailySelectedMembers();
       renderMeetingSelectedMembers();
       renderBehaviorWitnesses();
+      initEmployeeDropdowns();
       resetFormKeepEmployee();
       showToast('🧹 ล้างข้อมูลในฟอร์มเรียบร้อยแล้ว');
     }
@@ -6304,12 +6305,10 @@ if (r.empId) renderEmployeeCurrentStatus(r.empId);
           }
           saveNotifyConfigToStorage();
 
-          if (data.notifyConfig && data.notifyConfig.employeeRosterJson) {
-  applyRosterFromSheet(data.notifyConfig.employeeRosterJson);
-}
-            } catch (e) {}
-          }
+          if (data.notifyConfig.employeeRosterJson) {
+          applyRosterFromSheet(data.notifyConfig.employeeRosterJson);
         }
+      }
 
         const now = new Date();
         const timeLabel = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
@@ -7971,7 +7970,7 @@ if (isCoilReport) {
    y += 64;
 
    // กล่องข้อมูลหลัก (ช่องแรกแสดง "ผู้บันทึก")
-   const allEmps = getAllEffectiveEmployees();
+   const allEmps = getAllEffectiveEmployees(true);
    const recorderObj = allEmps.find(e => e.code === recorderId);
    const teamZoneLabel = formatEmpTeamZoneForSlip(recorderObj);
    const timeText = (rec.startTime && rec.startTime !== '-')
