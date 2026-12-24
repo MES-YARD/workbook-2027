@@ -1997,7 +1997,12 @@
                <option value="หัวหน้างาน / ออฟฟิศ">ออฟฟิศ / หัวหน้างาน</option>
              </select>
              <select id="newEmpZone"
-               <input type="text" id="newEmpPass" placeholder="รหัสผ่านเข้าใช้"
+               class="sm:col-span-2 px-2 py-2 rounded-lg border border-slate-300 bg-slate-50 text-xs font-semibold">
+               <option value="Material">เมท (Material)</option>
+               <option value="Product">โปรดักส์ (Product)</option>
+               <option value="Office">ออฟฟิศ (Office)</option>
+             </select>
+             <input type="text" id="newEmpPass" placeholder="รหัสผ่านเข้าใช้"
                class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-amber-300 bg-amber-50/50 text-xs font-mono outline-none focus:ring-2 focus:ring-amber-500">
              <select id="newEmpCanLogin"
                class="sm:col-span-2 px-2 py-2 rounded-lg border border-emerald-300 bg-emerald-50 text-xs font-semibold">
@@ -2309,7 +2314,7 @@
        zone: item.zone || 'Material',
        role: item.role || (item.zone === 'Office' ? 'หัวหน้างาน (ออฟฟิศ)' : 'พนักงาน'),
        phone: item.phone || '-',
-       active: item.active !== false
+       active: item.active !== false,
        password: String(item.password || '1234'),
        canLogin: item.canLogin !== false,
        canEdit: !!item.canEdit
